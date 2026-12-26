@@ -1,0 +1,24 @@
+# 설치한 패키지와 빌드 결과
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# 비밀 값. 예시 파일만 올린다
+.env
+.env.*
+!.env.example
+
+# 검사 결과
+coverage/
+playwright-report/
+test-results/
+storybook-static/
+
+# 개인 환경
+.DS_Store
+*.log
+.vercel/
+.claude/settings.local.json
