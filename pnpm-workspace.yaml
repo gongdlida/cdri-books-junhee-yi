@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# 배포된 지 하루가 지나지 않은 패키지는 설치하지 않는다. 악성 버전이 섞인 직후에 받는 일을 줄인다.
+minimumReleaseAge: 1440
+
+# engines에 적은 Node와 pnpm 버전이 아니면 설치를 멈춘다.
+engineStrict: true

@@ -1,0 +1,23 @@
+{
+  "name": "cdri-books",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "check": "pnpm run check:format && pnpm run check:types",
+    "check:format": "prettier --check .",
+    "check:types": "pnpm --recursive run check:types",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1"
+  },
+  "engines": {
+    "node": ">=24.14.1 <25",
+    "pnpm": ">=10.28.2 <11"
+  },
+  "packageManager": "pnpm@10.28.2"
+}
