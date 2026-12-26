@@ -1,7 +1,7 @@
 const HomePage = () => {
   return (
     <main>
-      <h1>CERTICOS BOOKS</h1>
+      <h1 className='text-title-lg-bold text-heading'>CERTICOS BOOKS</h1>
     </main>
   )
 }

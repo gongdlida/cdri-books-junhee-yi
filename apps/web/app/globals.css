@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '@repo/config-tailwind/theme.css';
+
+@layer base {
+  body {
+    @apply bg-page text-primary;
+  }
+}

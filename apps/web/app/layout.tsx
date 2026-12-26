@@ -1,5 +1,15 @@
 import type { Metadata } from 'next'
+import { Noto_Sans_KR } from 'next/font/google'
 import type { ReactNode } from 'react'
+
+import './globals.css'
+
+// 원가에 쓰는 굵기 350을 표현하려고 가변 글꼴로 불러온다.
+const notoSansKr = Noto_Sans_KR({
+  weight: 'variable',
+  subsets: ['latin'],
+  variable: '--font-noto-sans-kr',
+})
 
 export const metadata: Metadata = {
   title: 'CERTICOS BOOKS',
@@ -11,7 +21,7 @@ type RootLayoutProps = {
 
 const RootLayout = ({ children }: RootLayoutProps) => {
   return (
-    <html lang='ko'>
+    <html lang='ko' className={notoSansKr.variable}>
       <body>{children}</body>
     </html>
   )
