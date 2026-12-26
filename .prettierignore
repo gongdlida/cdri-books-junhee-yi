@@ -1,0 +1,6 @@
+# 한글 표는 칸을 맞추면 한 줄만 고쳐도 표 전체가 바뀐다
+*.md
+
+pnpm-lock.yaml
+.next
+next-env.d.ts

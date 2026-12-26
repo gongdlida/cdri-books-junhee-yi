@@ -6,10 +6,9 @@ dist/
 *.tsbuildinfo
 next-env.d.ts
 
-# 비밀 값. 예시 파일만 올린다
+# 비밀 값
 .env
 .env.*
-!.env.example
 
 # 검사 결과
 coverage/
