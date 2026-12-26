@@ -1,0 +1,96 @@
+/* 값과 쓰임은 저장소 루트의 DESIGN.md와 같아야 한다. */
+
+:root {
+  --grey-700: #1a1e27;
+  --grey-600: #353c49;
+  --grey-500: #6d7582;
+  --grey-400: #8d94a0;
+  --grey-300: #d2d6da;
+  --grey-200: #dadada;
+  --grey-100: #f2f4f6;
+  --blue: #4880ee;
+  --red: #e84118;
+  --white: #ffffff;
+  --black: #222222;
+}
+
+/* 토큰에 없는 색, 글자, 굵기, 그림자를 쓰지 못하게 Tailwind의 기본값을 끈다. */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+}
+
+@theme inline {
+  /* 글자색 */
+  --text-color-heading: var(--grey-700);
+  --text-color-primary: var(--grey-600);
+  --text-color-secondary: var(--grey-500);
+  --text-color-subtitle: var(--grey-400);
+  --text-color-inverse: var(--white);
+  --text-color-accent: var(--blue);
+  --text-color-favorite: var(--red);
+  --text-color-favorite-empty: var(--grey-200);
+
+  /* 배경색 */
+  --background-color-page: var(--white);
+  --background-color-primary: var(--blue);
+  --background-color-secondary: var(--grey-100);
+  --background-color-toast: var(--black);
+
+  /* 테두리색 */
+  --border-color-default: var(--grey-300);
+  --border-color-secondary: var(--grey-400);
+  --border-color-primary: var(--blue);
+
+  /* 글자. 굵기는 bold 700, regular 500, light 350 */
+  --font-sans: var(--font-noto-sans-kr), sans-serif;
+
+  --text-title-lg-bold: 24px;
+  --text-title-lg-bold--line-height: 24px;
+  --text-title-lg-bold--font-weight: 700;
+
+  --text-title-md-bold: 22px;
+  --text-title-md-bold--line-height: 24px;
+  --text-title-md-bold--font-weight: 700;
+
+  --text-title-sm-bold: 18px;
+  --text-title-sm-bold--line-height: 18px;
+  --text-title-sm-bold--font-weight: 700;
+
+  --text-title-sm-light: 18px;
+  --text-title-sm-light--line-height: 18px;
+  --text-title-sm-light--font-weight: 350;
+
+  --text-body-lg-regular: 20px;
+  --text-body-lg-regular--line-height: 20px;
+  --text-body-lg-regular--font-weight: 500;
+
+  --text-body-md-regular: 16px;
+  --text-body-md-regular--line-height: 16px;
+  --text-body-md-regular--font-weight: 500;
+
+  --text-body-sm-bold: 14px;
+  --text-body-sm-bold--line-height: 14px;
+  --text-body-sm-bold--font-weight: 700;
+
+  --text-body-sm-regular: 14px;
+  --text-body-sm-regular--line-height: 14px;
+  --text-body-sm-regular--font-weight: 500;
+
+  --text-body-xs-regular: 10px;
+  --text-body-xs-regular--line-height: 10px;
+  --text-body-xs-regular--font-weight: 500;
+
+  /* 그림자 */
+  --shadow-popup: 0 4px 14px 6px rgb(151 151 151 / 15%);
+
+  /* 간격과 최소 높이. gap-16은 16px이다 */
+  --spacing: 1px;
+  --spacing-control-sm: 36px;
+  --spacing-control-md: 48px;
+  --spacing-control-lg: 50px;
+}
