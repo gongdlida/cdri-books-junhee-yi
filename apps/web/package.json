@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "check:lint": "eslint .",
     "check:types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -14,10 +15,13 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@repo/config-eslint": "workspace:*",
     "@repo/config-typescript": "workspace:*",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "eslint": "^9.39.5",
     "typescript": "~6.0.3"
   }
 }
