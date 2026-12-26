@@ -1,6 +1,6 @@
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-import { base, fileNames } from './base.mjs'
+import { base, fileNames, tailwindClasses } from './base.mjs'
 import {
   imports,
   properties,
@@ -13,9 +13,10 @@ import {
 /**
  * @param {object} options
  * @param {string} options.rootDir 앱 폴더의 절대 경로
+ * @param {string} options.tailwindEntryPoint Tailwind를 불러오는 CSS 파일. 앱 폴더를 기준으로 한 경로
  * @param {Record<string, string[]>} options.features 도메인마다 서로 가져오면 안 되는 기능 폴더 이름
  */
-export const createNextAppConfig = ({ rootDir, features }) => {
+export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) => {
   const featureFolders = Object.entries(features).flatMap(([domain, names]) =>
     names.map((name) => ({ domain, path: `./features/${domain}/${name}` })),
   )
@@ -60,6 +61,7 @@ export const createNextAppConfig = ({ rootDir, features }) => {
 
   return defineConfig([
     ...base,
+    tailwindClasses(tailwindEntryPoint),
     fileNames({
       files: {
         '{features,database}/**/*': 'CAMEL_CASE',
