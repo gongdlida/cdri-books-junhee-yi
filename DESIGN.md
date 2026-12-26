@@ -1,0 +1,220 @@
+# 디자인 시스템
+
+화면을 만들 때 쓰는 색, 글자, 배치와 공용 컴포넌트의 규칙을 정한다. `apps`의 모든 화면, `packages/ui`, `packages/config-tailwind`에 적용한다.
+
+값은 [Figma 스타일 가이드](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=753-96)를 따르고, 같은 값을 [`packages/config-tailwind/theme.css`](./packages/config-tailwind/theme.css)에 정의한다. 값을 바꿀 때는 두 곳을 함께 고친다.
+
+- [토큰](#토큰): 색, 글자, 그림자, 모서리
+- [배치](#배치): Figma를 화면 구조로 옮기는 방법, 간격과 높이
+- [공용 컴포넌트](#공용-컴포넌트)
+- [접근성](#접근성)
+- [Tailwind](#tailwind)
+
+## 토큰
+
+| 규칙 | 근거 |
+| --- | --- |
+| 색은 CSS의 `:root`에, 쓰임과 글자와 그림자와 간격은 `@theme inline`에 둔다 | 우리 결정. [다른 변수를 가리키는 토큰](https://tailwindcss.com/docs/theme#referencing-other-variables) |
+| 토큰 이름은 짧게 짓고, 이 문서의 표에 Figma 이름과 쓰는 곳을 함께 적는다 | 우리 결정 |
+| 색과 쓰임을 나눈다. 색 이름은 색만 가리키고, 컴포넌트에서는 쓰임 이름만 쓴다 | 우리 결정 |
+| Tailwind의 기본 색을 끈다. `@theme`에 `--color-*: initial`을 둔다 | 우리 결정. [기본 색 끄기](https://tailwindcss.com/docs/colors) |
+| 색, 글자, 그림자는 토큰에 있는 것만 쓴다. 모서리는 Tailwind 기본 단위를 쓰고, 간격은 [배치](#배치)를 따른다 | 우리 결정 |
+| 글자는 아래 표의 클래스 하나로 쓰고, 굵기 클래스를 따로 붙이지 않는다. 클래스에 크기, 행간, 굵기가 모두 들어 있다 | 우리 결정 |
+
+### 색
+
+회색은 숫자가 클수록 진하다. 컴포넌트에서는 클래스를 쓴다. CSS에는 `--grey-700`처럼 정의한다.
+
+| 색 | 값 | 클래스 | Figma 이름 |
+| --- | --- | --- | --- |
+| `grey-700` | #1A1E27 | `text-heading` | Text/Title |
+| `grey-600` | #353C49 | `text-primary` | Text/Primary |
+| `grey-500` | #6D7582 | `text-secondary` | Text/Secondary |
+| `grey-400` | #8D94A0 | `text-subtitle`, `border-secondary` | Text/Subtitle |
+| `grey-300` | #D2D6DA | `border-default` | 이름 없음 |
+| `grey-200` | #DADADA | `text-favorite-empty` | Palette/Gray |
+| `grey-100` | #F2F4F6 | `bg-secondary` | Palette/LightGray |
+| `blue` | #4880EE | `text-accent`, `bg-primary`, `border-primary` | Palette/Primary |
+| `red` | #E84118 | `text-favorite` | Red |
+| `white` | #FFFFFF | `text-inverse`, `bg-page` | Palette/White |
+| `black` | #222222 | `bg-toast` | Palette/Black |
+
+### 쓰임
+
+클래스마다 어디에 쓰는지 정한다.
+
+| 클래스 | 토큰 | 색 | 쓰는 곳 |
+| --- | --- | --- | --- |
+| `text-heading` | `--text-color-heading` | `grey-700` | 페이지 제목 |
+| `text-primary` | `--text-color-primary` | `grey-600` | 기본 글자 |
+| `text-secondary` | `--text-color-secondary` | `grey-500` | 저자, `상세보기`, 페이지 번호 |
+| `text-subtitle` | `--text-color-subtitle` | `grey-400` | 검색창 안내, `상세검색` |
+| `text-inverse` | `--text-color-inverse` | `white` | 파란 버튼과 토스트의 글자 |
+| `text-accent` | `--text-color-accent` | `blue` | 건수의 숫자, 현재 페이지 번호 |
+| `text-favorite` | `--text-color-favorite` | `red` | 채워진 하트 |
+| `text-favorite-empty` | `--text-color-favorite-empty` | `grey-200` | 빈 하트 |
+| `bg-page` | `--background-color-page` | `white` | 화면, 팝업 |
+| `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `검색하기` |
+| `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기` |
+| `bg-toast` | `--background-color-toast` | `black` | 토스트 |
+| `border-default` | `--border-color-default` | `grey-300` | 목록 구분선 |
+| `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
+| `border-primary` | `--border-color-primary` | `blue` | 메뉴와 입력창의 밑줄 |
+
+- 토스트와 페이지 번호는 시안에 없어 스타일 가이드의 색으로 정했다.
+- 글자, 배경, 테두리로 나누는 토큰 이름(`--text-color-*` 등)은 Tailwind 4.3.5에서 동작하는 것을 확인했지만 공식 문서에서는 찾지 못했다. Tailwind 버전을 올릴 때 다시 확인한다.
+
+### 굵기
+
+세 가지만 쓴다.
+
+| 이름 | 값 | Figma 굵기 | 쓰는 곳 |
+| --- | --- | --- | --- |
+| `bold` | 700 | Bold | 제목, 가격 |
+| `regular` | 500 | Medium | 본문, 버튼 |
+| `light` | 350 | 이름 없음 | 취소선을 그은 원가 |
+
+### 글자
+
+이름은 `text-종류-크기-굵기`다. 네 자리를 항상 모두 적는다.
+
+| 클래스 | 크기 | 행간 | 굵기 | Figma 이름 | 쓰는 곳 |
+| --- | --- | --- | --- | --- | --- |
+| `text-title-lg-bold` | 24px | 24px | 700 | Title1 | 로고 |
+| `text-title-md-bold` | 22px | 24px | 700 | Title2 | 페이지 제목 |
+| `text-title-sm-bold` | 18px | 18px | 700 | Title3 | 책 제목, 가격 |
+| `text-title-sm-light` | 18px | 18px | 350 | 이름 없음 | 취소선을 그은 원가 |
+| `text-body-lg-regular` | 20px | 20px | 500 | Body1 | 헤더 메뉴 |
+| `text-body-md-regular` | 16px | 16px | 500 | Caption | 버튼, 검색창, 건수 |
+| `text-body-sm-bold` | 14px | 14px | 700 | Body2 Bold | `책 소개` 제목 |
+| `text-body-sm-regular` | 14px | 14px | 500 | Body2 | 저자, `상세검색`, 팝업 |
+| `text-body-xs-regular` | 10px | 10px | 500 | Small | 책 소개, `원가` 이름표 |
+
+- 종류는 `title`과 `body`, 크기는 `lg`, `md`, `sm`, `xs`다. 표에 없는 조합은 필요할 때 같은 규격으로 추가한다.
+- `regular`는 CSS에서 흔히 쓰는 400이 아니라 시안의 본문 굵기인 500이다.
+- 행간과 굵기는 글자 토큰에 [딸린 변수](https://tailwindcss.com/docs/font-size)로 준다. 예) `--text-title-sm-bold--line-height`, `--text-title-sm-bold--font-weight`
+- 글꼴은 `--font-sans`에 Noto Sans KR로 둔다. 350을 표현할 수 있도록 가변 글꼴로 불러온다. 자간은 모두 0%다.
+- 책 소개는 여러 줄이라 `leading-16`을 더해 시안의 행간 16px로 쓴다.
+- 한 줄 글자는 시안의 화면에 22~26px로 된 행간이 있어도 위 표의 행간으로 맞춘다.
+
+### 그림자, 모서리, 버튼 상태
+
+- 팝업과 검색 조건 목록의 그림자는 `--shadow-popup`이다. #979797 15%, 아래로 4px, 흐림 14px, 퍼짐 6px.
+- 모서리는 버튼과 팝업 `rounded-lg`(8px), 검색 기록이 열린 검색창 `rounded-3xl`(24px), 검색창 `rounded-full`이다.
+- 버튼에 마우스를 올리면 투명도를 80%로, 누를 수 없으면 40%로 바꾼다. 색은 바꾸지 않는다. 시안에 없어 정했다.
+- 시안의 색은 글자 대비가 모자라도 그대로 쓰고 README에 밝힌다.
+- 값은 2026-12-26에 Figma의 `Style`과 화면에서 확인했다.
+
+### 아이콘과 그림
+
+파일은 Figma에서 내보낸다. 아이콘은 `packages/ui`의 `icons` 폴더에, 이 앱에서만 쓰는 책 그림은 `apps/web/public`에 둔다.
+
+| 이름 | 쓰는 곳 | 색 |
+| --- | --- | --- |
+| 빈 하트(`like/line`) | 찜하지 않은 책 | `text-favorite-empty` |
+| 채워진 하트(`like/fill`) | 찜한 책 | `text-favorite` |
+| 돋보기 | 검색창 | 내보낸 파일의 색 |
+| 닫기 | 검색 기록 삭제, 상세 검색 팝업 | 내보낸 파일의 색 |
+| 화살표 | `상세보기`, 검색 조건 | 내보낸 파일의 색 |
+| 책 그림 | 빈 상태 | 내보낸 파일의 색 |
+
+## 배치
+
+`absolute`와 `fixed`를 쓰지 말라는 규칙이 아니라, **Figma의 좌표를 화면 구조로 옮기지 말라**는 규칙이다.
+
+### 핵심 규칙
+
+Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 보고, 실제 화면의 배치 기준으로 쓰지 않는다.
+
+| 규칙 | 근거 |
+| --- | --- |
+| Figma의 자동 배치는 `flex`, `grid`, `gap`, `padding`, `min-h`, `w-full`, `max-w-*`, `minmax`, `aspect-ratio`로 다시 해석한다 | 우리 결정 |
+| Figma 화면의 고정 크기를 페이지의 높이나 화면 폭으로 옮기지 않는다 | 우리 결정 |
+| 카드, 구역, 목록, 페이지의 내용을 Figma 좌표에 따라 `top`, `left`, `right`, `bottom`으로 배치하지 않는다 | 우리 결정 |
+| 높이는 고정하지 않고 안쪽 여백, 간격, 최소 높이, 이미지의 비율로 정해지게 한다 | 우리 결정 |
+| 완성한 화면이 320px 폭에서 동작하는지 확인한다 | 우리 결정 |
+
+### `absolute`와 `fixed`를 쓸 수 있는 곳
+
+실제 동작이나 일부를 겹치는 것을 나타낼 때만 쓴다.
+- 토스트, 하단 메뉴, 떠 있는 버튼, 서랍, 대화 상자, 팝업, 툴팁처럼 위에 겹치는 것
+- 범위가 정해진 부모 안의 작은 배지, 겹친 아이콘, 체크 표시, 닫기 버튼, 선택 표시, 장식
+- 부모의 크기가 안정적이고, 배치한 요소가 주변 배치에 영향을 주지 않는 컴포넌트 안쪽 정렬
+
+### 하지 않는 것
+
+- 페이지, 카드, 구역, 목록, 차트의 구조를 `absolute top-* left-*`로 만들기
+- Figma의 `x`, `y` 값을 Tailwind 간격으로 바로 바꾸기
+- 늘어나거나 줄바꿈되어야 하는 컴포넌트에 Figma의 폭과 높이를 고정 크기로 옮기기
+- 부모의 폭이 바뀌어도 맞춰지지 않는 차트나 그림
+- 휴대폰의 상태 표시줄, 홈 표시, 기기 테두리를 화면 요소로 만들기. 여백이 필요하면 `safe-area` CSS 변수를 쓴다
+
+### 확인 목록
+
+- 320px 폭에서 배치가 동작한다.
+- 주요 구조가 Figma 좌표가 아니라 `flex`, `grid`, 문서 흐름으로 되어 있다.
+- 남은 `absolute`와 `fixed`에는 겹치기, 장식, 컴포넌트 안쪽 정렬이라는 분명한 목적이 있다.
+- 지원하는 가장 작은 화면에서 글자가 겹치거나 넘치지 않는다.
+
+### 간격과 높이 토큰
+
+| 토큰 | 값 | 쓰는 곳 |
+| --- | --- | --- |
+| `--spacing` | 1px | 간격과 안쪽 여백. `gap-16`은 16px이다 |
+| `--spacing-control-sm` | 36px | `상세검색`, `검색하기`의 최소 높이. `min-h-control-sm` |
+| `--spacing-control-md` | 48px | `구매하기`, `상세보기`의 최소 높이. `min-h-control-md` |
+| `--spacing-control-lg` | 50px | 검색창의 최소 높이. `min-h-control-lg` |
+
+- 간격은 0, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 56을 먼저 쓴다. 다른 숫자도 쓸 수 있다.
+
+### 요소별 배치
+
+간격은 2026-12-26에 Figma에서 쟀다.
+
+| 요소 | 폭과 높이 | 간격 |
+| --- | --- | --- |
+| 검색창 | 남는 폭을 채운다. 최대 480px | `상세검색`과 16px |
+| `구매하기`, `상세보기` | 글자 폭에 맞춘다 | 양옆 안쪽 여백 20px, 버튼 사이 8px |
+| 접힌 항목 | 제목과 저자가 남는 폭을 채운다. 높이는 내용에 따른다 | 위아래 안쪽 여백 16px, 표지와 글 사이 48px, 제목과 저자 사이 16px |
+| 펼친 항목 | 책 소개가 남는 폭을 채운다. 높이는 책 소개 길이에 따른다 | 위 안쪽 여백 24px, 아래 40px, 표지와 글 사이 32px |
+| 표지 | 접힘은 최대 48px에 비율 48:68, 펼침은 최대 210px에 비율 3:4 | 하트는 오른쪽 위에 겹친다. 그림은 접힘 16px, 펼침 24px |
+| 상세 검색 팝업 | 최대 360px. 높이는 내용에 따른다 | 안쪽 여백 24px. `상세검색` 아래에 겹친다 |
+| 페이지 | 최대 폭은 기능정의서 맵의 공통 규칙(D-16)을 따른다 | 헤더와 제목 사이 80px, 검색창과 건수 사이 24px, 건수와 목록 사이 36px |
+
+## 공용 컴포넌트
+
+| 규칙 | 근거 |
+| --- | --- |
+| 공용 컴포넌트는 값과 동작을 props로만 받고, 데이터를 직접 요청하지 않는다 | 우리 결정 |
+| 버튼과 입력창은 앱에서 새로 만들지 않고 공용 패키지의 것을 쓴다 | 우리 결정 |
+| 공용 컴포넌트에 페이지의 바깥 여백, 화면 크기, 부모의 배치를 정해 두지 않는다 | 우리 결정 |
+| 입력창은 글자를 조합하는 중에 눌린 Enter를 넘기지 않는다 | 우리 결정. 한글의 마지막 글자가 한 번 더 입력되는 것을 막는다 |
+
+- `packages/ui`가 Next.js에 의존하는 것은 ESLint가 막는다.
+
+## 접근성
+
+어기면 경고만 하고 오류로 막지 않는다. WCAG는 2.2 버전의 기준이고, W3C 안내는 권장하는 방법이다.
+
+| 규칙 | 근거 |
+| --- | --- |
+| 모든 기능을 키보드로 쓸 수 있다 | [WCAG 2.1.1 (A)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) |
+| 버튼에 이름, 역할, 켜짐 상태가 있다 | [WCAG 4.1.2 (A)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) |
+| 입력창에 이름표나 안내가 있다 | [WCAG 3.3.2 (A)](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html) |
+| 포커스가 눈에 보인다 | [WCAG 2.4.7 (AA)](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) |
+| 화면에서 바뀐 결과를 포커스 이동 없이 알 수 있다 | [WCAG 4.1.3 (AA)](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) |
+| 누를 수 있는 영역은 24×24px 이상이다. 그림이 더 작으면 영역만 넓힌다 | [WCAG 2.5.8 (AA)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) |
+| 320px에서 가로 스크롤이 없다 | [WCAG 1.4.10 (AA)](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
+| 켜고 끄는 버튼은 이름을 바꾸지 않고 상태만 `aria-pressed`로 알린다 | [W3C 버튼 안내](https://www.w3.org/WAI/ARIA/apg/patterns/button/) |
+| 펼치고 접는 버튼의 상태는 `aria-expanded`로 알린다 | [W3C 펼침 안내](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) |
+
+## Tailwind
+
+어기면 경고만 하고 오류로 막지 않는다.
+
+| 규칙 | 근거 |
+| --- | --- |
+| 클래스 이름을 문자열로 조립하지 않는다 | [클래스를 찾는 방식](https://tailwindcss.com/docs/detecting-classes-in-source-files) |
+| 서로 충돌하는 클래스를 함께 쓰지 않는다 | [유틸리티 클래스](https://tailwindcss.com/docs/styling-with-utility-classes) |
+| 접두사가 없는 클래스를 모바일 기준으로 쓴다 | [반응형](https://tailwindcss.com/docs/responsive-design) |
+| 정의하지 않은 클래스를 쓰지 않는다 | 우리 결정. 이름을 잘못 써도 오류 없이 스타일만 빠진다 |
