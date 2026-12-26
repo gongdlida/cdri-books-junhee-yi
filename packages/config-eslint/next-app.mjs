@@ -1,0 +1,182 @@
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+import { base, fileNames } from './base.mjs'
+import {
+  imports,
+  properties,
+  restrictImports,
+  restrictProperties,
+  restrictSyntax,
+  syntax,
+} from './restrictions.mjs'
+
+/**
+ * @param {object} options
+ * @param {string} options.rootDir 앱 폴더의 절대 경로
+ * @param {Record<string, string[]>} options.features 도메인마다 서로 가져오면 안 되는 기능 폴더 이름
+ */
+export const createNextAppConfig = ({ rootDir, features }) => {
+  const featureFolders = Object.entries(features).flatMap(([domain, names]) =>
+    names.map((name) => ({ domain, path: `./features/${domain}/${name}` })),
+  )
+  const allFeaturePaths = featureFolders.map(({ path }) => path)
+  const sharedPaths = [
+    './features/common',
+    ...Object.keys(features).map((domain) => `./features/${domain}/shared`),
+  ]
+
+  const zones = [
+    {
+      target: ['./database', './server'],
+      from: './features',
+      message: '화면 코드를 가져오지 않습니다.',
+    },
+    {
+      target: './database',
+      from: './server',
+      message: '저장하는 타입은 database에 따로 선언합니다.',
+    },
+    {
+      target: './server',
+      from: ['./database', './app'],
+      message: '브라우저 저장소와 화면을 가져오지 않습니다.',
+    },
+    {
+      target: './features',
+      from: './database/openDatabase.ts',
+      message: '저장 함수와 타입만 가져옵니다.',
+    },
+    {
+      target: sharedPaths,
+      from: allFeaturePaths,
+      message: '공용 폴더는 기능 폴더를 가져오지 않습니다.',
+    },
+    ...featureFolders.map(({ path }) => ({
+      target: path,
+      from: allFeaturePaths.filter((other) => other !== path),
+      message: '기능끼리 가져오지 않습니다. 함께 쓰는 것은 shared에 둡니다.',
+    })),
+  ].filter(({ from }) => from.length > 0)
+
+  return defineConfig([
+    ...base,
+    fileNames({
+      files: {
+        '{features,database}/**/*': 'CAMEL_CASE',
+        '!(features|database)/**/*': 'KEBAB_CASE',
+        '*': 'KEBAB_CASE',
+      },
+      folders: {
+        '{features,database}/**/': 'CAMEL_CASE',
+        'app/**/': 'NEXT_JS_APP_ROUTER_CASE',
+        '{server,tests,public}/**/': 'KEBAB_CASE',
+      },
+    }),
+    {
+      name: 'repo/folder-direction',
+      rules: {
+        'import/no-restricted-paths': ['error', { basePath: rootDir, zones }],
+      },
+    },
+    {
+      name: 'repo/route-imports',
+      files: ['app/**/route.ts'],
+      rules: {
+        'import/no-restricted-paths': [
+          'error',
+          {
+            basePath: rootDir,
+            zones: [
+              {
+                target: './app',
+                from: './',
+                except: ['./server', './node_modules'],
+                message: 'route.ts는 우리 코드 중 server만 가져옵니다.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      name: 'repo/server-types-only',
+      files: ['features/**/*.{ts,tsx}'],
+      rules: {
+        '@typescript-eslint/no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                regex: '(^@/|^(\\.\\./)+)server/(?!.*/contract$)',
+                message: 'server에서는 contract.ts의 타입만 가져옵니다.',
+              },
+              {
+                regex: '(^@/|^(\\.\\./)+)server/.*/contract$',
+                allowTypeImports: true,
+                message: 'server의 타입은 import type으로 가져옵니다.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      name: 'repo/browser-storage',
+      ignores: ['database/**'],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          { name: 'indexedDB', message: 'DB 코드는 database 폴더에만 둡니다.' },
+        ],
+      },
+    },
+    { rules: restrictProperties(properties.manualMemo, properties.indexedDB) },
+    { files: ['database/**'], rules: restrictProperties(properties.manualMemo) },
+
+    // 가져오기 금지. 아래로 갈수록 좁은 범위이고, 위의 설정을 바꾼다.
+    { rules: restrictImports(imports.manualMemo, imports.idb, imports.zod) },
+    {
+      files: ['database/**'],
+      rules: restrictImports(imports.manualMemo, imports.zod),
+    },
+    {
+      files: ['server/**'],
+      ignores: ['server/**/contract.ts'],
+      rules: restrictImports(imports.manualMemo, imports.idb),
+    },
+    {
+      files: ['features/**/service.ts'],
+      rules: restrictImports(
+        imports.manualMemo,
+        imports.idb,
+        imports.zod,
+        imports.reactQuery,
+      ),
+    },
+    {
+      files: ['app/**/route.ts'],
+      rules: restrictImports(
+        imports.manualMemo,
+        imports.idb,
+        imports.zod,
+        imports.workspacePackage,
+      ),
+    },
+
+    // 문법 금지
+    { rules: restrictSyntax(syntax.functionStyle, syntax.asyncClientComponent) },
+    {
+      files: ['app/**/page.tsx'],
+      rules: restrictSyntax(syntax.functionStyle, syntax.clientPage),
+    },
+    {
+      files: ['features/**/hooks/queries.ts'],
+      rules: restrictSyntax(syntax.functionStyle, syntax.queryHookName),
+    },
+    {
+      files: ['features/**/hooks/mutations.ts'],
+      rules: restrictSyntax(syntax.functionStyle, syntax.mutationHookName),
+    },
+    globalIgnores(['.next/**', 'next-env.d.ts']),
+  ])
+}
