@@ -1,5 +1,5 @@
 import { Pagination } from '@repo/ui/pagination'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 import { useBookListQuery } from '@/features/book/search/hooks/queries'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
@@ -22,7 +22,6 @@ export const SearchResult = ({
   onPageChange,
   onPageCorrect,
 }: SearchResultProps) => {
-  const topRef = useRef<HTMLDivElement>(null)
   const { data, page, isReceived, isSearching, isNewQuery } = useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
   const isAddressWrong =
@@ -35,12 +34,13 @@ export const SearchResult = ({
   const handlePageChange = (nextPage: number) => {
     // 현재 페이지를 다시 눌러도 방문 기록을 늘리지 않는다.
     if (nextPage !== page) onPageChange(nextPage)
-    topRef.current?.scrollIntoView()
+    const isMotionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: isMotionReduced ? 'instant' : 'smooth' })
   }
 
   // TODO: 검색에 실패하면 건수와 목록 없이 비어 있다. 실패 안내와 다시 시도는 #37에서 넣는다.
   return (
-    <div ref={topRef}>
+    <div>
       <ResultCount isSearching={isSearching} totalCount={data?.totalCount} />
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
       {data && !hasBooks && !isSearching && <EmptyResult />}
