@@ -32,3 +32,25 @@ export const getPageButton = (page: Page, name: string) =>
 
 export const expectCurrentPage = (page: Page, number: number) =>
   expect(getPageButton(page, `${number}페이지`)).toHaveAttribute('aria-current', 'page')
+
+/** 화면 낭독기에만 알리는 글자는 폭이 1px이라 toBeVisible로 구분되지 않는다. */
+export const expectSearchingOnScreen = (page: Page, expected: boolean) =>
+  expect
+    .poll(async () => ((await getSearchingText(page).boundingBox())?.width ?? 0) > 1)
+    .toBe(expected)
+
+/** 화면의 맨 위까지 올라갈 때까지 기다린다. */
+export const expectAtTop = (page: Page) =>
+  expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+
+/** 글자가 화면에서 사라진 횟수를 센다. 화면이 바뀔 때마다 확인해 잠깐 사라진 것도 찾는다. */
+export const watchText = async (page: Page, text: string) => {
+  const missed = await page.evaluateHandle((expected) => {
+    const count = { value: 0 }
+    new MutationObserver(() => {
+      if (!document.body.innerText.includes(expected)) count.value += 1
+    }).observe(document.body, { subtree: true, childList: true, characterData: true })
+    return count
+  }, text)
+  return async () => (await missed.jsonValue()).value
+}
