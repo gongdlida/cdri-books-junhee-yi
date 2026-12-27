@@ -9,7 +9,7 @@
     "check:lint": "eslint .",
     "check:types": "next typegen && tsc --noEmit",
     "check:unit": "vitest run",
-    "check:e2e": "next build && playwright test --pass-with-no-tests"
+    "check:e2e": "next build && playwright test"
   },
   "dependencies": {
     "@repo/http": "workspace:*",
