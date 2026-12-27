@@ -7,6 +7,7 @@ import type { SearchCondition } from '../../type'
 import { BookList } from './BookList'
 import { EmptyResult } from './EmptyResult'
 import { ResultCount } from './ResultCount'
+import { SearchError } from './SearchError'
 
 interface SearchResultProps {
   condition: SearchCondition
@@ -23,7 +24,7 @@ export const SearchResult = ({
   onPageCorrect,
 }: SearchResultProps) => {
   const topRef = useRef<HTMLDivElement>(null)
-  const { data, summary, previousBooks } = useBookListQuery(condition)
+  const { data, failure, summary, previousBooks, retry } = useBookListQuery(condition)
 
   const page = data ? choosePage(condition.page, data) : condition.page
   // 다른 페이지로 바꾸는 중에는 받은 결과를 보여주지 않는다.
@@ -45,13 +46,16 @@ export const SearchResult = ({
       if (result.books.length === 0) return <EmptyResult />
       return <BookList books={result.books} isStale={false} />
     }
+    if (failure) return <SearchError error={failure} onRetry={retry} />
     if (previousBooks?.length) return <BookList books={previousBooks} isStale />
     return null
   }
 
   return (
     <div ref={topRef}>
-      <ResultCount totalCount={result?.totalCount} />
+      {(!failure || summary) && (
+        <ResultCount totalCount={result || failure ? summary?.totalCount : undefined} />
+      )}
       {renderBooks()}
       {summary && summary.lastPage > 1 && (
         <Pagination
