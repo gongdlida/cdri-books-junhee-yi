@@ -63,6 +63,13 @@ body:
         - 키보드와 접근성:
         - 모바일 배치:
   - type: textarea
+    id: children
+    attributes:
+      label: '자식 이슈 (에이전트와 함께 정함)'
+      description: 구현을 기능 단위로 나눕니다. 나눈 방법은 docs/work-management.md를 따릅니다.
+      value: |
+        - 기능 이름 (기능 번호):
+  - type: textarea
     id: verification
     attributes:
       label: '검증과 완료 기준 (에이전트와 함께 정함)'
