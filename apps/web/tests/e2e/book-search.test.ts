@@ -315,6 +315,7 @@ test('검색에 실패하면 검색 중과 건수가 보이지 않는다', async
   gate.open()
   await expect(getSearchingText(page)).toBeHidden()
   await expect(page.getByText(/총 .*건/)).toBeHidden()
+  await expect(page.getByText('도서 검색 결과')).toBeHidden()
 })
 
 test('다시 불러오다 실패한 결과로 돌아와도 책, 총 건수, 페이지 번호가 그대로 보인다', async ({

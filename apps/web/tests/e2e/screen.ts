@@ -39,7 +39,6 @@ export const expectSearchingOnScreen = (page: Page, expected: boolean) =>
     .poll(async () => ((await getSearchingText(page).boundingBox())?.width ?? 0) > 1)
     .toBe(expected)
 
-/** 화면의 맨 위까지 올라갈 때까지 기다린다. */
 export const expectAtTop = (page: Page) =>
   expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 
