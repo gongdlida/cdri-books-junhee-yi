@@ -1,0 +1,59 @@
+# 기능 폴더
+
+화면과 화면의 동작을 두는 `features`의 규칙이다. 파일 이름이 곧 역할이다. 이름만 보고 무엇이 들어 있는지, 어떤 규칙을 지켜야 하는지 알 수 있게 한다.
+
+## 폴더 위치
+
+```
+features/
+├── {도메인}/
+│   ├── {화면}/
+│   │   ├── components/
+│   │   │   ├── index.tsx
+│   │   │   └── elements/
+│   │   ├── hooks/
+│   │   │   ├── queries.ts
+│   │   │   ├── mutations.ts
+│   │   │   └── use*.ts
+│   │   ├── service.ts
+│   │   ├── transform.ts
+│   │   ├── constant.ts
+│   │   ├── type.ts
+│   │   └── spec.md
+│   └── shared/       한 도메인 안에서 함께 쓰는 것. 화면 폴더와 같은 구조
+└── common/           여러 도메인이 함께 쓰는 것. 화면 폴더와 같은 구조
+```
+
+- 도메인 폴더 바로 아래에는 화면 폴더와 `shared`만 둔다.
+- `components` 바로 아래에는 `index.tsx`와 `elements/`만 둔다.
+- `shared`에는 두 화면 이상에서 실제로 쓰는 것만 둔다.
+
+## 부르는 순서
+
+```
+components → hooks → service.ts → 서버 또는 database
+```
+
+- 데이터를 가져오고 저장하는 일은 모두 `service.ts`를 거친다. 서버인지 브라우저 저장소인지는 `service.ts`만 안다.
+- 조회와 저장은 크기와 상관없이 항상 `queries.ts`와 `mutations.ts`로 나눈다.
+
+## 파일의 역할
+
+| 파일 | 맡는 일 | 두지 않는 것 |
+| --- | --- | --- |
+| `components/index.tsx` | 화면의 진입점. 조각을 조립한다 | 데이터 요청 |
+| `components/elements/` | 화면 조각. 주소가 없는 화면은 커도 여기에 둔다 | 데이터 요청, 조회 키, 타입 파일 |
+| `hooks/queries.ts` | 조회, 조회 키 | 저장, 요청 함수의 내용 |
+| `hooks/mutations.ts` | 저장, 캐시 갱신 | 조회, 요청 함수의 내용 |
+| `hooks/use*.ts` | 그 밖의 훅 | 조회와 저장 |
+| `service.ts` | 데이터를 가져오고 저장하는 함수 | React Query |
+| `transform.ts` | 화면에 쓸 값의 계산. 순수 함수이고 현재 시각은 인자로 받는다 | 데이터 요청, 현재 시각 읽기 |
+| `constant.ts` | 고정 값과 선택 목록 | |
+| `type.ts` | 화면에서만 쓰는 타입 | 서버와 주고받는 타입 |
+| `spec.md` | 기능정의서 | 코드와 파일 이름 |
+
+## 상태를 두는 곳
+
+- 서버 데이터는 React Query 캐시에 둔다.
+- 새로고침해도 남아야 하는 화면의 값은 URL에 둔다.
+- 나머지는 컴포넌트의 state에 둔다.
