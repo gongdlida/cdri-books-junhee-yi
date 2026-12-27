@@ -8,6 +8,8 @@
     "./input": "./components/Input/Input.tsx"
   },
   "scripts": {
+    "dev": "STORYBOOK_DISABLE_TELEMETRY=1 storybook dev --port 6006",
+    "build:storybook": "STORYBOOK_DISABLE_TELEMETRY=1 storybook build",
     "check:lint": "eslint .",
     "check:types": "tsc --noEmit"
   },
@@ -17,14 +19,19 @@
   },
   "devDependencies": {
     "@repo/config-eslint": "workspace:*",
+    "@repo/config-tailwind": "workspace:*",
     "@repo/config-typescript": "workspace:*",
+    "@storybook/react-vite": "^11.1.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "storybook": "^11.1.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

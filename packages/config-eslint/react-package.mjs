@@ -1,6 +1,6 @@
-import { defineConfig } from 'eslint/config'
+import { defineConfig, globalIgnores } from 'eslint/config'
 
-import { base, componentFileNames, fileNames } from './base.mjs'
+import { base, componentFileNames, fileNames, tailwindClasses } from './base.mjs'
 import {
   imports,
   properties,
@@ -24,11 +24,17 @@ const withoutNextRules = (config) => {
 /**
  * @param {object} options
  * @param {string} options.rootDir 저장소 루트의 절대 경로
+ * @param {string} [options.tailwindEntryPoint] Tailwind를 불러오는 CSS 파일. 화면이 있는 패키지만 넘긴다
  */
-export const createReactPackageConfig = ({ rootDir }) =>
+export const createReactPackageConfig = ({ rootDir, tailwindEntryPoint }) =>
   defineConfig([
     ...base.map(withoutNextRules),
-    fileNames({ files: { '**/*': 'KEBAB_CASE' }, folders: { '**/': 'KEBAB_CASE' } }),
+    ...(tailwindEntryPoint ? [tailwindClasses(tailwindEntryPoint)] : []),
+    {
+      ...fileNames({ files: { '**/*': 'KEBAB_CASE' }, folders: { '**/': 'KEBAB_CASE' } }),
+      // Storybook이 정한 이름이라 바꿀 수 없다.
+      ignores: ['.storybook/**'],
+    },
     ...componentFileNames,
     {
       name: 'repo/component-folder-names',
@@ -61,4 +67,5 @@ export const createReactPackageConfig = ({ rootDir }) =>
         ...restrictSyntax(syntax.functionStyle, syntax.asyncClientComponent),
       },
     },
+    globalIgnores(['storybook-static/**']),
   ])
