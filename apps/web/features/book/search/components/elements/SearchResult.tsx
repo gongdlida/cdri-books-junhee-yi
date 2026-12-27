@@ -22,8 +22,11 @@ export const SearchResult = ({
   onPageChange,
   onPageCorrect,
 }: SearchResultProps) => {
-  const { data, page, isReceived, isSearching, isNewQuery } = useBookListQuery(condition)
+  const { data, summary, page, isReceived, isSearching } = useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
+  // 건수만 따로 꺼내야 페이지를 옮길 때 건수 자리를 다시 그리지 않는다.
+  const totalCount = summary?.totalCount
+  const isCountShown = totalCount !== undefined || isSearching
   const isAddressWrong =
     isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
@@ -41,20 +44,17 @@ export const SearchResult = ({
   // TODO: 검색에 실패하면 건수와 목록 없이 비어 있다. 실패 안내와 다시 시도는 #37에서 넣는다.
   return (
     <div>
-      <ResultCount
-        isSearching={isSearching && isNewQuery}
-        totalCount={data?.totalCount}
-      />
+      {isCountShown && <ResultCount totalCount={totalCount} />}
       {/* 건수를 그대로 두는 동안에도 검색 중임을 화면 낭독기에 알린다. (SEARCH-17) */}
       <p role='status' className='sr-only'>
-        {isSearching && !isNewQuery && '검색 중…'}
+        {isSearching && summary && '검색 중…'}
       </p>
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
-      {data && !hasBooks && !isNewQuery && <EmptyResult />}
-      {hasBooks && !isNewQuery && data.lastPage > 1 && (
+      {summary && !hasBooks && <EmptyResult />}
+      {summary && hasBooks && summary.lastPage > 1 && (
         <Pagination
           page={page}
-          lastPage={data.lastPage}
+          lastPage={summary.lastPage}
           onPageChange={handlePageChange}
           className='mt-40'
         />

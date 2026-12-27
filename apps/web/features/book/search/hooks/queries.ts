@@ -17,34 +17,38 @@ export const useBookListQuery = (condition: BookListRequest) => {
   const [lastShown, setLastShown] = useState<BookListRequest>()
 
   // keepPreviousData는 책이 없는 페이지도 직전 결과로 남긴다. 화면에 보여준 결과만 남기려고 따로 구독한다.
-  const { data: subscribedData } = useQuery({
+  const { data: lastShownData } = useQuery({
     ...createBookListOptions(lastShown ?? condition),
     enabled: false,
   })
-  const lastShownData = lastShown && subscribedData
-  const { data, isFetching, isSuccess, isPlaceholderData } = useQuery({
+  const keptData = lastShown ? lastShownData : undefined
+  const { data, isFetching, isSuccess, isRefetchError, isPlaceholderData } = useQuery({
     ...createBookListOptions(condition),
-    placeholderData: lastShownData,
+    placeholderData: keptData,
   })
 
-  const isReceived = isSuccess && !isPlaceholderData
+  // 다시 불러오다 실패해도 받아 둔 결과를 보여준다.
+  const isReceived = (isSuccess && !isPlaceholderData) || isRefetchError
   const page = isReceived ? choosePage(condition.page, data) : condition.page
   const isRedirecting = page !== condition.page
   const isNewQuery = lastShown?.query !== condition.query
+  const isNewPage = isNewQuery || lastShown?.page !== condition.page
 
-  if (isReceived && !isRedirecting && (isNewQuery || lastShown.page !== page)) {
+  if (isReceived && !isRedirecting && isNewPage) {
     setLastShown(condition)
   }
 
+  const shownData = isRedirecting ? keptData : data
+
   return {
     /** 새 결과가 올 때까지는 마지막으로 보여준 결과다 */
-    data: isRedirecting ? lastShownData : data,
+    data: shownData,
+    /** 총 건수와 마지막 페이지를 알려주는 결과. 이전 검색어의 결과는 넘기지 않는다 */
+    summary: isNewQuery ? undefined : shownData,
     /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지다 */
     page,
     isReceived,
     isSearching: isFetching || isRedirecting,
-    /** 이 검색어의 결과를 아직 보여준 적이 없는지 */
-    isNewQuery,
   }
 }
 
