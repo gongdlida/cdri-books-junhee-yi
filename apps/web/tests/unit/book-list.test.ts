@@ -168,26 +168,75 @@ describe('실패', () => {
   })
 
   test.each([
-    { status: 429, body: {}, expected: [503, 'QUOTA_EXCEEDED'] },
     {
+      situation: '한도 초과로 판별하는 상태',
+      status: 429,
+      body: {},
+      expected: [503, 'QUOTA_EXCEEDED'],
+    },
+    {
+      situation: '한도 초과로 판별하는 errorType',
       status: 400,
       body: { errorType: 'RequestThrottled' },
       expected: [503, 'QUOTA_EXCEEDED'],
     },
-    { status: 400, body: { code: -10, msg: 'limit' }, expected: [503, 'QUOTA_EXCEEDED'] },
-    { status: 401, body: {}, expected: [503, 'SERVICE_UNAVAILABLE'] },
-    { status: 403, body: {}, expected: [503, 'SERVICE_UNAVAILABLE'] },
-    { status: 400, body: {}, expected: [400, 'UPSTREAM_REJECTED'] },
-    { status: 404, body: {}, expected: [404, 'UPSTREAM_REJECTED'] },
-    { status: 500, body: {}, expected: [502, 'UPSTREAM_FAILED'] },
-    { status: 200, body: '<html>', expected: [502, 'UPSTREAM_FAILED'] },
-    { status: 200, body: {}, expected: [502, 'UPSTREAM_FAILED'] },
-  ])('Kakao가 $status $body 로 답하면 $expected', async ({ status, body, expected }) => {
-    mockKakao(body, status)
-    const response = await requestBookList()
-    expect([response.status, response.body.code]).toEqual(expected)
-    expect(Object.keys(response.body)).toEqual(['code', 'message'])
-  })
+    {
+      situation: '한도 초과로 판별하는 code',
+      status: 400,
+      body: { code: -10, msg: 'limit' },
+      expected: [503, 'QUOTA_EXCEEDED'],
+    },
+    {
+      situation: '서버 설정 문제로 보는 상태',
+      status: 401,
+      body: {},
+      expected: [503, 'SERVICE_UNAVAILABLE'],
+    },
+    {
+      situation: '서버 설정 문제로 보는 상태',
+      status: 403,
+      body: {},
+      expected: [503, 'SERVICE_UNAVAILABLE'],
+    },
+    {
+      situation: '한도 초과 표시가 없는 400',
+      status: 400,
+      body: {},
+      expected: [400, 'UPSTREAM_REJECTED'],
+    },
+    {
+      situation: '그 밖의 4xx',
+      status: 404,
+      body: {},
+      expected: [404, 'UPSTREAM_REJECTED'],
+    },
+    {
+      situation: '외부 서버 오류로 보는 5xx',
+      status: 500,
+      body: {},
+      expected: [502, 'UPSTREAM_FAILED'],
+    },
+    {
+      situation: '성공이라고 답했지만 내용이 JSON이 아니다',
+      status: 200,
+      body: '<html>',
+      expected: [502, 'UPSTREAM_FAILED'],
+    },
+    {
+      situation: '성공이라고 답했지만 필요한 값이 없다',
+      status: 200,
+      body: {},
+      expected: [502, 'UPSTREAM_FAILED'],
+    },
+  ])(
+    '$situation: Kakao가 $status $body 로 답하면 $expected',
+    async ({ status, body, expected }) => {
+      mockKakao(body, status)
+      const response = await requestBookList()
+      expect([response.status, response.body.code]).toEqual(expected)
+      expect(Object.keys(response.body)).toEqual(['code', 'message'])
+    },
+  )
 
   test('API 키가 없으면 Kakao를 부르지 않고 503을 준다', async () => {
     vi.stubEnv('KAKAO_REST_API_KEY', '')
