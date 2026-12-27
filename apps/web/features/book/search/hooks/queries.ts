@@ -1,11 +1,8 @@
-import {
-  keepPreviousData,
-  queryOptions,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 
 import { fetchBookList } from '@/features/book/search/service'
+import { choosePage } from '@/features/book/search/transform'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
 const createBookListOptions = ({ query, page }: BookListRequest) =>
@@ -16,11 +13,40 @@ const createBookListOptions = ({ query, page }: BookListRequest) =>
     staleTime: 5000,
   })
 
-export const useBookListQuery = (condition: BookListRequest) =>
-  useQuery({
-    ...createBookListOptions(condition),
-    placeholderData: keepPreviousData,
+export const useBookListQuery = (condition: BookListRequest) => {
+  const [lastShown, setLastShown] = useState<BookListRequest>()
+
+  // keepPreviousData는 책이 없는 페이지도 직전 결과로 남긴다. 화면에 보여준 결과만 남기려고 따로 구독한다.
+  const { data: subscribedData } = useQuery({
+    ...createBookListOptions(lastShown ?? condition),
+    enabled: false,
   })
+  const lastShownData = lastShown && subscribedData
+  const { data, isFetching, isSuccess, isPlaceholderData } = useQuery({
+    ...createBookListOptions(condition),
+    placeholderData: lastShownData,
+  })
+
+  const isReceived = isSuccess && !isPlaceholderData
+  const page = isReceived ? choosePage(condition.page, data) : condition.page
+  const isRedirecting = page !== condition.page
+  const isNewQuery = lastShown?.query !== condition.query
+
+  if (isReceived && !isRedirecting && (isNewQuery || lastShown.page !== page)) {
+    setLastShown(condition)
+  }
+
+  return {
+    /** 새 결과가 올 때까지는 마지막으로 보여준 결과다 */
+    data: isRedirecting ? lastShownData : data,
+    /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지다 */
+    page,
+    isReceived,
+    isSearching: isFetching || isRedirecting,
+    /** 이 검색어의 결과를 아직 보여준 적이 없는지 */
+    isNewQuery,
+  }
+}
 
 /** 주소가 그대로면 저절로 다시 요청하지 않으므로, 같은 조건으로 다시 검색할 때 부르는 함수를 준다. */
 export const useRefreshBookListQuery = () => {

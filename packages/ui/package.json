@@ -6,7 +6,8 @@
   "exports": {
     "./button": "./components/Button/Button.tsx",
     "./icons/search-icon": "./icons/searchIcon.tsx",
-    "./input": "./components/Input/Input.tsx"
+    "./input": "./components/Input/Input.tsx",
+    "./pagination": "./components/Pagination/Pagination.tsx"
   },
   "scripts": {
     "dev": "STORYBOOK_DISABLE_TELEMETRY=1 storybook dev --port 6006",
