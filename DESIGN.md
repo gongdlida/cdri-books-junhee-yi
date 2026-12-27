@@ -4,7 +4,7 @@
 
 값은 [Figma 스타일 가이드](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=753-96)를 따르고, 같은 값을 [`packages/config-tailwind/theme.css`](./packages/config-tailwind/theme.css)에 정의한다. 값을 바꿀 때는 두 곳을 함께 고친다.
 
-- [토큰](#토큰): 색, 글자, 그림자, 모서리
+- [토큰](#토큰): 색, 글자, 그림자, 모서리, 스켈레톤
 - [배치](#배치): Figma를 화면 구조로 옮기는 방법, 간격과 높이
 - [공용 컴포넌트](#공용-컴포넌트)
 - [접근성](#접근성)
@@ -55,7 +55,7 @@
 | `text-favorite-empty` | `--text-color-favorite-empty` | `grey-200` | 빈 하트 |
 | `bg-page` | `--background-color-page` | `white` | 화면, 팝업 |
 | `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `검색하기` |
-| `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기` |
+| `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 스켈레톤 |
 | `bg-toast` | `--background-color-toast` | `black` | 토스트 |
 | `border-default` | `--border-color-default` | `grey-300` | 목록 구분선 |
 | `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
@@ -121,6 +121,18 @@
 | 닫기 | 검색 기록 삭제, 상세 검색 팝업 | 내보낸 파일의 색 |
 | 화살표 | `상세보기`, 검색 조건 | 내보낸 파일의 색 |
 | 책 그림 | 빈 상태 | 내보낸 파일의 색 |
+
+### 스켈레톤
+
+불러오는 동안 글자 자리에 두는 막대다. 시안에 없어 정했다. 어느 화면에 몇 줄을 두는지는 각 기능정의서를 따른다.
+
+| 항목 | 값 |
+| --- | --- |
+| 색 | `bg-secondary` |
+| 모서리 | `rounded-lg`(8px) |
+| 움직임 | Tailwind의 `animate-pulse`. 2초마다 투명도가 50%로 낮아졌다가 돌아온다 |
+
+- 기기에서 움직임 줄이기를 켰으면 `motion-reduce:animate-none`으로 움직이지 않게 한다.
 
 ## 배치
 
