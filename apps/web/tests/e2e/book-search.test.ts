@@ -578,6 +578,32 @@ test('SEARCH-17-1 페이지를 옮기는 동안 기존 목록과 총 건수가 �
   expect(await countMissedCount()).toBe(0)
 })
 
+test('이미 본 결과로 돌아와 다시 불러오는 동안에도 총 건수가 그대로 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request, attempt) => {
+    if (attempt > 1) await gate.opened
+    return createBooks({ ...request, totalCount: request.query === '하루키' ? 21 : 35 })
+  })
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await search(page, '고양이')
+  await expect(page.getByText('총 35건')).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await search(page, '하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expect(getSearchingText(page)).toBeAttached()
+  await expectSearchingOnScreen(page, false)
+
+  gate.open()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expect(page.getByText('총 21건')).toBeVisible()
+})
+
 test('SEARCH-17-3 5초 안에 본 페이지로 돌아가면 검색 중 없이 바로 보인다', async ({
   page,
 }) => {
