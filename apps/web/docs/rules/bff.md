@@ -41,5 +41,6 @@ Kakao 책 검색 API를 부르고 화면에 돌려주는 방법을 정한다. �
 | 실패한 요청은 서버 로그에 한 줄 남긴다. 경로, Kakao의 상태, BFF의 `code`, 원본 에러의 종류, 걸린 시간을 적는다. 검색어, 키, 원본 에러의 메시지는 적지 않는다 | 우리 결정 |
 | 예상하지 못한 오류(`INTERNAL_ERROR`)의 로그에는 코드 위치도 남긴다. 이때만 여러 줄이 된다 | 우리 결정 |
 
-- 한도 초과는 상태 429나 본문 `code`의 `-10`으로 판별한다. [공통 문서](https://developers.kakao.com/docs/latest/ko/rest-api/reference)는 429가 모먼트와 키워드광고 API에만 해당한다고 안내하지만, [HTTP 표준](https://www.rfc-editor.org/rfc/rfc6585#section-4)의 뜻에 따라 함께 본다.
-- 책 검색의 한도는 [하루 30,000번](https://developers.kakao.com/docs/ko/getting-started/quota)이다. 한도를 넘었을 때의 실제 응답은 확인하지 못했다. 공통 문서는 400과 `code` `-10`으로 안내하지만, 책 검색의 키 오류는 `errorType`과 `message`로 온다.
+- 책 검색(`dapi.kakao.com`)의 오류 형식은 문서에 없다. 일반 API의 한도 초과인 [400과 `code` `-10`](https://developers.kakao.com/docs/ko/rest-api/error-code), 광고 API의 한도 초과이면서 표준 상태인 [429](https://developers.kakao.com/docs/ko/rest-api/reference#response-status-code)를 모두 한도 초과로 본다. 실제 응답은 확인하지 못했다.
+- 책 검색의 한도는 [하루 30,000번](https://developers.kakao.com/docs/ko/getting-started/quota)이다. 책 검색의 키 오류는 `errorType`과 `message`로 온다.
+- Kakao는 서버 내부 오류(`-1`), 서비스 점검(`-7`), 내부 시간 초과(`-603`)도 [400으로 준다](https://developers.kakao.com/docs/ko/rest-api/error-code)고 안내한다. 책 검색에서도 같은 형식인지 확인되지 않아 따로 나누지 않고, 그 밖의 4xx로 다룬다.
