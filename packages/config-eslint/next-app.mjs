@@ -199,7 +199,8 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
     },
     {
       name: 'repo/browser-storage',
-      ignores: ['database/**'],
+      // 테스트는 저장된 데이터가 있는 상태를 준비하려고 직접 쓴다.
+      ignores: ['database/**', 'tests/**'],
       rules: {
         'no-restricted-globals': [
           'error',
@@ -208,7 +209,10 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
       },
     },
     { rules: restrictProperties(properties.manualMemo, properties.indexedDB) },
-    { files: ['database/**'], rules: restrictProperties(properties.manualMemo) },
+    {
+      files: ['database/**', 'tests/**'],
+      rules: restrictProperties(properties.manualMemo),
+    },
 
     // 가져오기 금지. 아래로 갈수록 좁은 범위이고, 위의 설정을 바꾼다.
     { rules: restrictImports(imports.manualMemo, imports.idb, imports.zod) },
