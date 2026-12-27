@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./button": "./components/Button/Button.tsx",
+    "./icons/search-icon": "./icons/searchIcon.tsx",
     "./input": "./components/Input/Input.tsx"
   },
   "scripts": {
