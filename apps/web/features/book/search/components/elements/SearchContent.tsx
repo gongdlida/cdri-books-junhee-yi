@@ -9,7 +9,7 @@ import { SearchBar } from './SearchBar'
 import { SearchResult } from './SearchResult'
 
 export const SearchContent = () => {
-  const { condition, moveTo, replaceWith } = useSearchAddress()
+  const { condition, pageInAddress, moveTo, replaceWith } = useSearchAddress()
   const refreshBookList = useRefreshBookListQuery()
   const { query } = condition
 
@@ -32,7 +32,12 @@ export const SearchContent = () => {
           <EmptyResult />
         </>
       ) : (
-        <SearchResult condition={condition} />
+        <SearchResult
+          condition={condition}
+          pageInAddress={pageInAddress}
+          onPageChange={(page) => moveTo({ query, page })}
+          onPageCorrect={(page) => replaceWith({ query, page })}
+        />
       )}
     </>
   )

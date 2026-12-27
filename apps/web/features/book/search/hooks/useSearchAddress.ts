@@ -15,6 +15,7 @@ export const useSearchAddress = () => {
 
   return {
     condition: parseSearchCondition(searchParams),
+    pageInAddress: searchParams.get('page'),
     moveTo: (next: BookListRequest) =>
       window.history.pushState(null, '', createSearchAddress(next)),
     /** 방문 기록을 추가하지 않고 주소만 바꾼다 */
