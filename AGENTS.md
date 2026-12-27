@@ -9,7 +9,7 @@
 | 바뀔 파일 | 읽을 스킬 | 읽을 문서 |
 | --- | --- | --- |
 | `app/**` | `nextjs`, `architecture` | |
-| `app/api/**`, `server/**` | `bff`, `nextjs` | |
+| `app/api/**`, `server/**` | `bff`, `nextjs`, `architecture` | |
 | `features/**` | `architecture`와 `references/features.md` | 그 폴더의 `spec.md` |
 | `features/**/components/**` | `react`, `react-query`, `nextjs` | [디자인 시스템](DESIGN.md) |
 | `features/**/hooks/queries.ts`, `mutations.ts` | `react-query` | |
