@@ -1,6 +1,6 @@
 'use client'
 
-import { UnexpectedError } from '@/features/common/components/elements/UnexpectedError'
+import { UnexpectedError } from '@/features/shell/components/elements/UnexpectedError'
 
 type ErrorPageProps = {
   retry: () => void

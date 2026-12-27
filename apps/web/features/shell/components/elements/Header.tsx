@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { MENUS } from '@/features/common/constant'
+import { MENUS } from '@/features/shell/constant'
 
 export const Header = () => {
   const pathname = usePathname()

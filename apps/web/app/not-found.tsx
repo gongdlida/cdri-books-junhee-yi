@@ -1,4 +1,4 @@
-import { NotFound } from '@/features/common/components/elements/NotFound'
+import { NotFound } from '@/features/shell/components/elements/NotFound'
 
 const NotFoundPage = () => {
   return <NotFound />

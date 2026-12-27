@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { Noto_Sans_KR } from 'next/font/google'
 import type { ReactNode } from 'react'
 
-import { Header } from '@/features/common/components/elements/Header'
+import { Header } from '@/features/shell/components/elements/Header'
 
 import './globals.css'
 

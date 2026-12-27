@@ -1,7 +1,7 @@
 import { buttonVariants } from '@repo/ui/button'
 import Link from 'next/link'
 
-import { Notice } from './Notice'
+import { Notice } from '@/features/common/components/elements/Notice'
 
 export const NotFound = () => {
   return (

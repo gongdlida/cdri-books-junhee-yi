@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-import { Notice } from './Notice'
+import { Notice } from '@/features/common/components/elements/Notice'
 
 interface UnexpectedErrorProps {
   onRetry: () => void
