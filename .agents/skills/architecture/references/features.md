@@ -21,13 +21,16 @@ features/
 │   │   ├── type.ts
 │   │   └── spec.md
 │   └── shared/       한 도메인 안에서 함께 쓰는 것. 화면 폴더와 같은 구조
-└── common/           여러 도메인이 함께 쓰는 것. 화면 폴더와 같은 구조
+├── common/           여러 도메인이 함께 쓰는 것. 화면 폴더와 같은 구조
+└── shell/            모든 화면을 감싸는 것. 헤더, 안내 화면. 화면 폴더와 같은 구조
 ```
 
 - 도메인 폴더 바로 아래에는 화면 폴더와 `shared`만 둔다.
 - `components` 바로 아래에는 `index.tsx`와 `elements/`만 둔다.
 - 컴포넌트 파일의 이름은 컴포넌트와 같게 짓고 대문자로 시작한다. 예) `elements/SearchBar.tsx`
 - `shared`에는 두 화면 이상에서 실제로 쓰는 것만 둔다.
+- `common`은 각 기능이 가져다 쓰고, `shell`은 `app`이 화면 바깥에 놓는다.
+- 기능 폴더, `shared`, `common`은 `shell`을 가져오지 않는다. `shell`은 `features`에서 `common`만 가져온다.
 
 ## 부르는 순서
 
