@@ -34,7 +34,7 @@
 | `grey-300` | #D2D6DA | `border-default` | 이름 없음 |
 | `grey-200` | #DADADA | `text-favorite-empty` | Palette/Gray |
 | `grey-100` | #F2F4F6 | `bg-secondary` | Palette/LightGray |
-| `blue` | #4880EE | `text-accent`, `bg-primary`, `border-primary` | Palette/Primary |
+| `blue` | #4880EE | `text-accent`, `bg-primary`, `border-primary`, `outline-focus` | Palette/Primary |
 | `red` | #E84118 | `text-favorite` | Red |
 | `white` | #FFFFFF | `text-inverse`, `bg-page` | Palette/White |
 | `black` | #222222 | `bg-toast` | Palette/Black |
@@ -60,6 +60,7 @@
 | `border-default` | `--border-color-default` | `grey-300` | 목록 구분선 |
 | `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
 | `border-primary` | `--border-color-primary` | `blue` | 메뉴와 입력창의 밑줄 |
+| `outline-focus` | `--outline-color-focus` | `blue` | 키보드로 선택한 표시 |
 
 - 토스트와 페이지 번호는 시안에 없어 스타일 가이드의 색으로 정했다.
 - 글자, 배경, 테두리로 나누는 토큰 이름(`--text-color-*` 등)은 Tailwind 4.3.5에서 동작하는 것을 확인했지만 공식 문서에서는 찾지 못했다. Tailwind 버전을 올릴 때 다시 확인한다.
@@ -102,6 +103,7 @@
 - 팝업과 검색 조건 목록의 그림자는 `--shadow-popup`이다. #979797 15%, 아래로 4px, 흐림 14px, 퍼짐 6px.
 - 모서리는 버튼과 팝업 `rounded-lg`(8px), 검색 기록이 열린 검색창 `rounded-3xl`(24px), 검색창 `rounded-full`이다.
 - 버튼에 마우스를 올리면 투명도를 80%로, 누를 수 없으면 40%로 바꾼다. 색은 바꾸지 않는다. 시안에 없어 정했다.
+- 키보드로 선택한 것은 2px 띄운 파란색 2px 테두리로 보여준다. `theme.css`에서 모든 화면에 적용하므로 컴포넌트마다 정하지 않는다. 입력창은 글자 칸이 아니라 입력창 전체에 보여준다. 시안에 없어 정했다.
 - 시안의 색은 글자 대비가 모자라도 그대로 쓰고 README에 밝힌다.
 - 값은 2026-12-26에 Figma의 `Style`과 화면에서 확인했다.
 
@@ -187,10 +189,34 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 | --- | --- |
 | 공용 컴포넌트는 값과 동작을 props로만 받고, 데이터를 직접 요청하지 않는다 | 우리 결정 |
 | 버튼과 입력창은 앱에서 새로 만들지 않고 공용 패키지의 것을 쓴다 | 우리 결정 |
+| Base UI에 있는 컴포넌트는 Base UI로 만든다 | 우리 결정 |
+| `variant`와 `size`의 스타일은 cva로 정의한다 | 우리 결정 |
+| 버튼 모양의 링크는 `Button`이 아니라 링크에 `buttonVariants`를 입혀 만든다 | [shadcn/ui](https://ui.shadcn.com/docs/components/base/button)와 [Base UI](https://base-ui.com/react/components/button)의 권장. Base UI의 `Button`은 항상 `role="button"`을 붙여 화면 낭독기가 링크를 버튼으로 읽는다 |
+| 열림, 선택 같은 상태의 모양은 Base UI의 `data-*` 속성으로 정한다 | [Base UI 스타일링](https://base-ui.com/react/handbook/styling) |
+| 공용 컴포넌트는 `className`을 받고 `cn`으로 합친다. 겹치면 쓰는 쪽의 클래스가 남는다 | 우리 결정 |
+| 글자, 높이, 그림자 토큰을 추가하면 `cn`의 설정에도 추가한다 | 우리 결정. 등록하지 않은 글자 크기는 글자색과 같은 종류로 처리되어 둘 중 하나가 사라진다 |
 | 공용 컴포넌트에 페이지의 바깥 여백, 화면 크기, 부모의 배치를 정해 두지 않는다 | 우리 결정 |
 | 입력창은 글자를 조합하는 중에 눌린 Enter를 넘기지 않는다 | 우리 결정. 한글의 마지막 글자가 한 번 더 입력되는 것을 막는다 |
 
 - `packages/ui`가 Next.js에 의존하는 것은 ESLint가 막는다.
+- `cn`의 설정에 빠진 토큰이 있으면 `check:tokens`가 막는다.
+- 입력창의 이름은 `label`로 위에 보여준다. 시안처럼 이름이 보이지 않는 입력창에는 `aria-label`을 넣는다. `label`의 모양은 시안에 없어 정했다.
+- 버튼의 폭은 놓는 화면에서 `className`으로 정한다. 예) `className='w-full'`
+
+### 폴더
+
+컴포넌트마다 폴더를 하나씩 두고, 폴더와 `.tsx` 파일의 이름은 대문자로 시작한다. 함께 쓰는 파일은 그 폴더에 모은다.
+
+```
+packages/ui/
+├── components/
+│   └── Button/
+│       ├── Button.tsx            컴포넌트
+│       ├── button.variants.ts    모양의 종류 (cva)
+│       └── Button.stories.tsx    Storybook
+├── icons/                        아이콘
+└── lib/cn.ts                     클래스 합치기
+```
 
 ## 접근성
 

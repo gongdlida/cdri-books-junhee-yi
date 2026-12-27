@@ -42,6 +42,9 @@
 | --- | --- |
 | 토큰 이름을 짧고 단순하게 짓는다 | 사용하기 쉬워야 한다 |
 | 화면의 크기와 좌표를 그대로 옮기지 않는다 | 특정 위치를 고정하지 않아야 한다 |
+| 공용 컴포넌트의 동작은 Base UI를 쓴다 | 헤드리스 컴포넌트를 기반으로 스타일링에 집중한다. 모두 직접 만들면 관리와 운영에 드는 자원이 이 과제에 맞지 않는다 |
+| 모양의 종류는 cva(`class-variance-authority`)로 정의한다 | 많아지는 스타일을 정리한다 |
+| 클래스는 `tailwind-merge`로 합친다 | 여백이나 폭을 조정하거나 커스텀 옵션이 필요하면 `className`에 담는다 |
 
 ## 규칙과 검사
 
@@ -65,5 +68,5 @@
 정해졌지만 작업자가 이유를 정리하지 않은 것이다.
 
 - 도구: pnpm, TypeScript, Tailwind CSS, `idb`, ESLint, Prettier, Vitest, Playwright, Storybook, husky, commitlint, GitHub Actions
-- 파일과 폴더 이름은 `apps/web/features`와 `apps/web/database`에서 카멜케이스, 그 외에는 케밥 케이스로 한다. 도구나 관례로 정해진 이름은 그대로 쓴다.
+- 파일과 폴더 이름은 `apps/web/features`와 `apps/web/database`에서 카멜케이스, 그 외에는 케밥 케이스로 한다. `.tsx` 파일은 어디서나 카멜케이스로 하고, `components`에 있는 컴포넌트는 맨 앞을 대문자로 한다. 도구나 관례로 정해진 이름은 그대로 쓴다.
 - Vercel에 배포한다.

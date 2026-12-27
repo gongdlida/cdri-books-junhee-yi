@@ -1,0 +1,8 @@
+{
+  "extends": "@repo/config-typescript/react-library",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".storybook/**/*.ts", ".storybook/**/*.tsx"],
+  "exclude": ["node_modules", "storybook-static"]
+}

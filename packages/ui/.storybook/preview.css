@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@import '@repo/config-tailwind/theme.css';
+@source '..';
+
+:root {
+  --font-noto-sans-kr: 'Noto Sans KR';
+}
+
+@layer base {
+  body {
+    @apply bg-page text-primary;
+  }
+}

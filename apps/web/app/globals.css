@@ -1,8 +1,10 @@
 @import 'tailwindcss';
 @import '@repo/config-tailwind/theme.css';
+@source '../../../packages/ui';
 
 @layer base {
   body {
-    @apply bg-page text-primary;
+    /* relative는 iOS Safari에서 팝업의 배경이 화면 전체를 덮게 한다. */
+    @apply relative bg-page text-primary;
   }
 }

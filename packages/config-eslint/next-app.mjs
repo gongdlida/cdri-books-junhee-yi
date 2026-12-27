@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-import { base, fileNames, tailwindClasses } from './base.mjs'
+import { base, componentFileNames, fileNames, tailwindClasses } from './base.mjs'
 import {
   imports,
   properties,
@@ -149,6 +149,7 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
         '{server,tests,public}/**/': 'KEBAB_CASE',
       },
     }),
+    ...componentFileNames,
     {
       name: 'repo/folder-direction',
       rules: {
