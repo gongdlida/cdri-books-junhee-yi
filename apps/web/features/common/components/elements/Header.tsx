@@ -15,16 +15,24 @@ export const Header = () => {
         CERTICOS BOOKS
       </Link>
       <nav aria-label='메뉴' className='flex gap-32 md:gap-56'>
-        {MENUS.map(({ href, label }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={pathname === href ? 'page' : undefined}
-            className='border-b border-transparent pt-7 pb-6 text-body-lg-regular aria-[current=page]:border-primary'
-          >
-            {label}
-          </Link>
-        ))}
+        {MENUS.map(({ href, label }) => {
+          const isCurrent = pathname === href
+
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isCurrent ? 'page' : undefined}
+              // onClick과 달리 새 탭으로 여는 클릭에는 불리지 않는다. (COMMON-01)
+              onNavigate={(event) => {
+                if (isCurrent) event.preventDefault()
+              }}
+              className='border-b border-transparent pt-7 pb-6 text-body-lg-regular aria-[current=page]:border-primary'
+            >
+              {label}
+            </Link>
+          )
+        })}
       </nav>
     </header>
   )
