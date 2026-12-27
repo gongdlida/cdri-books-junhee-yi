@@ -1,5 +1,5 @@
 import { Pagination } from '@repo/ui/pagination'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 import { useBookListQuery } from '@/features/book/search/hooks/queries'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
@@ -23,9 +23,17 @@ export const SearchResult = ({
   onPageChange,
   onPageCorrect,
 }: SearchResultProps) => {
-  const topRef = useRef<HTMLDivElement>(null)
-  const { data, summary, page, isReceived, isSearching, isFailed, error, retry } =
-    useBookListQuery(condition)
+  const {
+    data,
+    summary,
+    page,
+    isReceived,
+    isSearching,
+    isNewQuery,
+    isFailed,
+    error,
+    retry,
+  } = useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
   const isEmpty = data !== undefined && data.books.length === 0
   const isAddressWrong =
@@ -38,17 +46,25 @@ export const SearchResult = ({
   const handlePageChange = (nextPage: number) => {
     // 현재 페이지를 다시 눌러도 방문 기록을 늘리지 않는다.
     if (nextPage !== page) onPageChange(nextPage)
-    topRef.current?.scrollIntoView()
+    const isMotionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: isMotionReduced ? 'instant' : 'smooth' })
   }
 
   return (
-    <div ref={topRef}>
+    <div>
       {(!isFailed || summary) && (
-        <ResultCount isSearching={isSearching} totalCount={summary?.totalCount} />
+        <ResultCount
+          isSearching={isSearching && isNewQuery}
+          totalCount={summary?.totalCount}
+        />
       )}
+      {/* 건수를 그대로 두는 동안에도 검색 중임을 화면 낭독기에 알린다. (SEARCH-17) */}
+      <p role='status' className='sr-only'>
+        {isSearching && !isNewQuery && '검색 중…'}
+      </p>
       {isFailed && <SearchError error={error} onRetry={retry} />}
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
-      {isEmpty && !isSearching && <EmptyResult />}
+      {isEmpty && !isNewQuery && <EmptyResult />}
       {summary && summary.lastPage > 1 && !isEmpty && (
         <Pagination
           page={page}

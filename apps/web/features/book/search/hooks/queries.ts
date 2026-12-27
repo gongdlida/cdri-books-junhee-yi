@@ -67,6 +67,8 @@ export const useBookListQuery = (condition: BookListRequest) => {
     page,
     isReceived,
     isSearching: isFetching || isRedirecting,
+    /** 이 검색어의 결과를 아직 보여준 적이 없는지 */
+    isNewQuery,
     /** 보여줄 결과 없이 실패했는지 */
     isFailed: isLoadingError,
     error,
