@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # 본문의 `기능 번호`를 고쳐도 다시 확인한다.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -29,3 +31,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: pnpm check
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}

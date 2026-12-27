@@ -1,5 +1,6 @@
 name: 아키텍처/전반 기획
 description: 구조, 규칙, 환경, 진행 방식을 정할 때
+type: Task
 projects: ['gongdlida/3']
 body:
   - type: markdown

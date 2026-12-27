@@ -61,12 +61,14 @@
 | 결정 | 이유 |
 | --- | --- |
 | 브랜치 이름을 구체적으로 짓는다 | 무슨 작업을 하는지 이름으로 유추할 수 있게 한다 |
+| 구현을 기능 단위의 자식 이슈로 나눈다 | 이슈의 범위가 너무 넓으면 PR도 커진다 |
 | Merge commit으로 병합한다 | 작업 내역을 모두 알고 싶다 |
 
 ## 이유를 아직 적지 않은 결정
 
 정해졌지만 작업자가 이유를 정리하지 않은 것이다.
 
+- 자식 이슈마다 새 에이전트 세션에서 구현할 수 있게 한다.
 - 도구: pnpm, TypeScript, Tailwind CSS, `idb`, ESLint, Prettier, Vitest, Playwright, Storybook, husky, commitlint, GitHub Actions
 - 파일과 폴더 이름은 `apps/web/features`와 `apps/web/database`에서 카멜케이스, 그 외에는 케밥 케이스로 한다. `.tsx` 파일은 어디서나 카멜케이스로 하고, `components`에 있는 컴포넌트는 맨 앞을 대문자로 한다. 도구나 관례로 정해진 이름은 그대로 쓴다.
 - Vercel에 배포한다.
