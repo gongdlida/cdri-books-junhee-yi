@@ -1,7 +1,8 @@
 import { useSearchParams } from 'next/navigation'
 
+import type { BookListRequest } from '@/server/book/search/book-list/contract'
+
 import { createSearchAddress, parseSearchCondition } from '../transform'
-import type { SearchCondition } from '../type'
 
 /**
  * 검색 조건을 주소에서 읽고 주소에 쓴다.
@@ -15,10 +16,10 @@ export const useSearchAddress = () => {
     /** 화면이 새 주소로 다시 그려지기 전에도 지금 주소의 검색 조건을 읽는다 */
     readCondition: () =>
       parseSearchCondition(new URLSearchParams(window.location.search)),
-    moveTo: (next: SearchCondition) =>
+    moveTo: (next: BookListRequest) =>
       window.history.pushState(null, '', createSearchAddress(next)),
     /** 방문 기록을 추가하지 않고 주소만 바꾼다 */
-    replaceWith: (next: SearchCondition) =>
+    replaceWith: (next: BookListRequest) =>
       window.history.replaceState(null, '', createSearchAddress(next)),
   }
 }

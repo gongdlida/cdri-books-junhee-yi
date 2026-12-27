@@ -1,11 +1,12 @@
+import type { BookListRequest } from '@/server/book/search/book-list/contract'
+
 import { useBookListQuery } from '../../hooks/queries'
-import type { SearchCondition } from '../../type'
 import { BookList } from './BookList'
 import { EmptyResult } from './EmptyResult'
 import { ResultCount } from './ResultCount'
 
 interface SearchResultProps {
-  condition: SearchCondition
+  condition: BookListRequest
 }
 
 export const SearchResult = ({ condition }: SearchResultProps) => {
