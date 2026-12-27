@@ -1,8 +1,9 @@
 // 기능마다 완료 조건이, 완료 조건마다 테스트가 있고 모든 기능정의서가 맵에 있는지 확인한다.
+// 기능정의서를 구현보다 먼저 병합하므로, 테스트는 기능 코드나 테스트를 고칠 때만 확인한다.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
-import { listFiles } from './list-files.mjs'
+import { FEATURE_CODE, listChangedFiles, listFiles } from './list-files.mjs'
 
 const MAP = 'apps/web/docs/README.md'
 
@@ -26,6 +27,10 @@ const testedIds = new Set(
     .flatMap(([, , title]) => title.match(/\b[A-Z]+-\d+-\d+\b/g) ?? []),
 )
 
+const needsTests = listChangedFiles().some(
+  (path) => FEATURE_CODE.test(path) || path.startsWith('apps/web/tests/'),
+)
+
 const problems = [
   ...specs
     .filter((path) => !mapLinks.includes(resolve(path)))
@@ -45,7 +50,7 @@ const problems = [
         .filter((id) => !conditions.some((condition) => condition.startsWith(`${id}-`)))
         .map((id) => `${path}: ${id} 기능에 완료 조건이 없습니다.`),
       ...conditions
-        .filter((id) => !testedIds.has(id))
+        .filter((id) => needsTests && !testedIds.has(id))
         .map((id) => `${path}: ${id} 완료 조건을 확인하는 테스트가 없습니다.`),
     ]
   }),

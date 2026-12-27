@@ -18,3 +18,13 @@ export const listFiles = (...patterns) =>
     '--',
     ...patterns,
   ).filter((path) => existsSync(path))
+
+export const FEATURE_CODE = /^apps\/web\/(?:app|features|server|database)\/.*(?<!\.md)$/
+
+/** main에서 갈라진 뒤에 바뀐 파일. 파일을 옮기면 원래 위치와 새 위치가 모두 나온다. */
+export const listChangedFiles = () => [
+  ...new Set([
+    ...git('diff', '--name-only', '--no-renames', '-z', '--merge-base', 'origin/main'),
+    ...git('ls-files', '-z', '--others', '--exclude-standard'),
+  ]),
+]
