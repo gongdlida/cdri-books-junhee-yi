@@ -1,0 +1,25 @@
+import 'server-only'
+
+import { z } from 'zod'
+
+import { BffError } from '@/server/common/error'
+
+import { MAX_PAGE, PAGE_SIZE } from './constant'
+import type { BookListRequest } from './contract'
+
+const requestSchema = z.object({
+  query: z.string().trim().min(1),
+  page: z.coerce.number().int().min(1).max(MAX_PAGE),
+})
+
+export const parseRequest = (searchParams: URLSearchParams): BookListRequest => {
+  const result = requestSchema.safeParse(Object.fromEntries(searchParams))
+  if (!result.success) throw new BffError(400, 'INVALID_REQUEST', { cause: result.error })
+  return result.data
+}
+
+export const toKakaoParams = ({ query, page }: BookListRequest) => ({
+  query,
+  page,
+  size: PAGE_SIZE,
+})
