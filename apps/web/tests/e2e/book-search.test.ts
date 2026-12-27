@@ -2,10 +2,14 @@ import { expect, test } from '@playwright/test'
 
 import { createBooks, createGate, mockBookList } from './book-list-api'
 import {
+  expectCurrentPage,
   getBook,
   getBookList,
   getBooks,
+  getEmptyPicture,
   getEmptyText,
+  getPageButton,
+  getPagination,
   getSearchingText,
   getSearchInput,
   search,
@@ -226,7 +230,7 @@ test('SEARCH-02-1 비어 있거나 공백만 입력하고 Enter를 누르면 화
   expect(requests).toHaveLength(1)
 })
 
-test('새 검색어의 결과가 올 때까지 기존 목록이 남아 있고 검색 중이 보인다', async ({
+test('새 검색어의 결과가 올 때까지 기존 목록과 검색 중이 보이고 페이지 번호는 숨긴다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -236,27 +240,34 @@ test('새 검색어의 결과가 올 때까지 기존 목록이 남아 있고 �
   })
   await page.goto('/?query=하루키')
   await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getPagination(page)).toBeVisible()
   await search(page, '고양이')
 
   await expect(getSearchingText(page)).toBeVisible()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getPagination(page)).toBeHidden()
 
   gate.open()
   await expect(getBook(page, '고양이 1권')).toBeVisible()
+  await expect(getPagination(page)).toBeVisible()
   await expect(getBook(page, '하루키 1권')).toBeHidden()
 })
 
-test('첫 검색 중에는 결과가 없다는 안내가 보이지 않는다', async ({ page }) => {
+test('SEARCH-17-2 첫 검색 중에는 책 그림과 결과가 없다는 안내가 보이지 않는다', async ({
+  page,
+}) => {
   const gate = createGate()
   await mockBookList(page, async (request) => {
     await gate.opened
     return createBooks({ ...request, totalCount: 21 })
   })
   await page.goto('/')
+  await expect(getEmptyPicture(page)).toBeVisible()
   await search(page, '하루키')
 
   await expect(getSearchingText(page)).toBeVisible()
   await expect(getEmptyText(page)).toBeHidden()
+  await expect(getEmptyPicture(page)).toBeHidden()
 
   gate.open()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
@@ -295,4 +306,255 @@ test('768px보다 좁으면 검색창이 목록과 같은 폭을 채우고, 768p
 
   await page.setViewportSize({ width: 768, height: 800 })
   expect((await readWidths()).searchBar).toBe(480)
+})
+
+test('SEARCH-03-1 2페이지를 누르면 11번째 책부터 보이고 목록 처음으로 이동한다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.setViewportSize({ width: 1280, height: 400 })
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+
+  await expect(getBooks(page).first()).toContainText('하루키 11권')
+  await expect(getBooks(page).first()).toBeInViewport()
+  await expect(page).toHaveURL(/page=2/)
+})
+
+test('SEARCH-03-1 페이지 번호를 누르면 결과를 기다리지 않고 검색 중이 화면 맨 위에 온다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request) => {
+    if (request.page === 2) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.setViewportSize({ width: 1280, height: 400 })
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+
+  await expect(getSearchingText(page)).toBeInViewport()
+  const top = (await getSearchingText(page).boundingBox())?.y
+  expect(top).toBeCloseTo(0, 0)
+
+  gate.open()
+  await expect(getBook(page, '하루키 11권')).toBeInViewport()
+})
+
+test('SEARCH-03-2 새로운 검색을 하면 1페이지부터 보인다', async ({ page }) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/?query=하루키&page=3')
+  await expect(getBook(page, '하루키 21권')).toBeVisible()
+  await search(page, '고양이')
+
+  await expect(getBook(page, '고양이 1권')).toBeVisible()
+  await expectCurrentPage(page, 1)
+})
+
+test('SEARCH-03-3 첫 페이지에서는 이전을, 마지막 페이지에서는 다음을 누를 수 없다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 15 }))
+  await page.goto('/?query=하루키')
+  await expect(getPageButton(page, '이전')).toBeDisabled()
+  await expect(getPageButton(page, '다음')).toBeEnabled()
+
+  await getPageButton(page, '다음').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getPageButton(page, '이전')).toBeEnabled()
+  await expect(getPageButton(page, '다음')).toBeDisabled()
+})
+
+test('SEARCH-03-4 결과가 10개 이하이면 페이지 번호가 보이지 않는다', async ({ page }) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 10 }))
+  await page.goto('/?query=하루키')
+  await expect(getBooks(page)).toHaveCount(10)
+  await expect(getPagination(page)).toBeHidden()
+})
+
+test('SEARCH-03-5 5페이지에서는 번호가 3부터 7까지 보이고, 다음을 누르면 6페이지가 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 100 }))
+  await page.goto('/?query=하루키&page=5')
+  await expect(getPagination(page).getByRole('button')).toHaveText([
+    '이전',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '다음',
+  ])
+
+  await getPageButton(page, '다음').click()
+  await expect(getBook(page, '하루키 51권')).toBeVisible()
+  await expectCurrentPage(page, 6)
+})
+
+test('SEARCH-03-6 500권을 넘으면 50페이지까지만 이동하고 총 건수는 전체를 보여준다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 12345 }))
+  await page.goto('/?query=하루키&page=49')
+  await getPageButton(page, '다음').click()
+
+  await expect(getBook(page, '하루키 500권')).toBeVisible()
+  await expectCurrentPage(page, 50)
+  await expect(getPageButton(page, '다음')).toBeDisabled()
+  await expect(getPageButton(page, '51페이지')).toBeHidden()
+  await expect(page.getByText('총 12,345건')).toBeVisible()
+})
+
+test('SEARCH-03-7 2페이지가 마지막이라고 알리면 다음을 누를 수 없고 3페이지 번호가 보이지 않는다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => ({
+    ...createBooks({ ...request, totalCount: 25 }),
+    lastPage: request.page === 2 ? 2 : 3,
+  }))
+  await page.goto('/?query=하루키')
+  await expect(getPageButton(page, '3페이지')).toBeVisible()
+  await getPageButton(page, '2페이지').click()
+
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getPageButton(page, '다음')).toBeDisabled()
+  await expect(getPageButton(page, '3페이지')).toBeHidden()
+})
+
+test('SEARCH-03-8 누른 페이지에 책이 없으면 기존 목록을 남긴 채 기다렸다가 1페이지가 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  const requests = await mockBookList(page, async (request) => {
+    if (request.page === 3) return { totalCount: 50, lastPage: 5, books: [] }
+    if (request.page === 1) await gate.opened
+    return createBooks({ ...request, totalCount: 50 })
+  })
+  await page.goto('/?query=하루키&page=2')
+  await getPageButton(page, '3페이지').click()
+
+  await expect(page).not.toHaveURL(/page=/)
+  await expectCurrentPage(page, 1)
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getEmptyText(page)).toBeHidden()
+
+  gate.open()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectCurrentPage(page, 1)
+  expect(requests.map((request) => request.page)).toEqual([2, 3, 1])
+})
+
+test('현재 페이지 번호를 다시 눌러도 방문 기록이 늘지 않는다', async ({ page }) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+  await search(page, '하루키')
+  await getPageButton(page, '1페이지').click()
+
+  await page.goBack()
+  await expect(page).toHaveURL('/')
+})
+
+test('SEARCH-04-1 2페이지에서 새로고침하면 같은 검색어의 2페이지가 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+  await search(page, 'C++ & 100%')
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, 'C++ & 100% 11권')).toBeVisible()
+
+  await page.reload()
+  await expect(getBook(page, 'C++ & 100% 11권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('C++ & 100%')
+  await expectCurrentPage(page, 2)
+})
+
+test('SEARCH-17-1 페이지를 옮기는 동안 기존 목록이 남아 있고 검색 중이 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request) => {
+    if (request.page === 2) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectCurrentPage(page, 2)
+
+  gate.open()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSearchingText(page)).toBeHidden()
+})
+
+test('SEARCH-17-3 5초 안에 본 페이지로 돌아가면 검색 중 없이 바로 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  const requests = await mockBookList(page, async (request, attempt) => {
+    if (attempt > 1) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 4999)
+  await getPageButton(page, '1페이지').click()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  // 다시 요청했다면 응답이 오지 않아 검색 중이 남아 있다.
+  await expect(getSearchingText(page)).toBeHidden()
+  expect(requests.map((request) => request.page)).toEqual([1, 2])
+})
+
+test('APP-08-1 마지막이 3페이지인데 주소가 99이면 3페이지가 보인다', async ({ page }) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/?query=하루키&page=99')
+  await expect(getBook(page, '하루키 21권')).toBeVisible()
+  await expectCurrentPage(page, 3)
+})
+
+test('APP-08-2 주소의 페이지 번호가 0이거나 글자이면 1페이지가 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  for (const wrongPage of ['0', 'abc']) {
+    await page.goto(`/?query=하루키&page=${wrongPage}`)
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
+    await expectCurrentPage(page, 1)
+    await expect(page).not.toHaveURL(/page=/)
+  }
+})
+
+test('APP-08-3 주소가 99이고 마지막 페이지에도 책이 없으면 1페이지가 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, (request) =>
+    request.page === 1
+      ? createBooks({ ...request, totalCount: 40 })
+      : { totalCount: 40, lastPage: 4, books: [] },
+  )
+  await page.goto('/?query=하루키&page=99')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectCurrentPage(page, 1)
+  await expect(page).not.toHaveURL(/page=/)
+  expect(requests.map((request) => request.page)).toEqual([50, 4, 1])
+})
+
+test('APP-08-4 주소가 99이면 4로 바뀌고, 뒤로 가기를 눌러도 99로 돌아가지 않는다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 40 }))
+  await page.goto('/')
+  await page.goto('/?query=하루키&page=99')
+  await expect(getBook(page, '하루키 31권')).toBeVisible()
+  await expect(page).toHaveURL(/page=4$/)
+
+  await page.goBack()
+  await expect(page).toHaveURL('/')
 })
