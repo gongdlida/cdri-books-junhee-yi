@@ -1,12 +1,16 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { createBooks, createGate, mockBookList } from './book-list-api'
+import { createBooks, createErrorReply, createGate, mockBookList } from './book-list-api'
 import {
+  expectCurrentPage,
   getBook,
   getBookList,
   getBooks,
   getEmptyText,
+  getFailedText,
+  getPageButton,
+  getRetryButton,
   getSearchingText,
   getSearchInput,
   search,
@@ -23,8 +27,6 @@ const getFavoritesTitle = (page: Page) =>
 const getLogo = (page: Page) => page.getByRole('link', { name: 'CERTICOS BOOKS' })
 
 const getUnexpectedErrorText = (page: Page) => page.getByText('화면을 불러오지 못했어요')
-
-const getRetryButton = (page: Page) => page.getByRole('button', { name: '다시 시도' })
 
 const readBox = async (locator: Locator) => {
   const box = await locator.boundingBox()
@@ -220,7 +222,6 @@ test('예상하지 못한 오류에서 로고를 누르거나 뒤로 가거나 �
 test.describe('화면 폭 320px', () => {
   test.use({ viewport: { width: 320, height: 640 } })
 
-  // TODO: 페이지 번호는 #36에서, 검색 실패 화면은 #37에서 넣는다.
   test('APP-05-1 가로 스크롤 없이 모든 기능을 쓸 수 있다', async ({ page }) => {
     const expectNoHorizontalScroll = async () =>
       expect(
@@ -229,6 +230,7 @@ test.describe('화면 폭 320px', () => {
 
     await mockBookList(page, (request) => {
       if (request.query === '오류') return BROKEN_REPLY
+      if (request.page === 50) return createErrorReply(502, 'UPSTREAM_FAILED')
       const { books, ...rest } = createBooks({ ...request, totalCount: 12345 })
       const longTitle = 'Pneumonoultramicroscopicsilicovolcanoconiosis'
       return {
@@ -245,6 +247,18 @@ test.describe('화면 폭 320px', () => {
 
     await search(page, '하루키')
     await expect(getBooks(page)).toHaveCount(10)
+    await expectNoHorizontalScroll()
+
+    await page.goto('/?query=하루키&page=48')
+    await expectCurrentPage(page, 48)
+    await expectNoHorizontalScroll()
+    await getPageButton(page, '다음').click()
+    await expect(getBook(page, '하루키 482권')).toBeVisible()
+
+    await getPageButton(page, '다음').click()
+    await expect(getFailedText(page)).toBeVisible()
+    await expect(getRetryButton(page)).toBeVisible()
+    await expectCurrentPage(page, 50)
     await expectNoHorizontalScroll()
 
     await getMenu(page, '내가 찜한 책').click()
