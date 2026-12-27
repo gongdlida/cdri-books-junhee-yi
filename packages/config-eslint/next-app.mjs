@@ -48,6 +48,16 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
       message: '저장 함수와 타입만 가져옵니다.',
     },
     {
+      target: './features/**/!(service.ts)',
+      from: './database',
+      message: 'database는 service.ts에서만 가져옵니다.',
+    },
+    {
+      target: './app',
+      from: './features/**/service.ts',
+      message: '데이터 요청은 features의 hooks에서 합니다.',
+    },
+    {
       target: sharedPaths,
       from: allFeaturePaths,
       message: '공용 폴더는 기능 폴더를 가져오지 않습니다.',
