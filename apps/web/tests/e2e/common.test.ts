@@ -1,0 +1,250 @@
+import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+import { createBooks, createGate, mockBookList } from './book-list-api'
+import {
+  getBook,
+  getBookList,
+  getBooks,
+  getEmptyText,
+  getSearchingText,
+  getSearchInput,
+  search,
+} from './screen'
+
+const BLUE = 'rgb(72, 128, 238)'
+
+const getMenu = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })
+
+const getLogo = (page: Page) => page.getByRole('link', { name: 'CERTICOS BOOKS' })
+
+const getUnexpectedErrorText = (page: Page) => page.getByText('화면을 불러오지 못했어요')
+
+const getRetryButton = (page: Page) => page.getByRole('button', { name: '다시 시도' })
+
+const readBox = async (locator: Locator) => {
+  const box = await locator.boundingBox()
+  if (!box) throw new Error('화면에 보이지 않습니다.')
+  return box
+}
+
+const expectInitialScreen = async (page: Page) => {
+  await expect(page).toHaveURL('/')
+  await expect(getSearchInput(page)).toHaveValue('')
+  await expect(page.getByText('총 0건')).toBeVisible()
+  await expect(getEmptyText(page)).toBeVisible()
+}
+
+/** 약속한 모양이 아닌 응답이다. 화면을 그리다 예상하지 못한 오류가 난다. */
+const BROKEN_REPLY = { totalCount: 1, lastPage: 1 }
+
+test('COMMON-01-1 현재 페이지의 메뉴에만 밑줄이 보인다', async ({ page }) => {
+  const expectUnderlined = async (current: string, other: string) => {
+    await expect(getMenu(page, current)).toHaveCSS('border-bottom-color', BLUE)
+    await expect(getMenu(page, other)).not.toHaveCSS('border-bottom-color', BLUE)
+  }
+
+  await page.goto('/')
+  await expectUnderlined('도서 검색', '내가 찜한 책')
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(page).toHaveURL('/favorites')
+  await expectUnderlined('내가 찜한 책', '도서 검색')
+})
+
+test('COMMON-01-2 도서 검색을 누르면 검색 전 화면이 보이고, 뒤로 가면 이전 화면이 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+
+  await page.goto('/favorites')
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
+
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+  await page.goBack()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+})
+
+test('COMMON-02-1 로고를 누르면 검색 전 화면이 보인다', async ({ page }) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/?query=하루키&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await getLogo(page).click()
+  await expectInitialScreen(page)
+
+  await page.goto('/favorites')
+  await getLogo(page).click()
+  await expectInitialScreen(page)
+})
+
+test('COMMON-15-1 두 페이지의 탭 제목이 서로 다르고 페이지 이름으로 시작한다', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('도서 검색 | CERTICOS BOOKS')
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(page).toHaveTitle('내가 찜한 책 | CERTICOS BOOKS')
+})
+
+test('COMMON-16-1 없는 주소로 접속하면 안내가 보이고, 버튼을 누르면 도서 검색으로 이동한다', async ({
+  page,
+}) => {
+  const response = await page.goto('/no-such-page')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByText('페이지를 찾을 수 없어요')).toBeVisible()
+  await page.getByRole('link', { name: '도서 검색으로 가기' }).click()
+  await expectInitialScreen(page)
+})
+
+test('COMMON-17-1 예상하지 못한 오류가 나면 안내와 다시 시도가 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, () => BROKEN_REPLY)
+  await page.goto('/?query=하루키')
+  await expect(getUnexpectedErrorText(page)).toBeVisible()
+  await expect(getRetryButton(page)).toBeVisible()
+})
+
+test('예상하지 못한 오류에서 다시 시도를 누르면 결과를 새로 받아온다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  const requests = await mockBookList(page, async (request, attempt) => {
+    if (attempt === 1) return BROKEN_REPLY
+    await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/?query=하루키')
+  await getRetryButton(page).click()
+
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getUnexpectedErrorText(page)).toBeHidden()
+
+  gate.open()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+  expect(requests).toHaveLength(2)
+})
+
+test('예상하지 못한 오류에서 헤더를 누르거나 뒤로 가면 그 화면이 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) =>
+    request.query === '오류' ? BROKEN_REPLY : createBooks({ ...request, totalCount: 21 }),
+  )
+
+  await page.goto('/?query=오류')
+  await expect(getUnexpectedErrorText(page)).toBeVisible()
+  await getLogo(page).click()
+  await expectInitialScreen(page)
+
+  await search(page, '오류')
+  await expect(getUnexpectedErrorText(page)).toBeVisible()
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+
+  await search(page, '하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await search(page, '오류')
+  await expect(getUnexpectedErrorText(page)).toBeVisible()
+  await page.goBack()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  await search(page, '오류')
+  await expect(getUnexpectedErrorText(page)).toBeVisible()
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
+})
+
+test.describe('화면 폭 320px', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  // TODO: 페이지 번호는 #36에서, 검색 실패 화면은 #37에서 넣는다.
+  test('APP-05-1 가로 스크롤 없이 모든 기능을 쓸 수 있다', async ({ page }) => {
+    const expectNoHorizontalScroll = async () =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(320)
+
+    await mockBookList(page, (request) => {
+      if (request.query === '오류') return BROKEN_REPLY
+      const { books, ...rest } = createBooks({ ...request, totalCount: 12345 })
+      const longTitle = 'Pneumonoultramicroscopicsilicovolcanoconiosis'
+      return {
+        ...rest,
+        books: books.map((book, index) =>
+          index === 0 ? { ...book, title: longTitle } : book,
+        ),
+      }
+    })
+
+    await page.goto('/')
+    await expect(getEmptyText(page)).toBeVisible()
+    await expectNoHorizontalScroll()
+
+    await search(page, '하루키')
+    await expect(getBooks(page)).toHaveCount(10)
+    await expectNoHorizontalScroll()
+
+    await getMenu(page, '내가 찜한 책').click()
+    await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
+    await expectNoHorizontalScroll()
+
+    await getLogo(page).click()
+    await expectInitialScreen(page)
+
+    await search(page, '오류')
+    await expect(getUnexpectedErrorText(page)).toBeVisible()
+    await expectNoHorizontalScroll()
+
+    await page.goto('/no-such-page')
+    await expect(page.getByText('페이지를 찾을 수 없어요')).toBeVisible()
+    await expectNoHorizontalScroll()
+  })
+})
+
+test.describe('화면 폭 1920px', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } })
+
+  test('APP-05-2 헤더는 1200px, 검색창과 목록은 960px을 넘지 않는다', async ({
+    page,
+  }) => {
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키')
+    await expect(getBooks(page)).toHaveCount(10)
+
+    // 헤더의 상자에는 양옆 여백이 들어 있어, 1200px의 왼쪽 끝에 놓인 로고로 확인한다.
+    const logo = await readBox(getLogo(page))
+    expect(logo.x).toBe((1920 - 1200) / 2)
+    // 메뉴가 가운데에 있으므로 오른쪽으로도 같은 만큼만 넓다.
+    const menu = await readBox(page.getByRole('navigation', { name: '메뉴' }))
+    expect(menu.x + menu.width / 2).toBeCloseTo(1920 / 2, 0)
+
+    expect((await readBox(page.getByRole('search'))).width).toBeLessThanOrEqual(960)
+    expect((await readBox(getBookList(page))).width).toBe(960)
+  })
+})
+
+test('APP-06-1 767px이면 모바일 배치로, 768px이면 데스크톱 배치로 보인다', async ({
+  page,
+}) => {
+  const isMenuBelowLogo = async () => {
+    const logo = await readBox(getLogo(page))
+    const menu = await readBox(getMenu(page, '도서 검색'))
+    return menu.y >= logo.y + logo.height
+  }
+
+  await page.setViewportSize({ width: 767, height: 800 })
+  await page.goto('/')
+  expect(await isMenuBelowLogo()).toBe(true)
+  await page.setViewportSize({ width: 768, height: 800 })
+  expect(await isMenuBelowLogo()).toBe(false)
+})
