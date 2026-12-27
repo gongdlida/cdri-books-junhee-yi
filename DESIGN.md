@@ -189,10 +189,34 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 | --- | --- |
 | 공용 컴포넌트는 값과 동작을 props로만 받고, 데이터를 직접 요청하지 않는다 | 우리 결정 |
 | 버튼과 입력창은 앱에서 새로 만들지 않고 공용 패키지의 것을 쓴다 | 우리 결정 |
+| Base UI에 있는 컴포넌트는 Base UI로 만든다 | 우리 결정 |
+| `variant`와 `size`의 스타일은 cva로 정의한다 | 우리 결정 |
+| 버튼 모양의 링크는 `Button`이 아니라 링크에 `buttonVariants`를 입혀 만든다 | [shadcn/ui](https://ui.shadcn.com/docs/components/base/button)와 [Base UI](https://base-ui.com/react/components/button)의 권장. Base UI의 `Button`은 항상 `role="button"`을 붙여 화면 낭독기가 링크를 버튼으로 읽는다 |
+| 열림, 선택 같은 상태의 모양은 Base UI의 `data-*` 속성으로 정한다 | [Base UI 스타일링](https://base-ui.com/react/handbook/styling) |
+| 공용 컴포넌트는 `className`을 받고 `cn`으로 합친다. 겹치면 쓰는 쪽의 클래스가 남는다 | 우리 결정 |
+| 글자, 높이, 그림자 토큰을 추가하면 `cn`의 설정에도 추가한다 | 우리 결정. 등록하지 않은 글자 크기는 글자색과 같은 종류로 처리되어 둘 중 하나가 사라진다 |
 | 공용 컴포넌트에 페이지의 바깥 여백, 화면 크기, 부모의 배치를 정해 두지 않는다 | 우리 결정 |
 | 입력창은 글자를 조합하는 중에 눌린 Enter를 넘기지 않는다 | 우리 결정. 한글의 마지막 글자가 한 번 더 입력되는 것을 막는다 |
 
 - `packages/ui`가 Next.js에 의존하는 것은 ESLint가 막는다.
+- `cn`의 설정에 빠진 토큰이 있으면 `check:tokens`가 막는다.
+- 입력창의 이름은 `label`로 위에 보여준다. 시안처럼 이름이 보이지 않는 입력창에는 `aria-label`을 넣는다. `label`의 모양은 시안에 없어 정했다.
+- 버튼의 폭은 놓는 화면에서 `className`으로 정한다. 예) `className='w-full'`
+
+### 폴더
+
+컴포넌트마다 폴더를 하나씩 두고, 폴더와 `.tsx` 파일의 이름은 대문자로 시작한다. 함께 쓰는 파일은 그 폴더에 모은다.
+
+```
+packages/ui/
+├── components/
+│   └── Button/
+│       ├── Button.tsx            컴포넌트
+│       ├── button.variants.ts    모양의 종류 (cva)
+│       └── Button.stories.tsx    Storybook
+├── icons/                        아이콘
+└── lib/cn.ts                     클래스 합치기
+```
 
 ## 접근성
 

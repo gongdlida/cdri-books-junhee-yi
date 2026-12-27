@@ -24,7 +24,10 @@ const RootLayout = ({ children }: RootLayoutProps) => {
   return (
     <html lang='ko' className={notoSansKr.variable}>
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        {/* 팝업이 z-index와 상관없이 화면 위에 놓이게 한다. */}
+        <div className='isolate'>
+          <QueryProvider>{children}</QueryProvider>
+        </div>
       </body>
     </html>
   )

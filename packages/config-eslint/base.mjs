@@ -117,7 +117,7 @@ export const componentFileNames = [
 /** @param {string} entryPoint Tailwind를 불러오는 CSS 파일. 앱 폴더를 기준으로 한 경로 */
 export const tailwindClasses = (entryPoint) => ({
   name: 'repo/tailwind-classes',
-  files: ['**/*.{jsx,tsx}'],
+  files: ['**/*.{jsx,tsx}', '**/*.variants.ts'],
   plugins: { 'better-tailwindcss': tailwind },
   settings: { 'better-tailwindcss': { entryPoint } },
   rules: {
