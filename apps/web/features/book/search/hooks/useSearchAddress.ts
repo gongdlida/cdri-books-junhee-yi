@@ -15,9 +15,6 @@ export const useSearchAddress = () => {
 
   return {
     condition: parseSearchCondition(searchParams),
-    /** 화면이 새 주소로 다시 그려지기 전에도 지금 주소의 검색 조건을 읽는다 */
-    readCondition: () =>
-      parseSearchCondition(new URLSearchParams(window.location.search)),
     moveTo: (next: BookListRequest) =>
       window.history.pushState(null, '', createSearchAddress(next)),
     /** 방문 기록을 추가하지 않고 주소만 바꾼다 */
