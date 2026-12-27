@@ -17,6 +17,9 @@ const BLUE = 'rgb(72, 128, 238)'
 const getMenu = (page: Page, name: string) =>
   page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })
 
+const getFavoritesTitle = (page: Page) =>
+  page.getByRole('heading', { name: '내가 찜한 책' })
+
 const getLogo = (page: Page) => page.getByRole('link', { name: 'CERTICOS BOOKS' })
 
 const getUnexpectedErrorText = (page: Page) => page.getByText('화면을 불러오지 못했어요')
@@ -52,28 +55,75 @@ test('COMMON-01-1 현재 페이지의 메뉴에만 밑줄이 보인다', async (
   await expectUnderlined('내가 찜한 책', '도서 검색')
 })
 
-test('COMMON-01-2 도서 검색을 누르면 검색 전 화면이 보이고, 뒤로 가면 이전 화면이 보인다', async ({
+test('COMMON-01-2 내가 찜한 책에서 도서 검색을 누르면 검색 전 화면이 보이고, 뒤로 가면 이전 화면이 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
-
-  await page.goto('/favorites')
-  await getMenu(page, '도서 검색').click()
-  await expectInitialScreen(page)
-  await page.goBack()
-  await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
-
   await page.goto('/')
   await search(page, '하루키')
   await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
   await getMenu(page, '도서 검색').click()
   await expectInitialScreen(page)
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
   await page.goBack()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
   await expect(getSearchInput(page)).toHaveValue('하루키')
 })
 
-test('COMMON-02-1 로고를 누르면 검색 전 화면이 보인다', async ({ page }) => {
+test('COMMON-01-3 검색 결과의 2페이지에서 도서 검색을 누르면 화면이 그대로이고, 뒤로 한 번이면 이전 화면이 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, (request) =>
+    createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/favorites')
+  await page.goto('/?query=하루키&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  const address = page.url()
+
+  await getMenu(page, '도서 검색').click()
+  await expect(page).toHaveURL(address)
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  expect(requests).toEqual([{ query: '하루키', page: 2 }])
+})
+
+test('COMMON-01-3 검색 전 화면에서 도서 검색을 눌러도 뒤로 한 번이면 이전 화면이 보인다', async ({
+  page,
+}) => {
+  await page.goto('/favorites')
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+})
+
+test('검색 결과에서 도서 검색을 새 탭으로 열면 새 탭에 검색 전 화면이 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/?query=하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  const opened = page.context().waitForEvent('page')
+  await getMenu(page, '도서 검색').click({ modifiers: ['ControlOrMeta'] })
+  await expectInitialScreen(await opened)
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+})
+
+test('COMMON-02-1 검색 결과나 내가 찜한 책에서 로고를 누르면 검색 전 화면이 보인다', async ({
+  page,
+}) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
   await page.goto('/?query=하루키&page=2')
   await expect(getBook(page, '하루키 11권')).toBeVisible()
@@ -134,7 +184,7 @@ test('예상하지 못한 오류에서 다시 시도를 누르면 결과를 새�
   expect(requests).toHaveLength(2)
 })
 
-test('예상하지 못한 오류에서 헤더를 누르거나 뒤로 가면 그 화면이 보인다', async ({
+test('예상하지 못한 오류에서 로고를 누르거나 뒤로 가거나 다른 메뉴를 누르면 그 화면이 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) =>
@@ -149,6 +199,9 @@ test('예상하지 못한 오류에서 헤더를 누르거나 뒤로 가면 그 
   await search(page, '오류')
   await expect(getUnexpectedErrorText(page)).toBeVisible()
   await getMenu(page, '도서 검색').click()
+  await expect(page).toHaveURL(/query=/)
+  await expect(getUnexpectedErrorText(page)).toBeVisible()
+  await page.goBack()
   await expectInitialScreen(page)
 
   await search(page, '하루키')
@@ -161,7 +214,7 @@ test('예상하지 못한 오류에서 헤더를 누르거나 뒤로 가면 그 
   await search(page, '오류')
   await expect(getUnexpectedErrorText(page)).toBeVisible()
   await getMenu(page, '내가 찜한 책').click()
-  await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
+  await expect(getFavoritesTitle(page)).toBeVisible()
 })
 
 test.describe('화면 폭 320px', () => {
@@ -195,7 +248,7 @@ test.describe('화면 폭 320px', () => {
     await expectNoHorizontalScroll()
 
     await getMenu(page, '내가 찜한 책').click()
-    await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
+    await expect(getFavoritesTitle(page)).toBeVisible()
     await expectNoHorizontalScroll()
 
     await getLogo(page).click()
