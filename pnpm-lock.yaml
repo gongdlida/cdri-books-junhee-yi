@@ -23,6 +23,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@repo/http':
+        specifier: workspace:*
+        version: link:../../packages/http
       next:
         specifier: ^16.5.3
         version: 16.5.3(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -107,6 +110,21 @@ importers:
         version: 4.3.5
 
   packages/config-typescript: {}
+
+  packages/http:
+    devDependencies:
+      '@repo/config-eslint':
+        specifier: workspace:*
+        version: link:../config-eslint
+      '@repo/config-typescript':
+        specifier: workspace:*
+        version: link:../config-typescript
+      eslint:
+        specifier: ^9.39.5
+        version: 9.39.5(jiti@2.7.0)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
 packages:
 

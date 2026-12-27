@@ -12,6 +12,7 @@
     "check:e2e": "next build && playwright test --pass-with-no-tests"
   },
   "dependencies": {
+    "@repo/http": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
