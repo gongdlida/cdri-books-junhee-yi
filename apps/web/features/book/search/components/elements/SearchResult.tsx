@@ -36,6 +36,8 @@ export const SearchResult = ({
   } = useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
   const isEmpty = data !== undefined && data.books.length === 0
+  const isSearchingAgain = isSearching && !isNewQuery
+  const isListMissing = !hasBooks && !isEmpty
   const isAddressWrong =
     isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
@@ -58,9 +60,16 @@ export const SearchResult = ({
           totalCount={summary?.totalCount}
         />
       )}
-      {/* 건수를 그대로 두는 동안에도 검색 중임을 화면 낭독기에 알린다. (SEARCH-17) */}
-      <p role='status' className='sr-only'>
-        {isSearching && !isNewQuery && '검색 중…'}
+      {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. 실패해서 목록이 없으면 그 자리에 보여준다. (SEARCH-17) */}
+      <p
+        role='status'
+        className={
+          isSearchingAgain && isListMissing
+            ? 'py-80 text-center text-body-md-regular text-secondary'
+            : 'sr-only'
+        }
+      >
+        {isSearchingAgain && '검색 중…'}
       </p>
       {isFailed && <SearchError error={error} onRetry={retry} />}
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
