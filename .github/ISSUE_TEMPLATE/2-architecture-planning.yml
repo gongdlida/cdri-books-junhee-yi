@@ -29,14 +29,14 @@ body:
   - type: textarea
     id: principles
     attributes:
-      label: '판단 원칙 (에이전트가 채움)'
+      label: '판단 원칙 (에이전트와 함께 정함)'
       value: |
         - 결정 기준:
         - 반드시 지킬 조건:
   - type: textarea
     id: approach
     attributes:
-      label: '접근 방법 (에이전트가 채움)'
+      label: '접근 방법 (에이전트와 함께 정함)'
       value: |
         - 검토할 대안:
         - 진행 단계:
