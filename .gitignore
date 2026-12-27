@@ -15,6 +15,7 @@ coverage/
 playwright-report/
 test-results/
 storybook-static/
+review.diff
 
 # 개인 환경
 .DS_Store
