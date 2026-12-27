@@ -8,7 +8,5 @@ export default defineConfig({
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
-    // TODO: 첫 테스트를 넣을 때 뺀다.
-    passWithNoTests: true,
   },
 })
