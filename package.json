@@ -6,13 +6,21 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "start": "pnpm --filter web start",
-    "check": "pnpm run check:format && pnpm run check:lint && pnpm run check:types",
+    "check": "pnpm run check:secrets && pnpm run check:links && pnpm run check:tokens && pnpm run check:format && pnpm run check:lint && pnpm run check:types && pnpm run check:unit && pnpm run check:e2e",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "check:format": "prettier --check .",
     "check:lint": "pnpm --recursive run check:lint",
     "check:types": "pnpm --recursive run check:types",
-    "format": "prettier --write ."
+    "check:unit": "pnpm --filter web run check:unit",
+    "check:e2e": "pnpm --filter web run check:e2e",
+    "format": "prettier --write .",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "husky": "^9.1.7",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1"
   },

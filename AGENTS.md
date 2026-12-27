@@ -44,6 +44,8 @@
 pnpm check
 ```
 
+- CI와 같은 검사를 모두 실행한다. PR을 올리기 전에 통과시킨다.
+- 화면 테스트에 쓰는 브라우저는 처음 한 번 `pnpm --filter web exec playwright install chromium`으로 받는다.
 - 통과하지 못하면 검사를 고치거나 끄지 않는다. 멈춰서 무엇이 막혔는지 알린다.
 - `--no-verify`로 커밋 검사를 건너뛰지 않는다.
 - [기술 결정](docs/decisions.md)에 없는 라이브러리를 추가하지 않는다.
