@@ -57,25 +57,6 @@ test('COMMON-01-1 현재 페이지의 메뉴에만 밑줄이 보인다', async (
   await expectUnderlined('내가 찜한 책', '도서 검색')
 })
 
-test('COMMON-01-2 내가 찜한 책에서 도서 검색을 누르면 검색 전 화면이 보이고, 뒤로 가면 이전 화면이 보인다', async ({
-  page,
-}) => {
-  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
-  await page.goto('/')
-  await search(page, '하루키')
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
-  await getMenu(page, '내가 찜한 책').click()
-  await expect(getFavoritesTitle(page)).toBeVisible()
-  await getMenu(page, '도서 검색').click()
-  await expectInitialScreen(page)
-
-  await page.goBack()
-  await expect(getFavoritesTitle(page)).toBeVisible()
-  await page.goBack()
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
-  await expect(getSearchInput(page)).toHaveValue('하루키')
-})
-
 test('COMMON-01-3 검색 결과의 2페이지에서 도서 검색을 누르면 화면이 그대로이고, 뒤로 한 번이면 이전 화면이 보인다', async ({
   page,
 }) => {
@@ -110,17 +91,112 @@ test('COMMON-01-3 검색 전 화면에서 도서 검색을 눌러도 뒤로 한 
   await expect(getFavoritesTitle(page)).toBeVisible()
 })
 
-test('검색 결과에서 도서 검색을 새 탭으로 열면 새 탭에 검색 전 화면이 보인다', async ({
+test('COMMON-01-4 2페이지에서 내가 찜한 책에 갔다가 도서 검색을 누르면 2페이지가 보이고, 뒤로 가면 거쳐 온 순서대로 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  const address = page.url()
+
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await getMenu(page, '도서 검색').click()
+  await expect(page).toHaveURL(address)
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+  await expectCurrentPage(page, 2)
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await page.goBack()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await page.goBack()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await page.goBack()
+  await expectInitialScreen(page)
+})
+
+test('COMMON-01-5 검색한 적이 없으면 내가 찜한 책에서 도서 검색을 눌렀을 때 검색 전 화면이 보인다', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+})
+
+test('COMMON-01-6 내가 찜한 책에서 새로고침하고 도서 검색을 누르면 검색 전 화면이 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
   await page.goto('/?query=하루키')
   await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
 
-  const opened = page.context().waitForEvent('page')
-  await getMenu(page, '도서 검색').click({ modifiers: ['ControlOrMeta'] })
-  await expectInitialScreen(await opened)
+  await page.reload()
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+})
+
+test('COMMON-01-7 로고를 누르고 내가 찜한 책에 갔다가 도서 검색을 누르면 검색 전 화면이 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/?query=하루키')
   await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await getLogo(page).click()
+  await expectInitialScreen(page)
+
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await getMenu(page, '도서 검색').click()
+  await expectInitialScreen(page)
+})
+
+test('도서 검색 메뉴를 새 탭으로 열면 새 탭에 같은 검색이 보인다', async ({ page }) => {
+  // 새 탭의 요청에도 정해 둔 응답을 쓴다.
+  await page
+    .context()
+    .route('**/api/book/search/book-list?*', (route) =>
+      route.fulfill({ json: createBooks({ query: '하루키', page: 2, totalCount: 21 }) }),
+    )
+  await page.goto('/?query=하루키&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+
+  const address = page.url()
+  const expectSameSearchInNewTab = async () => {
+    const opened = page.context().waitForEvent('page')
+    await getMenu(page, '도서 검색').click({ modifiers: ['ControlOrMeta'] })
+    await expect(await opened).toHaveURL(address)
+    await expect(getBook(await opened, '하루키 11권')).toBeVisible()
+  }
+
+  await expectSameSearchInNewTab()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await expectSameSearchInNewTab()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+})
+
+test.describe('자바스크립트를 실행하기 전', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('처음 받은 HTML에 헤더의 로고와 메뉴가 모두 있다', async ({ page }) => {
+    for (const address of ['/', '/favorites', '/no-such-page']) {
+      await page.goto(address)
+      await expect(getLogo(page)).toBeVisible()
+      await expect(getMenu(page, '도서 검색')).toBeVisible()
+      await expect(getMenu(page, '내가 찜한 책')).toBeVisible()
+    }
+  })
 })
 
 test('COMMON-02-1 검색 결과나 내가 찜한 책에서 로고를 누르면 검색 전 화면이 보인다', async ({
@@ -131,6 +207,8 @@ test('COMMON-02-1 검색 결과나 내가 찜한 책에서 로고를 누르면 �
   await expect(getBook(page, '하루키 11권')).toBeVisible()
   await getLogo(page).click()
   await expectInitialScreen(page)
+  await page.goBack()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
 
   await page.goto('/favorites')
   await getLogo(page).click()
