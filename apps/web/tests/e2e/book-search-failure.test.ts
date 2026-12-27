@@ -22,6 +22,7 @@ import {
   getSearchingText,
   getSearchInput,
   search,
+  watchText,
 } from './screen'
 
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
@@ -346,6 +347,40 @@ test('SEARCH-18-22 실패한 화면에서 뒤로 갔다가 앞으로 돌아와�
   await expectOnlyFailure(page)
   expect(requests.map((request) => request.page)).toEqual([1, 2, 2, 2, 2])
 })
+
+for (const { action, returnTo } of [
+  {
+    action: '페이지 번호를 눌러',
+    returnTo: (page: Page) => getPageButton(page, '2페이지').click(),
+  },
+  { action: '앞으로 가기로', returnTo: (page: Page) => page.goForward() },
+]) {
+  test(`실패한 페이지에서 뒤로 갔다가 ${action} 다시 옮기는 동안 총 건수가 사라지지 않는다`, async ({
+    page,
+  }) => {
+    const gate = createGate()
+    await mockBookList(page, async (request, attempt) => {
+      if (request.page === 2 && attempt <= 2) return createServerError()
+      if (request.page === 2) await gate.opened
+      return createBooks({ ...request, totalCount: 21 })
+    })
+    await page.goto('/?query=하루키')
+    await getPageButton(page, '2페이지').click()
+    await expect(getFailedText(page)).toBeVisible()
+    await getBackButton(page).click()
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
+    const countMissedCount = await watchText(page, '총 21건')
+
+    await returnTo(page)
+    await expect(getSearchingText(page)).toBeAttached()
+    await expect(page.getByText('총 21건')).toBeVisible()
+    await expectCurrentPage(page, 2)
+
+    gate.open()
+    await expect(getBook(page, '하루키 11권')).toBeVisible()
+    expect(await countMissedCount()).toBe(0)
+  })
+}
 
 test('다른 사이트에서 들어왔다가 실패하면 그 사이트로 나가는 뒤로 가기가 보이지 않는다', async ({
   baseURL,
