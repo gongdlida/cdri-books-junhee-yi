@@ -216,20 +216,28 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
     },
 
     // 가져오기 금지. 아래로 갈수록 좁은 범위이고, 위의 설정을 바꾼다.
-    { rules: restrictImports(imports.manualMemo, imports.idb, imports.zod) },
+    {
+      rules: restrictImports(
+        imports.manualMemo,
+        imports.parentPath,
+        imports.idb,
+        imports.zod,
+      ),
+    },
     {
       files: ['database/**'],
-      rules: restrictImports(imports.manualMemo, imports.zod),
+      rules: restrictImports(imports.manualMemo, imports.parentPath, imports.zod),
     },
     {
       files: ['server/**'],
       ignores: ['server/**/contract.ts'],
-      rules: restrictImports(imports.manualMemo, imports.idb),
+      rules: restrictImports(imports.manualMemo, imports.parentPath, imports.idb),
     },
     {
       files: ['features/**/service.ts'],
       rules: restrictImports(
         imports.manualMemo,
+        imports.parentPath,
         imports.idb,
         imports.zod,
         imports.reactQuery,
@@ -239,6 +247,7 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
       files: ['app/**/route.ts'],
       rules: restrictImports(
         imports.manualMemo,
+        imports.parentPath,
         imports.idb,
         imports.zod,
         imports.workspacePackage,

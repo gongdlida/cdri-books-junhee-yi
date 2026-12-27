@@ -11,6 +11,14 @@ export const imports = {
       },
     ],
   },
+  parentPath: {
+    patterns: [
+      {
+        regex: '^\\.\\.(/|$)',
+        message: '상위 폴더의 파일은 @/로 가져옵니다.',
+      },
+    ],
+  },
   idb: {
     patterns: [
       {

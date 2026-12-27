@@ -96,6 +96,7 @@
 - 행간과 굵기는 글자 토큰에 [딸린 변수](https://tailwindcss.com/docs/font-size)로 준다. 예) `--text-title-sm-bold--line-height`, `--text-title-sm-bold--font-weight`
 - 글꼴은 `--font-sans`에 Noto Sans KR로 둔다. 350을 표현할 수 있도록 가변 글꼴로 불러온다. 자간은 모두 0%다.
 - 책 소개는 여러 줄이라 `leading-16`을 더해 시안의 행간 16px로 쓴다.
+- TODO: 두 줄 이상이 되는 책 제목의 행간은 시안에 없다. 지금은 18px을 쓰고, #10에서 확인한다.
 - 한 줄 글자는 시안의 화면에 22~26px로 된 행간이 있어도 위 표의 행간으로 맞춘다.
 
 ### 그림자, 모서리, 버튼 상태
