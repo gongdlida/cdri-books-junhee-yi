@@ -1,3 +1,5 @@
+import { formatNumber } from '@/features/common/transform'
+
 interface ResultCountProps {
   isSearching: boolean
   /** 검색에 실패하면 받은 건수가 없다 */
@@ -13,7 +15,7 @@ export const ResultCount = ({ isSearching, totalCount }: ResultCountProps) => {
         {isSearching && '검색 중…'}
         {!isSearching && totalCount !== undefined && (
           <>
-            총 <span className='text-accent'>{totalCount.toLocaleString('ko-KR')}</span>건
+            총 <span className='text-accent'>{formatNumber(totalCount)}</span>건
           </>
         )}
       </p>
