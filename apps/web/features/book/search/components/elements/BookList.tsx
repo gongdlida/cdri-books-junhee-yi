@@ -18,9 +18,7 @@ export const BookList = ({ books, isStale }: BookListProps) => {
           key={id}
           className='flex flex-col gap-8 border-b border-default py-16 md:flex-row md:items-center md:gap-16'
         >
-          <h2 className='text-title-sm-bold leading-24 wrap-anywhere break-keep'>
-            {title}
-          </h2>
+          <h2 className='text-title-sm-bold wrap-anywhere break-keep'>{title}</h2>
           <p className='text-body-sm-regular wrap-anywhere text-secondary'>
             {authors.join(', ')}
           </p>
