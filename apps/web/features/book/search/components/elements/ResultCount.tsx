@@ -2,7 +2,7 @@ import { formatNumber } from '@/features/common/transform'
 
 interface ResultCountProps {
   isSearching: boolean
-  /** 검색에 실패하면 받은 건수가 없다 */
+  /** 새 검색어의 결과를 받기 전에는 없다 */
   totalCount?: number
 }
 

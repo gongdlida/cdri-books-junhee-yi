@@ -7,6 +7,7 @@ import type { BookListRequest } from '@/server/book/search/book-list/contract'
 import { BookList } from './BookList'
 import { EmptyResult } from './EmptyResult'
 import { ResultCount } from './ResultCount'
+import { SearchError } from './SearchError'
 
 interface SearchResultProps {
   condition: BookListRequest
@@ -23,8 +24,10 @@ export const SearchResult = ({
   onPageCorrect,
 }: SearchResultProps) => {
   const topRef = useRef<HTMLDivElement>(null)
-  const { data, page, isReceived, isSearching, isNewQuery } = useBookListQuery(condition)
+  const { data, summary, page, isReceived, isSearching, isFailed, error, retry } =
+    useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
+  const isEmpty = data !== undefined && data.books.length === 0
   const isAddressWrong =
     isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
@@ -38,16 +41,18 @@ export const SearchResult = ({
     topRef.current?.scrollIntoView()
   }
 
-  // TODO: 검색에 실패하면 건수와 목록 없이 비어 있다. 실패 안내와 다시 시도는 #37에서 넣는다.
   return (
     <div ref={topRef}>
-      <ResultCount isSearching={isSearching} totalCount={data?.totalCount} />
+      {(!isFailed || summary) && (
+        <ResultCount isSearching={isSearching} totalCount={summary?.totalCount} />
+      )}
+      {isFailed && <SearchError error={error} onRetry={retry} />}
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
-      {data && !hasBooks && !isSearching && <EmptyResult />}
-      {hasBooks && !isNewQuery && data.lastPage > 1 && (
+      {isEmpty && !isSearching && <EmptyResult />}
+      {summary && summary.lastPage > 1 && !isEmpty && (
         <Pagination
           page={page}
-          lastPage={data.lastPage}
+          lastPage={summary.lastPage}
           onPageChange={handlePageChange}
           className='mt-40'
         />

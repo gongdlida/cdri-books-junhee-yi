@@ -13,37 +13,64 @@ const createBookListOptions = ({ query, page }: BookListRequest) =>
     staleTime: 5000,
   })
 
+interface LastShown {
+  condition: BookListRequest
+  /** 그 목록이 아직 화면에 있는지. 실패 안내로 바뀐 뒤에는 되살리지 않는다 */
+  isOnScreen: boolean
+}
+
 export const useBookListQuery = (condition: BookListRequest) => {
-  const [lastShown, setLastShown] = useState(condition)
+  const [lastShown, setLastShown] = useState<LastShown>()
 
   // keepPreviousData는 책이 없는 페이지도 직전 결과로 남긴다. 화면에 보여준 결과만 남기려고 따로 구독한다.
   const { data: lastShownData } = useQuery({
-    ...createBookListOptions(lastShown),
+    ...createBookListOptions(lastShown?.condition ?? condition),
     enabled: false,
   })
-  const { data, isFetching, isSuccess, isPlaceholderData } = useQuery({
+  const keptData = lastShown?.isOnScreen ? lastShownData : undefined
+  const {
+    data,
+    error,
+    isFetching,
+    isSuccess,
+    isLoadingError,
+    isRefetchError,
+    isPlaceholderData,
+    refetch,
+  } = useQuery({
     ...createBookListOptions(condition),
-    placeholderData: lastShownData,
+    placeholderData: keptData,
   })
 
-  const isReceived = isSuccess && !isPlaceholderData
+  // 다시 불러오다 실패해도 받아 둔 결과를 보여준다. (SEARCH-18-11)
+  const isReceived = (isSuccess && !isPlaceholderData) || isRefetchError
   const page = isReceived ? choosePage(condition.page, data) : condition.page
   const isRedirecting = page !== condition.page
-  const isNewQuery = lastShown.query !== condition.query
+  const isNewQuery = lastShown?.condition.query !== condition.query
+  const isNewPage = isNewQuery || lastShown?.condition.page !== condition.page
 
-  if (isReceived && !isRedirecting && (isNewQuery || lastShown.page !== page)) {
-    setLastShown(condition)
+  if (isReceived && !isRedirecting && (isNewPage || !lastShown?.isOnScreen)) {
+    setLastShown({ condition, isOnScreen: true })
   }
+  if (isLoadingError && lastShown?.isOnScreen) {
+    setLastShown({ ...lastShown, isOnScreen: false })
+  }
+
+  const shownData = isRedirecting ? keptData : data
 
   return {
     /** 새 결과가 올 때까지는 마지막으로 보여준 결과다 */
-    data: isRedirecting ? lastShownData : data,
+    data: shownData,
+    /** 총 건수와 마지막 페이지를 알려주는 결과. 페이지를 옮기다 실패해도 남는다 (SEARCH-18-9) */
+    summary: isNewQuery ? undefined : (shownData ?? lastShownData),
     /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지다 */
     page,
     isReceived,
     isSearching: isFetching || isRedirecting,
-    /** data가 이전 검색어의 결과인지 */
-    isNewQuery,
+    /** 보여줄 결과 없이 실패했는지 */
+    isFailed: isLoadingError,
+    error,
+    retry: () => void refetch(),
   }
 }
 
