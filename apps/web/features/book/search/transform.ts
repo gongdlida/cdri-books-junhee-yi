@@ -9,7 +9,7 @@ export const parsePage = (value: string | null) => {
   return Math.min(page, MAX_PAGE)
 }
 
-/** 주소에서 검색 조건을 읽는다. 검색 전에는 검색어가 비어 있다. */
+/** 검색 전에는 검색어가 비어 있다. */
 export const parseSearchCondition = (searchParams: URLSearchParams): BookListRequest => ({
   query: searchParams.get('query')?.trim() ?? '',
   page: parsePage(searchParams.get('page')),
