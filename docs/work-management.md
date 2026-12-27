@@ -140,6 +140,7 @@ gh issue develop 9 --base main --name feature/9-book-search-with-pagination
 ## PR
 
 - 이슈 하나에 PR 하나를 기본으로 한다. 기능은 기능정의서, 규칙과 검사, 구현으로 나눈다. 나눌 때는 마지막 PR에만 `Closes #번호`를, 나머지에는 `Refs #번호`를 적는다.
+- `기능 번호`에는 이 PR에서 끝내는 기능을 하나씩 적는다. 올리기 전에 `PR_BODY='기능 번호: SEARCH-01' pnpm check:specs`로 확인한다.
 - 이슈에서 만든 브랜치는 `Refs`로 적어도 병합하면 이슈가 닫힌다. 남은 작업이 있으면 다시 연다.
 - `main`에 직접 푸시하지 않는다.
 - 제목은 커밋과 같은 형식으로 쓴다.
