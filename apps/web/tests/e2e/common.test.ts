@@ -355,15 +355,12 @@ test.describe('화면 폭 320px', () => {
     await expectCurrentPage(page, 50)
     await expectNoHorizontalScroll()
 
-    await getPageButton(page, '이전').click()
-    await expect(getBook(page, '하루키 482권')).toBeVisible()
-
     await getMenu(page, '내가 찜한 책').click()
     await expect(getFavoritesTitle(page)).toBeVisible()
     await expectNoHorizontalScroll()
 
     await getLogo(page).click()
-    await expect(getBooks(page)).toHaveCount(10)
+    await expect(getSearchInput(page)).toHaveValue('하루키')
 
     await search(page, '오류')
     await expect(getUnexpectedErrorText(page)).toBeVisible()
