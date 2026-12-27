@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { Noto_Sans_KR } from 'next/font/google'
 import type { ReactNode } from 'react'
 
+import { Header } from '@/features/common/components/elements/Header'
+
 import './globals.css'
 
 // 원가에 쓰는 굵기 350을 표현하려고 가변 글꼴로 불러온다.
@@ -26,7 +28,12 @@ const RootLayout = ({ children }: RootLayoutProps) => {
       <body>
         {/* 팝업이 z-index와 상관없이 화면 위에 놓이게 한다. */}
         <div className='isolate'>
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider>
+            <Header />
+            <main className='mx-auto max-w-960 px-16 pt-40 pb-80 md:pt-80'>
+              {children}
+            </main>
+          </QueryProvider>
         </div>
       </body>
     </html>
