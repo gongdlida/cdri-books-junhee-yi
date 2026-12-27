@@ -1,6 +1,7 @@
 import pluginQuery from '@tanstack/eslint-plugin-query'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTypescript from 'eslint-config-next/typescript'
+import tailwind from 'eslint-plugin-better-tailwindcss'
 import checkFile from 'eslint-plugin-check-file'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 
@@ -86,5 +87,18 @@ export const fileNames = (caseByGlob) => ({
       { ignoreMiddleExtensions: true },
     ],
     'check-file/folder-naming-convention': ['error', caseByGlob.folders],
+  },
+})
+
+/** @param {string} entryPoint Tailwind를 불러오는 CSS 파일. 앱 폴더를 기준으로 한 경로 */
+export const tailwindClasses = (entryPoint) => ({
+  name: 'repo/tailwind-classes',
+  files: ['**/*.{jsx,tsx}'],
+  plugins: { 'better-tailwindcss': tailwind },
+  settings: { 'better-tailwindcss': { entryPoint } },
+  rules: {
+    'better-tailwindcss/no-unknown-classes': 'warn',
+    'better-tailwindcss/no-conflicting-classes': 'warn',
+    'better-tailwindcss/no-concatenated-classes': 'warn',
   },
 })
