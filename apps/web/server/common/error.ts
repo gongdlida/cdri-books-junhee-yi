@@ -26,7 +26,7 @@ export class BffError extends Error {
 }
 
 /** 우리가 만든 오류가 아니면 내부 정보가 나가지 않게 500으로 바꾼다. */
-export const toBffError = (error: unknown) =>
+export const convertToBffError = (error: unknown) =>
   error instanceof BffError
     ? error
     : new BffError(500, 'INTERNAL_ERROR', { cause: error })

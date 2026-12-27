@@ -1,10 +1,10 @@
 import 'server-only'
 
-import { toBffError } from './error'
+import { convertToBffError } from './error'
 
 /** 주소의 검색어가 남지 않게 경로만 적는다. */
 export const logFailure = (request: Request, error: unknown, startedAt: number) => {
-  const { code, upstreamStatus } = toBffError(error)
+  const { code, upstreamStatus } = convertToBffError(error)
   console.error(
     [
       new URL(request.url).pathname,

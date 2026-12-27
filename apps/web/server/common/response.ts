@@ -1,7 +1,7 @@
 import 'server-only'
 
 import type { ErrorCode, ErrorResponse } from './contract'
-import { toBffError } from './error'
+import { convertToBffError } from './error'
 
 const MESSAGES: Record<ErrorCode, string> = {
   INVALID_REQUEST: '요청 값이 올바르지 않습니다.',
@@ -14,7 +14,7 @@ const MESSAGES: Record<ErrorCode, string> = {
 }
 
 export const createErrorResponse = (error: unknown) => {
-  const { status, code } = toBffError(error)
+  const { status, code } = convertToBffError(error)
   const body: ErrorResponse = { code, message: MESSAGES[code] }
   return Response.json(body, { status })
 }

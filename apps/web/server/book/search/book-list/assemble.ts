@@ -13,7 +13,7 @@ const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   return meta.is_end && documents.length > 0 ? Math.min(page, lastPage) : lastPage
 }
 
-export const assembleBookList = (
+export const createBookListResponse = (
   result: KakaoBookSearch,
   page: number,
 ): BookListResponse => {

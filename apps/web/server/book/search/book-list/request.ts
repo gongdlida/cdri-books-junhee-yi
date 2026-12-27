@@ -18,7 +18,7 @@ export const parseRequest = (searchParams: URLSearchParams): BookListRequest => 
   return result.data
 }
 
-export const toKakaoParams = ({ query, page }: BookListRequest) => ({
+export const createKakaoParams = ({ query, page }: BookListRequest) => ({
   query,
   page,
   size: PAGE_SIZE,

@@ -1,4 +1,4 @@
-import { handleBookList } from '@/server/book/search/book-list/handler'
+import { getBookList } from '@/server/book/search/book-list/handler'
 import { createRoute } from '@/server/common/route'
 
-export const GET = createRoute(handleBookList)
+export const GET = createRoute(getBookList)
