@@ -23,11 +23,23 @@ export const SearchResult = ({
   onPageChange,
   onPageCorrect,
 }: SearchResultProps) => {
-  const { data, summary, page, isReceived, isSearching, isFailed, error, retry } =
-    useBookListQuery(condition)
+  const {
+    data,
+    summary,
+    page,
+    isReceived,
+    isSearching,
+    isCountLoading,
+    isCountFailed,
+    isFailed,
+    error,
+    retry,
+  } = useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
   const isEmpty = data !== undefined && data.books.length === 0
   const isListMissing = !hasBooks && !isEmpty
+  // 건수만 따로 꺼내야 페이지를 옮길 때 건수 자리를 다시 그리지 않는다.
+  const totalCount = summary?.totalCount
   const isAddressWrong =
     isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
@@ -44,7 +56,11 @@ export const SearchResult = ({
 
   return (
     <div>
-      <ResultCount isSearching={isSearching} totalCount={summary?.totalCount} />
+      <ResultCount
+        isLoading={isCountLoading}
+        isFailed={isCountFailed}
+        totalCount={totalCount}
+      />
       {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. 실패해서 목록이 없으면 그 자리에 보여준다. (SEARCH-17) */}
       <p
         role='status'

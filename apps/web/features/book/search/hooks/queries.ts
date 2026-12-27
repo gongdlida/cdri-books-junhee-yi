@@ -57,6 +57,7 @@ export const useBookListQuery = (condition: BookListRequest) => {
   }
 
   const shownData = isRedirecting ? keptData : data
+  const isSearching = isFetching || isRedirecting
 
   return {
     /** 새 결과가 올 때까지는 마지막으로 보여준 결과다 */
@@ -66,7 +67,11 @@ export const useBookListQuery = (condition: BookListRequest) => {
     /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지다 */
     page,
     isReceived,
-    isSearching: isFetching || isRedirecting,
+    isSearching,
+    /** 현재 검색어의 총 건수를 불러오는 중인지. 페이지를 옮기는 동안에는 이미 알고 있어 false다 */
+    isCountLoading: isSearching && isNewQuery,
+    /** 현재 검색어의 총 건수를 받지 못하고 실패했는지. 페이지를 옮기다 실패하면 false다 */
+    isCountFailed: isLoadingError && isNewQuery,
     /** 보여줄 결과 없이 실패했는지 */
     isFailed: isLoadingError,
     error,
