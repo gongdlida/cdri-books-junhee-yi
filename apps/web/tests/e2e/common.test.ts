@@ -348,7 +348,7 @@ test.describe('화면 폭 320px', () => {
     await expectNoHorizontalScroll()
 
     await getLogo(page).click()
-    await expect(getBooks(page)).toHaveCount(10)
+    await expect(getSearchInput(page)).toHaveValue('하루키')
 
     await search(page, '오류')
     await expect(getUnexpectedErrorText(page)).toBeVisible()
