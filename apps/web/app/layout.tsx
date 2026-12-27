@@ -27,7 +27,8 @@ const RootLayout = ({ children }: RootLayoutProps) => {
         {/* 팝업이 z-index와 상관없이 화면 위에 놓이게 한다. */}
         <div className='isolate'>
           <QueryProvider>
-            <main className='mx-auto max-w-960 px-16 pt-40 pb-80 md:pt-80'>
+            {/* 양옆 여백 16px씩을 뺀 내용의 폭이 최대 960px이다. (D-16) */}
+            <main className='mx-auto max-w-992 px-16 pt-40 pb-80 md:pt-80'>
               {children}
             </main>
           </QueryProvider>
