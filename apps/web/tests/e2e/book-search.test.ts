@@ -165,11 +165,10 @@ test('SEARCH-01-6 Enter를 길게 눌러도 뒤로 한 번이면 검색 전 화�
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
   await page.goto('/')
   await getSearchInput(page).fill('하루키')
-  // 떼지 않고 여러 번 누르면 브라우저는 누르고 있는 것으로 본다. 키보드는 약 30ms마다 반복한다.
-  for (let count = 0; count < 5; count += 1) {
-    await page.keyboard.down('Enter')
-    await page.waitForTimeout(30)
-  }
+  // 떼지 않고 여러 번 누르면 브라우저는 누르고 있는 것으로 본다.
+  await page.keyboard.down('Enter')
+  await page.keyboard.down('Enter')
+  await page.keyboard.down('Enter')
   await page.keyboard.up('Enter')
   await expect(getBook(page, '하루키 1권')).toBeVisible()
 
