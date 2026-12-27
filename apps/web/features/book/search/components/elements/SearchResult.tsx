@@ -41,9 +41,16 @@ export const SearchResult = ({
   // TODO: 검색에 실패하면 건수와 목록 없이 비어 있다. 실패 안내와 다시 시도는 #37에서 넣는다.
   return (
     <div>
-      <ResultCount isSearching={isSearching} totalCount={data?.totalCount} />
+      <ResultCount
+        isSearching={isSearching && isNewQuery}
+        totalCount={data?.totalCount}
+      />
+      {/* 건수를 그대로 두는 동안에도 검색 중임을 화면 낭독기에 알린다. (SEARCH-17) */}
+      <p role='status' className='sr-only'>
+        {isSearching && !isNewQuery && '검색 중…'}
+      </p>
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
-      {data && !hasBooks && !isSearching && <EmptyResult />}
+      {data && !hasBooks && !isNewQuery && <EmptyResult />}
       {hasBooks && !isNewQuery && data.lastPage > 1 && (
         <Pagination
           page={page}

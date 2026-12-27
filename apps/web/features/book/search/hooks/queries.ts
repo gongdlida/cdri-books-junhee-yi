@@ -14,13 +14,14 @@ const createBookListOptions = ({ query, page }: BookListRequest) =>
   })
 
 export const useBookListQuery = (condition: BookListRequest) => {
-  const [lastShown, setLastShown] = useState(condition)
+  const [lastShown, setLastShown] = useState<BookListRequest>()
 
   // keepPreviousData는 책이 없는 페이지도 직전 결과로 남긴다. 화면에 보여준 결과만 남기려고 따로 구독한다.
-  const { data: lastShownData } = useQuery({
-    ...createBookListOptions(lastShown),
+  const { data: subscribedData } = useQuery({
+    ...createBookListOptions(lastShown ?? condition),
     enabled: false,
   })
+  const lastShownData = lastShown && subscribedData
   const { data, isFetching, isSuccess, isPlaceholderData } = useQuery({
     ...createBookListOptions(condition),
     placeholderData: lastShownData,
@@ -29,7 +30,7 @@ export const useBookListQuery = (condition: BookListRequest) => {
   const isReceived = isSuccess && !isPlaceholderData
   const page = isReceived ? choosePage(condition.page, data) : condition.page
   const isRedirecting = page !== condition.page
-  const isNewQuery = lastShown.query !== condition.query
+  const isNewQuery = lastShown?.query !== condition.query
 
   if (isReceived && !isRedirecting && (isNewQuery || lastShown.page !== page)) {
     setLastShown(condition)
@@ -42,7 +43,7 @@ export const useBookListQuery = (condition: BookListRequest) => {
     page,
     isReceived,
     isSearching: isFetching || isRedirecting,
-    /** data가 이전 검색어의 결과인지 */
+    /** 이 검색어의 결과를 아직 보여준 적이 없는지 */
     isNewQuery,
   }
 }
