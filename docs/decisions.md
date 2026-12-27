@@ -65,5 +65,5 @@
 정해졌지만 작업자가 이유를 정리하지 않은 것이다.
 
 - 도구: pnpm, TypeScript, Tailwind CSS, `idb`, ESLint, Prettier, Vitest, Playwright, Storybook, husky, commitlint, GitHub Actions
-- 파일과 폴더 이름은 `apps/web/features`와 `apps/web/database`에서 카멜케이스, 그 외에는 케밥 케이스로 한다. 도구나 관례로 정해진 이름은 그대로 쓴다.
+- 파일과 폴더 이름은 `apps/web/features`와 `apps/web/database`에서 카멜케이스, 그 외에는 케밥 케이스로 한다. `.tsx` 파일은 어디서나 카멜케이스로 하고, `components`에 있는 컴포넌트는 맨 앞을 대문자로 한다. 도구나 관례로 정해진 이름은 그대로 쓴다.
 - Vercel에 배포한다.

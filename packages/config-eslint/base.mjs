@@ -90,6 +90,30 @@ export const fileNames = (caseByGlob) => ({
   },
 })
 
+const tsxFileNames = (name, files, ignores, style) => ({
+  name,
+  files,
+  ignores,
+  rules: {
+    'check-file/filename-naming-convention': [
+      'error',
+      { '**/*': style },
+      { ignoreMiddleExtensions: true },
+    ],
+  },
+})
+
+// fileNames 뒤에 둔다. app의 파일 이름과 index.tsx는 정해진 이름이라 빼 둔다.
+export const componentFileNames = [
+  tsxFileNames('repo/tsx-names', ['**/*.tsx'], ['app/**'], 'CAMEL_CASE'),
+  tsxFileNames(
+    'repo/component-names',
+    ['**/components/**/*.tsx'],
+    ['app/**', '**/index.tsx'],
+    'PASCAL_CASE',
+  ),
+]
+
 /** @param {string} entryPoint Tailwind를 불러오는 CSS 파일. 앱 폴더를 기준으로 한 경로 */
 export const tailwindClasses = (entryPoint) => ({
   name: 'repo/tailwind-classes',

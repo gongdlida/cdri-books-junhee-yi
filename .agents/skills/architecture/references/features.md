@@ -10,7 +10,7 @@ features/
 │   ├── {화면}/
 │   │   ├── components/
 │   │   │   ├── index.tsx
-│   │   │   └── elements/
+│   │   │   └── elements/{컴포넌트}.tsx
 │   │   ├── hooks/
 │   │   │   ├── queries.ts
 │   │   │   ├── mutations.ts
@@ -26,6 +26,7 @@ features/
 
 - 도메인 폴더 바로 아래에는 화면 폴더와 `shared`만 둔다.
 - `components` 바로 아래에는 `index.tsx`와 `elements/`만 둔다.
+- 컴포넌트 파일의 이름은 컴포넌트와 같게 짓고 대문자로 시작한다. 예) `elements/SearchBar.tsx`
 - `shared`에는 두 화면 이상에서 실제로 쓰는 것만 둔다.
 
 ## 부르는 순서

@@ -1,6 +1,6 @@
 import { defineConfig } from 'eslint/config'
 
-import { base, fileNames } from './base.mjs'
+import { base, componentFileNames, fileNames } from './base.mjs'
 import {
   imports,
   properties,
@@ -29,6 +29,17 @@ export const createReactPackageConfig = ({ rootDir }) =>
   defineConfig([
     ...base.map(withoutNextRules),
     fileNames({ files: { '**/*': 'KEBAB_CASE' }, folders: { '**/': 'KEBAB_CASE' } }),
+    ...componentFileNames,
+    {
+      name: 'repo/component-folder-names',
+      files: ['components/**'],
+      rules: {
+        'check-file/folder-naming-convention': [
+          'error',
+          { 'components/*/': 'PASCAL_CASE' },
+        ],
+      },
+    },
     {
       name: 'repo/no-app-import',
       rules: {
