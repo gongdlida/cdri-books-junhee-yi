@@ -4,7 +4,7 @@ projects: ['gongdlida/3']
 body:
   - type: markdown
     attributes:
-      value: 'Project의 작업 카테고리를 `이슈/버그 수정`으로 지정합니다. 필수 항목만 적으면 되고, 나머지는 에이전트가 채웁니다.'
+      value: 'Project의 작업 카테고리를 `이슈/버그 수정`으로 지정합니다. 필수 항목만 적으면 되고, 나머지는 디테일을 잡을 때 에이전트와 함께 정합니다.'
   - type: textarea
     id: problem
     attributes:
@@ -28,7 +28,7 @@ body:
   - type: textarea
     id: reproduce
     attributes:
-      label: '재현 (에이전트가 채움)'
+      label: '재현 (에이전트와 함께 정함)'
       value: |
         - 조건:
         - 절차:
@@ -36,21 +36,21 @@ body:
   - type: textarea
     id: cause
     attributes:
-      label: '원인 (에이전트가 채움)'
+      label: '원인 (에이전트와 함께 정함)'
       value: |
         - 확인한 원인과 근거:
         - 확인 필요:
   - type: textarea
     id: fix
     attributes:
-      label: '수정 방안 (에이전트가 채움)'
+      label: '수정 방안 (에이전트와 함께 정함)'
       value: |
         - 변경 내용:
         - 다른 기능에 주는 영향:
   - type: textarea
     id: verification
     attributes:
-      label: '검증과 완료 기준 (에이전트가 채움)'
+      label: '검증과 완료 기준 (에이전트와 함께 정함)'
       value: |
         - 완료 조건 번호:
         - 다시 생기지 않게 할 테스트:
