@@ -39,6 +39,9 @@ export const getFailedText = (page: Page) =>
 export const getRetryButton = (page: Page) =>
   page.getByRole('button', { name: '다시 시도' })
 
+export const getBackButton = (page: Page) =>
+  page.getByRole('button', { name: '뒤로 가기' })
+
 /** 화면 낭독기에만 알리는 글자는 폭이 1px이라 toBeVisible로 구분되지 않는다. */
 export const expectSearchingOnScreen = (page: Page, expected: boolean) =>
   expect
