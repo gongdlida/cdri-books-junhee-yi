@@ -68,7 +68,12 @@ gh issue create --parent 9 --type Feature --label book-search --title "검색창
 
 자식 이슈마다 새 세션을 연다. 요청은 "#34 구현해줘"면 된다. 요청받은 에이전트는 아래 순서로 시작한다.
 
-1. 이슈와 부모 이슈를 댓글까지 읽는다. 먼저 끝나야 하는 이슈가 열려 있으면 멈추고 알린다.
+1. 이슈와 부모 이슈를 본문과 댓글까지 읽는다. 먼저 끝나야 하는 이슈가 열려 있으면 멈추고 알린다.
+
+   ```bash
+   gh issue view 9 --json body,comments --jq '.body, .comments[].body'
+   ```
+
 2. 맡은 기능 번호의 기능정의서와, [에이전트 안내](../AGENTS.md)의 표에서 고른 규칙을 읽는다.
 3. 이슈에서 브랜치를 만들고, 세션마다 작업 폴더를 따로 쓴다. 세션을 여는 도구가 폴더를 이미 만들었으면 그 폴더에서 브랜치로 옮긴다.
 
@@ -79,11 +84,13 @@ gh issue create --parent 9 --type Feature --label book-search --title "검색창
    cd ../cdri-books-34 && pnpm install
    ```
 
-4. 이슈의 상태를 In Progress로 옮기고 구현한다. 디테일은 부모 이슈에서 확정했으므로 새 질문이 없으면 확정을 다시 받지 않는다.
+4. [이슈의 상태를 옮기는 명령](#상태-흐름)으로 In Progress로 바꾸고 구현한다. 디테일은 부모 이슈에서 확정했으므로 새 질문이 없으면 확정을 다시 받지 않는다.
 
 - `gh`가 저장소를 찾지 못하면 `export GH_TOKEN=$(gh auth token -u gongdlida)`로 저장소 주인의 계정을 쓴다.
 - 정한 것과 남은 것은 대화에만 두지 않고 이슈나 PR에 적는다. 다음 세션은 이 대화를 볼 수 없다.
 - `.env`는 새 폴더에 없다. 실제 Kakao 응답이 필요하면 요청자에게 넣어 달라고 한다.
+- 테스트 이름에 완료 조건 번호를 붙일 때는 [`testing` 스킬](../.agents/skills/testing/SKILL.md#완료-조건)을 따른다.
+- `check:lint`와 `check:e2e`는 함께 실행하지 않고 차례로 실행한다. 화면 테스트가 지우는 폴더를 린트가 읽다가 실패한다.
 - 화면 테스트는 3100번 포트 하나를 쓴다. 다른 세션이 실행 중이면 끝난 뒤에 다시 실행한다.
 - 병합한 뒤 `git worktree remove`로 작업 폴더를 지운다.
 
@@ -99,6 +106,17 @@ gh issue create --parent 9 --type Feature --label book-search --title "검색창
 | Done | 끝냄 | 이슈의 마지막 PR을 병합해 이슈가 닫힌다 |
 
 기능정의서가 필요 없는 작업(환경 구축, 문서)은 Planning에서 In Progress로 넘어간다.
+
+이슈의 상태는 이 명령으로 옮긴다. `issue`와 `state`만 바꾼다.
+
+```bash
+issue=34 state="In Progress"
+gh project item-edit \
+  --project-id "$(gh project view 3 --owner gongdlida --format json --jq .id)" \
+  --id "$(gh project item-list 3 --owner gongdlida --limit 1000 --format json --jq ".items[] | select(.content.number == $issue) | .id")" \
+  --field-id "$(gh project field-list 3 --owner gongdlida --format json --jq '.fields[] | select(.name == "Status") | .id')" \
+  --single-select-option-id "$(gh project field-list 3 --owner gongdlida --format json --jq ".fields[] | select(.name == \"Status\") | .options[] | select(.name == \"$state\") | .id")"
+```
 
 ## 작업 카테고리
 
