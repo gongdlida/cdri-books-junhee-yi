@@ -23,7 +23,8 @@ Kakao 책 검색 API를 부르고 화면에 돌려주는 방법을 정한다. �
 
 | 규칙 | 근거 |
 | --- | --- |
-| 검색 결과 중 형식이 잘못된 책은 그 책만 뺀다 | 우리 결정 |
+| 제목이나 저자가 없거나 형식이 잘못된 책은 그 책만 뺀다. 제목은 비어 있지 않은 글자, 저자는 글자의 목록이다. 저자 목록은 비어 있어도 된다 | 우리 결정(SEARCH-01) |
+| 뺀 책이 있으면 요청마다 서버에 경고 로그를 한 줄 남긴다. 뺀 권수와 문제가 된 항목의 이름을 적고 책의 내용, 검색어, 키는 적지 않는다 | 우리 결정 |
 | 받은 책이 1권 이상인데 모두 형식이 잘못됐으면 502를 준다 | 우리 결정. 결과가 없는 것처럼 보이지 않게 한다 |
 | 총 건수와 마지막 페이지를 함께 내려준다 | 우리 결정. Kakao는 [전체 페이지 수를 알려주지 않는다](https://developers.kakao.com/docs/latest/ko/daum-search/dev-guide) |
 | 마지막 페이지는 `total_count`를 10으로 나눠 올린 값이다. 1보다 작으면 1, 50보다 크면 50으로 한다 | 우리 결정. `pageable_count`는 요청한 페이지까지만 센 수라 쓰지 않는다 |
@@ -37,7 +38,9 @@ Kakao 책 검색 API를 부르고 화면에 돌려주는 방법을 정한다. �
 | Kakao의 401과 403에는 503을 준다 | 우리 결정. 사용자가 아니라 서버 설정의 문제다 |
 | API 키가 없으면 Kakao를 부르지 않고 503을 준다 | 우리 결정. 사용자가 아니라 서버 설정의 문제다 |
 | Kakao의 그 밖의 4xx는 같은 상태로 준다 | 우리 결정 |
-| 실패한 요청은 서버 로그에 한 줄 남긴다. 경로, Kakao의 상태, BFF의 `code`, 걸린 시간을 적고 검색어와 키는 적지 않는다 | 우리 결정 |
+| 실패한 요청은 서버 로그에 한 줄 남긴다. 경로, Kakao의 상태, BFF의 `code`, 원본 에러의 종류, 걸린 시간을 적는다. 검색어, 키, 원본 에러의 메시지는 적지 않는다 | 우리 결정 |
+| 예상하지 못한 오류(`INTERNAL_ERROR`)의 로그에는 코드 위치도 남긴다. 이때만 여러 줄이 된다 | 우리 결정 |
 
-- 한도 초과는 상태 429, 본문 `errorType`의 `RequestThrottled`, 본문 `code`의 `-10` 중 하나로 판별한다.
-- 책 검색의 한도는 [하루 30,000번](https://developers.kakao.com/docs/ko/getting-started/quota)이다. 한도를 넘었을 때의 실제 응답은 확인하지 못했다. [공통 문서](https://developers.kakao.com/docs/latest/ko/rest-api/reference)는 400과 `code` `-10`으로 안내하지만, 책 검색의 키 오류는 `errorType`과 `message`로 온다.
+- 책 검색(`dapi.kakao.com`)의 오류 형식은 문서에 없다. 일반 API의 한도 초과인 [400과 `code` `-10`](https://developers.kakao.com/docs/ko/rest-api/error-code), 광고 API의 한도 초과이면서 표준 상태인 [429](https://developers.kakao.com/docs/ko/rest-api/reference#response-status-code)를 모두 한도 초과로 본다. 실제 응답은 확인하지 못했다.
+- 책 검색의 한도는 [하루 30,000번](https://developers.kakao.com/docs/ko/getting-started/quota)이다. 책 검색의 키 오류는 `errorType`과 `message`로 온다.
+- Kakao는 서버 내부 오류(`-1`), 서비스 점검(`-7`), 내부 시간 초과(`-603`)도 [400으로 준다](https://developers.kakao.com/docs/ko/rest-api/error-code)고 안내한다. 책 검색에서도 같은 형식인지 확인되지 않아 따로 나누지 않고, 그 밖의 4xx로 다룬다.

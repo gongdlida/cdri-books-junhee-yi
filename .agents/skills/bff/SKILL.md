@@ -70,7 +70,7 @@ server/
 | `upstream/{외부-api}/call.ts` | 외부 API의 주소, 키, 제한 시간, 호출 | 도메인의 처리 |
 | `upstream/{외부-api}/schema.ts` | 외부 응답을 확인하는 zod | 호출, 변환 |
 | `common/route.ts` | `createRoute`. 처리 함수를 불러 성공 응답을 만들고, 실패하면 로그를 남기고 오류 응답을 준다 | 도메인의 처리 |
-| `common/response.ts` | 오류를 상태 코드로 바꿔 오류 응답을 만든다 | 성공 응답, 도메인의 처리 |
+| `common/response.ts` | 오류에 정해진 상태와 `code`로 오류 응답을 만든다 | 성공 응답, 도메인의 처리 |
 
 ## 요청과 응답
 
@@ -83,6 +83,7 @@ server/
 ## 오류
 
 - 외부 API의 5xx와 잘못된 응답은 502, 시간 초과는 504로 준다.
+- 오류의 상태는 `common`의 표 한 곳에서만 정한다.
 - 오류에는 `code`와 `message`만 담고 내부 정보는 넣지 않는다.
 
 ## 타입

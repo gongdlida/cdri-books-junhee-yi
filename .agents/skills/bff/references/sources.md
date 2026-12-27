@@ -23,6 +23,7 @@
 | 규칙 | 근거 |
 | --- | --- |
 | 502와 504 | 우리 결정. [502](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/502), [504](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/504)의 뜻을 따랐다 |
+| 상태를 정하는 곳 | 우리 결정. 에러 코드를 바꿀 때 수정 범위를 최소화한다 |
 | 오류 내용 | 공식 문서가 권장함. [BFF 안내](https://nextjs.org/docs/app/guides/backend-for-frontend). `code`와 `message`로 정한 것은 우리 결정이다 |
 
 ## 타입
