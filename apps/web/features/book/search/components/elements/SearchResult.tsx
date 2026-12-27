@@ -1,6 +1,6 @@
+import { useBookListQuery } from '@/features/book/search/hooks/queries'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
-import { useBookListQuery } from '../../hooks/queries'
 import { BookList } from './BookList'
 import { EmptyResult } from './EmptyResult'
 import { ResultCount } from './ResultCount'

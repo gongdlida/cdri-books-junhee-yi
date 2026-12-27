@@ -5,9 +5,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 
+import { fetchBookList } from '@/features/book/search/service'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
-
-import { fetchBookList } from '../service'
 
 const createBookListOptions = ({ query, page }: BookListRequest) =>
   queryOptions({

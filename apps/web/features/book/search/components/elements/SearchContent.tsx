@@ -1,7 +1,8 @@
 'use client'
 
-import { useRefreshBookListQuery } from '../../hooks/queries'
-import { useSearchAddress } from '../../hooks/useSearchAddress'
+import { useRefreshBookListQuery } from '@/features/book/search/hooks/queries'
+import { useSearchAddress } from '@/features/book/search/hooks/useSearchAddress'
+
 import { EmptyResult } from './EmptyResult'
 import { ResultCount } from './ResultCount'
 import { SearchBar } from './SearchBar'
