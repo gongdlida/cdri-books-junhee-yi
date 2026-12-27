@@ -13,10 +13,10 @@ export const SearchResult = ({ condition }: SearchResultProps) => {
   const { data, isFetching } = useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
 
-  // TODO: 검색에 실패하면 받은 결과가 없어 `검색 중…`이 남는다. 실패 안내는 #37에서 넣는다.
+  // TODO: 검색에 실패하면 건수와 목록 없이 비어 있다. 실패 안내와 다시 시도는 #37에서 넣는다.
   return (
     <div>
-      <ResultCount totalCount={isFetching ? undefined : data?.totalCount} />
+      <ResultCount isSearching={isFetching} totalCount={data?.totalCount} />
       {hasBooks && <BookList books={data.books} isStale={isFetching} />}
       {data && !hasBooks && !isFetching && <EmptyResult />}
     </div>

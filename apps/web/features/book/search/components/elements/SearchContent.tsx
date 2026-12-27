@@ -28,7 +28,7 @@ export const SearchContent = () => {
       <SearchBar query={query} onSearch={handleSearch} />
       {query === '' ? (
         <>
-          <ResultCount totalCount={0} />
+          <ResultCount isSearching={false} totalCount={0} />
           <EmptyResult />
         </>
       ) : (

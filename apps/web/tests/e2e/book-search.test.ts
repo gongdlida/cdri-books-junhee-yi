@@ -262,6 +262,21 @@ test('첫 검색 중에는 결과가 없다는 안내가 보이지 않는다', a
   await expect(getBook(page, '하루키 1권')).toBeVisible()
 })
 
+test('검색에 실패하면 검색 중과 건수가 보이지 않는다', async ({ page }) => {
+  const gate = createGate()
+  await page.route('**/api/book/search/book-list?*', async (route) => {
+    await gate.opened
+    return route.abort()
+  })
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getSearchingText(page)).toBeVisible()
+
+  gate.open()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expect(page.getByText(/총 .*건/)).toBeHidden()
+})
+
 test('768px보다 좁으면 검색창이 목록과 같은 폭을 채우고, 768px부터는 480px이다', async ({
   page,
 }) => {
