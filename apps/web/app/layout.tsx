@@ -1,3 +1,4 @@
+import { QueryProvider } from '@repo/react-query'
 import type { Metadata } from 'next'
 import { Noto_Sans_KR } from 'next/font/google'
 import type { ReactNode } from 'react'
@@ -22,7 +23,9 @@ type RootLayoutProps = {
 const RootLayout = ({ children }: RootLayoutProps) => {
   return (
     <html lang='ko' className={notoSansKr.variable}>
-      <body>{children}</body>
+      <body>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   )
 }
