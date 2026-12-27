@@ -1,5 +1,6 @@
 name: 스프린트 계획
 description: 함께 끝낼 일을 정할 때
+type: Task
 projects: ['gongdlida/3']
 body:
   - type: markdown
