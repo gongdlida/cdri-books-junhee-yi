@@ -259,6 +259,10 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
       files: ['features/**/hooks/mutations.ts'],
       rules: restrictSyntax(syntax.functionStyle, syntax.mutationHookName),
     },
+    {
+      files: ['tests/**'],
+      rules: restrictSyntax(syntax.functionStyle, syntax.testSelector),
+    },
     globalIgnores(['.next/**', 'next-env.d.ts']),
   ])
 }
