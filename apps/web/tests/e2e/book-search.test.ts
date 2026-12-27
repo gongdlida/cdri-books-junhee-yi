@@ -230,7 +230,7 @@ test('SEARCH-02-1 비어 있거나 공백만 입력하고 Enter를 누르면 화
   expect(requests).toHaveLength(1)
 })
 
-test('새 검색어의 결과가 올 때까지 기존 목록과 검색 중이 보이고 페이지 번호는 숨긴다', async ({
+test('SEARCH-17-4 새 검색어의 결과가 올 때까지 기존 목록과 검색 중이 보이고 페이지 번호는 숨긴다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -321,7 +321,7 @@ test('SEARCH-03-1 2페이지를 누르면 11번째 책부터 보이고 목록 �
   await expect(page).toHaveURL(/page=2/)
 })
 
-test('SEARCH-03-1 페이지 번호를 누르면 결과를 기다리지 않고 검색 중이 화면 맨 위에 온다', async ({
+test('SEARCH-03-1 SEARCH-03-10 페이지 번호를 누르면 결과를 기다리지 않고 검색 중이 화면 맨 위에 온다', async ({
   page,
 }) => {
   const gate = createGate()
