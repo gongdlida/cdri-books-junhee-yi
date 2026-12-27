@@ -1,9 +1,13 @@
-const HomePage = () => {
-  return (
-    <main>
-      <h1 className='text-title-lg-bold text-heading'>CERTICOS BOOKS</h1>
-    </main>
-  )
+import type { Metadata } from 'next'
+
+import { BookSearch } from '@/features/book/search/components'
+
+export const metadata: Metadata = {
+  title: '도서 검색 | CERTICOS BOOKS',
 }
 
-export default HomePage
+const BookSearchPage = () => {
+  return <BookSearch />
+}
+
+export default BookSearchPage
