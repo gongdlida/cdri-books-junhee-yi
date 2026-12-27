@@ -1,3 +1,6 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 import { base, fileNames, tailwindClasses } from './base.mjs'
@@ -9,6 +12,67 @@ import {
   restrictSyntax,
   syntax,
 } from './restrictions.mjs'
+
+const readFolders = (path) =>
+  existsSync(path)
+    ? readdirSync(path, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+    : []
+
+// 가져오는 방향은 {도메인} → upstream → common이다. 폴더를 읽어 만들어서 도메인이 늘어도 고치지 않는다.
+const createServerZones = (rootDir) => {
+  const domains = readFolders(join(rootDir, 'server')).filter(
+    (name) => !['upstream', 'common'].includes(name),
+  )
+  const upstreams = readFolders(join(rootDir, 'server/upstream'))
+
+  const tasks = domains.flatMap((domain) =>
+    readFolders(join(rootDir, 'server', domain))
+      .filter((screen) => screen !== 'shared')
+      .flatMap((screen) =>
+        readFolders(join(rootDir, 'server', domain, screen)).map((task) => ({
+          domain,
+          path: `${screen}/${task}`,
+        })),
+      ),
+  )
+
+  return [
+    {
+      target: './server/common',
+      from: './server',
+      except: ['./common'],
+      message: 'common은 server의 다른 폴더를 가져오지 않습니다.',
+    },
+    ...upstreams.map((name) => ({
+      target: `./server/upstream/${name}`,
+      from: './server',
+      except: [`./upstream/${name}`, './common'],
+      message: 'upstream은 common만 가져옵니다.',
+    })),
+    ...domains.flatMap((domain) => [
+      {
+        target: `./server/${domain}`,
+        from: './server',
+        except: [`./${domain}`, './upstream', './common'],
+        message: '다른 도메인을 가져오지 않습니다. 함께 쓰는 것은 common에 둡니다.',
+      },
+      {
+        target: `./server/${domain}/shared`,
+        from: `./server/${domain}`,
+        except: ['./shared'],
+        message: '공용 폴더는 다른 폴더를 가져오지 않습니다.',
+      },
+    ]),
+    ...tasks.map(({ domain, path }) => ({
+      target: `./server/${domain}/${path}`,
+      from: `./server/${domain}`,
+      except: [`./${path}`, './shared'],
+      message: '다른 일의 폴더를 가져오지 않습니다. 함께 쓰는 것은 shared에 둡니다.',
+    })),
+  ]
+}
 
 /**
  * @param {object} options
@@ -57,6 +121,7 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
       from: './features/**/service.ts',
       message: '데이터 요청은 features의 hooks에서 합니다.',
     },
+    ...createServerZones(rootDir),
     {
       target: sharedPaths,
       from: allFeaturePaths,
