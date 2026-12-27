@@ -317,6 +317,30 @@ test('검색에 실패하면 검색 중과 건수가 보이지 않는다', async
   await expect(page.getByText(/총 .*건/)).toBeHidden()
 })
 
+test('다시 불러오다 실패한 결과로 돌아와도 책, 총 건수, 페이지 번호가 그대로 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getPagination(page)).toBeVisible()
+
+  await page.route('**/api/book/search/book-list?*', (route) => route.abort())
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  const failed = page.waitForEvent('requestfailed')
+  await getSearchInput(page).press('Enter')
+  await failed
+  await page.goBack()
+  await expect(getEmptyText(page)).toBeVisible()
+  await page.goForward()
+
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expect(getPagination(page)).toBeVisible()
+})
+
 test('768px보다 좁으면 검색창이 목록과 같은 폭을 채우고, 768px부터는 480px이다', async ({
   page,
 }) => {

@@ -22,12 +22,13 @@ export const useBookListQuery = (condition: BookListRequest) => {
     enabled: false,
   })
   const lastShownData = lastShown && subscribedData
-  const { data, isFetching, isSuccess, isPlaceholderData } = useQuery({
+  const { data, isFetching, isSuccess, isRefetchError, isPlaceholderData } = useQuery({
     ...createBookListOptions(condition),
     placeholderData: lastShownData,
   })
 
-  const isReceived = isSuccess && !isPlaceholderData
+  // 다시 불러오다 실패해도 받아 둔 결과를 보여준다.
+  const isReceived = (isSuccess && !isPlaceholderData) || isRefetchError
   const page = isReceived ? choosePage(condition.page, data) : condition.page
   const isRedirecting = page !== condition.page
   const isNewQuery = lastShown?.query !== condition.query
