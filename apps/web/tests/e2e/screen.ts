@@ -32,3 +32,9 @@ export const getPageButton = (page: Page, name: string) =>
 
 export const expectCurrentPage = (page: Page, number: number) =>
   expect(getPageButton(page, `${number}페이지`)).toHaveAttribute('aria-current', 'page')
+
+export const getFailedText = (page: Page) =>
+  page.getByText('검색 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요')
+
+export const getRetryButton = (page: Page) =>
+  page.getByRole('button', { name: '다시 시도' })

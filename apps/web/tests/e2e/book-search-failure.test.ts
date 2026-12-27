@@ -1,0 +1,307 @@
+import { expect, test } from '@playwright/test'
+
+import {
+  createBooks,
+  createErrorReply,
+  createGate,
+  createHtmlReply,
+  mockBookList,
+} from './book-list-api'
+import {
+  expectCurrentPage,
+  getBook,
+  getBookList,
+  getEmptyText,
+  getFailedText,
+  getPageButton,
+  getPagination,
+  getRetryButton,
+  getSearchingText,
+  getSearchInput,
+  search,
+} from './screen'
+
+const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
+
+const createServerError = () => createErrorReply(502, 'UPSTREAM_FAILED')
+
+test('SEARCH-18-1 서버 오류가 한 번 났다가 돌아오면 오류 없이 결과가 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, (request, attempt) =>
+    attempt === 1 ? createServerError() : createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/?query=하루키')
+  await expect(getBook(page, '하루키 1권').or(getFailedText(page))).toBeVisible()
+  await expect(getFailedText(page)).toBeHidden()
+  expect(requests).toHaveLength(2)
+})
+
+test('SEARCH-18-2 서버 오류가 계속되면 오류 문구와 다시 시도가 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, () => createServerError())
+  await page.goto('/?query=하루키')
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getRetryButton(page)).toBeVisible()
+  expect(requests).toHaveLength(2)
+})
+
+test('SEARCH-18-3 검색 한도를 넘으면 다시 시도하지 않고 안내만 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, () => createErrorReply(503, 'QUOTA_EXCEEDED'))
+  await page.goto('/?query=하루키')
+  await expect(page.getByText('지금은 검색할 수 없어요')).toBeVisible()
+  await expect(getRetryButton(page)).toBeHidden()
+  expect(requests).toHaveLength(1)
+})
+
+test('SEARCH-18-4 인터넷이 끊기면 다시 시도하지 않고 안내와 다시 시도가 보인다', async ({
+  context,
+  page,
+}) => {
+  await page.goto('/')
+  await context.setOffline(true)
+  let requestCount = 0
+  page.on('request', (request) => {
+    if (request.url().includes('/api/')) requestCount += 1
+  })
+  await search(page, '하루키')
+
+  await expect(page.getByText('인터넷 연결을 확인해 주세요')).toBeVisible()
+  await expect(getRetryButton(page)).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+  expect(requestCount).toBe(1)
+})
+
+test('SEARCH-18-5 2페이지로 옮기다 실패하면 오류가 보이고, 다시 시도하면 2페이지가 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request, attempt) => {
+    if (request.page === 2 && attempt <= 2) return createServerError()
+    if (request.page === 2) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getBookList(page)).toBeHidden()
+
+  await getRetryButton(page).click()
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getBookList(page)).toBeHidden()
+  gate.open()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getFailedText(page)).toBeHidden()
+})
+
+test('SEARCH-18-6 받은 책의 정보가 모두 잘못됐으면 결과 없음이 아니라 오류가 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, () => createServerError())
+  await page.goto('/?query=하루키')
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getEmptyText(page)).toBeHidden()
+})
+
+test('SEARCH-18-7 다른 곳이 대신 답하면 자동으로 다시 시도하지 않고 오류가 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, () => createHtmlReply())
+  await page.goto('/?query=하루키')
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getRetryButton(page)).toBeVisible()
+  expect(requests).toHaveLength(1)
+})
+
+test('SEARCH-18-8 시간 안에 답이 없으면 한 번 더 시도하고 오류가 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, () =>
+    createErrorReply(504, 'UPSTREAM_TIMEOUT'),
+  )
+  await page.goto('/?query=하루키')
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getRetryButton(page)).toBeVisible()
+  expect(requests).toHaveLength(2)
+})
+
+test('SEARCH-18-9 2페이지로 옮기다 실패하면 총 건수가 남고 현재 페이지는 2다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) =>
+    request.page === 2
+      ? createServerError()
+      : createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.clock.install()
+  await page.goto('/?query=하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await getPageButton(page, '2페이지').click()
+  await page.clock.runFor(2000)
+  await expect(getFailedText(page)).toBeVisible()
+
+  // 쓰지 않는 결과가 캐시에서 지워지는 5분이 지나도 남아 있어야 한다.
+  await page.clock.runFor(6 * 60 * 1000)
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expectCurrentPage(page, 2)
+})
+
+test('SEARCH-18-10 새 검색어로 검색하다 실패하면 이전 검색의 결과가 보이지 않는다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) =>
+    request.query === '고양이'
+      ? createServerError()
+      : createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/?query=하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await search(page, '고양이')
+
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getBookList(page)).toBeHidden()
+  await expect(page.getByText('총 21건')).toBeHidden()
+  await expect(getPagination(page)).toBeHidden()
+  await expect(getSearchInput(page)).toHaveValue('고양이')
+})
+
+test('SEARCH-18-11 이미 본 결과로 돌아왔을 때 다시 불러오지 못해도 그 결과가 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, (request, attempt) =>
+    attempt > 1 ? createServerError() : createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await page.goBack()
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  await expect(getSearchingText(page)).toBeHidden()
+  expect(requests.map((request) => request.page)).toEqual([1, 2, 1, 1])
+  await expect(getFailedText(page)).toBeHidden()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expectCurrentPage(page, 1)
+})
+
+test('SEARCH-18-12 5초가 지난 뒤 같은 검색어로 다시 검색하다 실패해도 이미 본 1페이지가 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, (request, attempt) =>
+    attempt > 1 ? createServerError() : createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await getSearchInput(page).press('Enter')
+  await expect(getSearchingText(page)).toBeVisible()
+
+  await expect(getSearchingText(page)).toBeHidden()
+  expect(requests).toHaveLength(3)
+  await expect(getFailedText(page)).toBeHidden()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page.getByText('총 21건')).toBeVisible()
+})
+
+test('1페이지를 본 적 없이 같은 검색어로 다시 검색하다 실패하면 총 건수가 남고 현재 페이지는 1이다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) =>
+    request.page === 1
+      ? createServerError()
+      : createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/?query=하루키&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await getSearchInput(page).press('Enter')
+
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getBookList(page)).toBeHidden()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expectCurrentPage(page, 1)
+})
+
+test('다시 불러오지 못한 결과에서 페이지를 옮기는 동안에도 보던 목록이 남아 있다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request, attempt) => {
+    if (request.page === 1 && attempt > 1) return createServerError()
+    if (request.page === 3) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await getSearchInput(page).press('Enter')
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getSearchingText(page)).toBeHidden()
+
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await getPageButton(page, '1페이지').click()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSearchingText(page)).toBeHidden()
+
+  await getPageButton(page, '3페이지').click()
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  gate.open()
+  await expect(getBook(page, '하루키 21권')).toBeVisible()
+})
+
+test('실패한 화면에서 다른 페이지나 새 검색어로 옮기면 사라진 목록이 다시 나타나지 않는다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request) => {
+    if (request.page === 2) return createServerError()
+    if (request.page === 3 || request.query === '고양이') await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getFailedText(page)).toBeVisible()
+
+  await getPageButton(page, '3페이지').click()
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getFailedText(page)).toBeHidden()
+  await expect(getBookList(page)).toBeHidden()
+  await expectCurrentPage(page, 3)
+
+  await search(page, '고양이')
+  await expect(getPagination(page)).toBeHidden()
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getBookList(page)).toBeHidden()
+
+  gate.open()
+  await expect(getBook(page, '고양이 1권')).toBeVisible()
+  await expectCurrentPage(page, 1)
+})
+
+test('마지막 페이지를 넘긴 주소로 접속해 실패하면 오류 문구만 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) =>
+    request.page === 50
+      ? { totalCount: 40, lastPage: 4, books: [] }
+      : createServerError(),
+  )
+  await page.goto('/?query=하루키&page=99')
+
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(page).toHaveURL(/page=4$/)
+  await expect(page.getByText('도서 검색 결과')).toBeHidden()
+  await expect(getPagination(page)).toBeHidden()
+})
