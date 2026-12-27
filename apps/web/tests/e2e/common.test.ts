@@ -274,10 +274,7 @@ test.describe('화면 폭 1920px', () => {
     await page.goto('/?query=하루키')
     await expect(getBooks(page)).toHaveCount(10)
 
-    // 헤더의 상자에는 양옆 여백이 들어 있어, 1200px의 왼쪽 끝에 놓인 로고로 확인한다.
-    const logo = await readBox(getLogo(page))
-    expect(logo.x).toBe((1920 - 1200) / 2)
-    // 메뉴가 가운데에 있으므로 오른쪽으로도 같은 만큼만 넓다.
+    expect((await readBox(page.getByRole('banner'))).width).toBe(1200)
     const menu = await readBox(page.getByRole('navigation', { name: '메뉴' }))
     expect(menu.x + menu.width / 2).toBeCloseTo(1920 / 2, 0)
 

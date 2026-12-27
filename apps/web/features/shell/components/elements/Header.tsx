@@ -8,9 +8,9 @@ import { MENUS, PATHS } from '@/features/shell/constant'
 export const Header = () => {
   const pathname = usePathname()
 
-  // 양옆 여백 16px씩을 뺀 내용의 폭이 최대 1200px이다. (D-16)
+  // 본문과 달리 양옆 여백을 포함한 폭이 최대 1200px이다. (D-16)
   return (
-    <header className='mx-auto flex max-w-1232 flex-col items-center gap-16 px-16 py-24 md:grid md:min-h-80 md:grid-cols-[1fr_auto_1fr] md:py-0'>
+    <header className='mx-auto flex max-w-1200 flex-col items-center gap-16 px-16 py-24 md:grid md:min-h-80 md:grid-cols-[1fr_auto_1fr] md:py-0'>
       <Link
         href={PATHS.search}
         className='text-title-lg-bold text-heading md:justify-self-start'
