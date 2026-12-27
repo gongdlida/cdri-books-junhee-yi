@@ -227,17 +227,33 @@ describe('실패', () => {
   })
 
   test.each([
-    { name: '오류', status: 500, body: { message: '비밀검색어 test-key' } },
-    { name: 'JSON이 아닌 내용', status: 200, body: '<html>비밀검색어 test-key</html>' },
-    { name: '형식이 다른 내용', status: 200, body: { message: '비밀검색어 test-key' } },
+    {
+      name: '오류',
+      status: 500,
+      body: { message: '비밀검색어 test-key' },
+      cause: 'HttpError',
+    },
+    {
+      name: 'JSON이 아닌 내용',
+      status: 200,
+      body: '<html>비밀검색어 test-key</html>',
+      cause: 'ParseError',
+    },
+    {
+      name: '형식이 다른 내용',
+      status: 200,
+      body: { message: '비밀검색어 test-key' },
+      cause: 'ZodError',
+    },
     {
       name: '모두 잘못된 책',
       status: 200,
       body: createKakaoBody({ documents: [{ contents: '비밀검색어 test-key' }] }),
+      cause: '-',
     },
   ])(
-    'Kakao가 $status 상태로 $name을 답하면 그 상태를 로그에 남기고, 로그와 응답에 검색어와 키를 담지 않는다',
-    async ({ status, body }) => {
+    'Kakao가 $status 상태로 $name을 답하면 그 상태와 원인($cause)을 로그에 남기고, 로그와 응답에 검색어와 키를 담지 않는다',
+    async ({ status, body, cause }) => {
       mockKakao(body, status)
       const response = await requestBookList('query=비밀검색어&page=1')
 
@@ -245,7 +261,7 @@ describe('실패', () => {
       expect(log.mock.calls[0]).toEqual([
         expect.stringMatching(
           new RegExp(
-            `^/api/book/search/book-list upstream=${status} code=UPSTREAM_FAILED \\d+ms$`,
+            `^/api/book/search/book-list upstream=${status} code=UPSTREAM_FAILED cause=${cause} \\d+ms$`,
           ),
         ),
       ])
