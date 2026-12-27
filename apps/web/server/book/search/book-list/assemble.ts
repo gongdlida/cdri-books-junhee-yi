@@ -1,6 +1,5 @@
 import 'server-only'
 
-import { BffError } from '@/server/common/error'
 import type { KakaoBookSearch } from '@/server/upstream/kakao/schema'
 
 import { MAX_PAGE, PAGE_SIZE } from './constant'
@@ -16,21 +15,12 @@ const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
 export const createBookListResponse = (
   result: KakaoBookSearch,
   page: number,
-): BookListResponse => {
-  const books = result.documents.filter((document) => document !== null)
-
-  // 빈 목록으로 내려주면 결과가 없는 것처럼 보인다.
-  if (result.documents.length > 0 && books.length === 0) {
-    throw new BffError('UPSTREAM_FAILED', { upstreamStatus: 200 })
-  }
-
-  return {
-    totalCount: result.meta.total_count,
-    lastPage: getLastPage(result, page),
-    books: books.map(({ url, title, authors }, index) => ({
-      id: url ?? `${page}-${index}`,
-      title,
-      authors,
-    })),
-  }
-}
+): BookListResponse => ({
+  totalCount: result.meta.total_count,
+  lastPage: getLastPage(result, page),
+  books: result.documents.map(({ url, title, authors }, index) => ({
+    id: url ?? `${page}-${index}`,
+    title,
+    authors,
+  })),
+})

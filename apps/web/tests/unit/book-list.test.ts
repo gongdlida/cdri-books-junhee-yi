@@ -37,11 +37,13 @@ const requestBookList = async (search = 'query=하루키&page=1') => {
 }
 
 let log = vi.spyOn(console, 'error')
+let warn = vi.spyOn(console, 'warn')
 
 beforeEach(() => {
   vi.stubGlobal('fetch', kakao)
   vi.stubEnv('KAKAO_REST_API_KEY', 'test-key')
   log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 
 afterEach(() => {
@@ -115,6 +117,51 @@ describe('책 목록', () => {
       status: 200,
       body: { totalCount: 0, lastPage: 1, books: [] },
     })
+  })
+})
+
+describe('뺀 책의 로그', () => {
+  test('일부가 잘못됐으면 뺀 권수와 문제가 된 항목만 한 줄로 남긴다', async () => {
+    mockKakao(
+      createKakaoBody({
+        documents: [
+          createDocument(1),
+          { title: '비밀제목', authors: '비밀저자' },
+          { title: '비밀제목', authors: ['비밀저자', 3] },
+          { title: '', authors: ['비밀저자'], contents: '비밀내용' },
+          '비밀내용',
+        ],
+      }),
+    )
+
+    const { status, body } = await requestBookList('query=비밀검색어&page=1')
+    expect(status).toBe(200)
+    expect(body.books).toHaveLength(1)
+    expect(warn.mock.calls).toEqual([
+      ['kakao upstream=200 dropped=4 fields=authors,title,-'],
+    ])
+    expect(log).not.toHaveBeenCalled()
+  })
+
+  test('모두 잘못됐으면 뺀 기록과 실패 로그를 함께 남긴다', async () => {
+    mockKakao(createKakaoBody({ documents: [{ title: '비밀제목' }] }))
+
+    expect(await requestBookList('query=비밀검색어&page=1')).toMatchObject({
+      status: 502,
+      body: { code: 'UPSTREAM_FAILED' },
+    })
+    expect(warn.mock.calls).toEqual([['kakao upstream=200 dropped=1 fields=authors']])
+    expect(log).toHaveBeenCalledOnce()
+    expect(String(log.mock.calls[0]?.[0])).not.toMatch(/비밀|test-key/)
+  })
+
+  test('저자가 빈 배열이거나 링크가 없는 책은 빼지 않고 아무것도 남기지 않는다', async () => {
+    mockKakao(createKakaoBody({ documents: [{ title: '책', authors: [] }] }))
+
+    const { body } = await requestBookList()
+    expect(body.books).toHaveLength(1)
+    expect(warn).not.toHaveBeenCalled()
+    expect(log).not.toHaveBeenCalled()
   })
 })
 
