@@ -446,11 +446,17 @@ test('SEARCH-03-8 누른 페이지에 책이 없으면 기존 목록을 남긴 �
   expect(requests.map((request) => request.page)).toEqual([2, 3, 1])
 })
 
-test('현재 페이지 번호를 다시 눌러도 방문 기록이 늘지 않는다', async ({ page }) => {
+test('SEARCH-03-11 현재 페이지 번호를 다시 누르면 목록 처음으로 이동하고 방문 기록이 늘지 않는다', async ({
+  page,
+}) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.setViewportSize({ width: 1280, height: 400 })
   await page.goto('/')
   await search(page, '하루키')
   await getPageButton(page, '1페이지').click()
+
+  const top = (await page.getByText('도서 검색 결과').boundingBox())?.y
+  expect(top).toBeCloseTo(0, 0)
 
   await page.goBack()
   await expect(page).toHaveURL('/')
