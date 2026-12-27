@@ -4,7 +4,7 @@ Figma `certicos Books` 시안을 기준으로 사용자에게 보이는 동작�
 
 | 기능정의서 | 내용 | 기능 번호 |
 | --- | --- | --- |
-| [모든 화면의 공통 요소](../features/common/spec.md) | 헤더, 탭 제목, 안내 화면 | COMMON-01, 02, 15~17 |
+| [모든 화면의 공통 요소](../features/shell/spec.md) | 헤더, 탭 제목, 안내 화면 | COMMON-01, 02, 15~17 |
 | [도서 검색](../features/book/search/spec.md) | 전체 검색 | SEARCH-01~04, 17, 18 |
 | [도서 항목](../features/book/shared/spec.md) | 책 정보, 상세보기, 구매하기 | COMMON-03~09, 13, 14 |
 
