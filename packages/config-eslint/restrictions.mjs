@@ -104,6 +104,19 @@ export const syntax = {
       message: '저장 훅의 이름은 use...Mutation으로 짓습니다.',
     },
   ],
+  testSelector: [
+    {
+      selector:
+        'CallExpression[callee.property.name=/^(locator|\\$|\\$\\$|\\$eval|\\$\\$eval|waitForSelector)$/]',
+      message:
+        '요소는 역할, 이름, 글자로 찾습니다. getByRole, getByLabel, getByText를 쓰세요.',
+    },
+    {
+      selector:
+        'CallExpression[callee.object.name="page"][callee.property.name=/^(click|dblclick|tap|hover|focus|fill|press|check|uncheck|selectOption|textContent|innerText|innerHTML|inputValue|getAttribute|isVisible|isHidden|isEnabled|isDisabled|isChecked)$/]',
+      message: '요소를 getByRole, getByLabel, getByText로 찾은 뒤에 동작합니다.',
+    },
+  ],
 }
 
 export const restrictImports = (...parts) => ({
