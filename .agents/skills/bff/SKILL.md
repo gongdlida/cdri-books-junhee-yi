@@ -74,7 +74,7 @@ server/
 
 ## 요청과 응답
 
-- `route.ts`에는 로직을 두지 않고 `export const GET = createRoute(처리 함수)`로 연결만 한다.
+- `route.ts`에는 로직을 두지 않는다. 메서드마다 `createRoute`로 처리 함수를 연결만 한다. 예) `export const GET = createRoute(getReviews)`, `export const POST = createRoute(addReview)`
 - 요청 값을 zod로 확인하고, 틀리면 400을 준다.
 - 외부 API의 응답을 zod로 확인하고, 화면에 필요한 값만 내려준다.
 - 외부 API 요청에는 제한 시간을 둔다.
