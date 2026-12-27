@@ -1,3 +1,5 @@
+import type { BookListResponse } from '@/server/book/search/book-list/contract'
+
 import { MAX_PAGE } from './constant'
 import type { SearchCondition } from './type'
 
@@ -12,4 +14,10 @@ export const createSearchAddress = ({ query, page }: SearchCondition) => {
   const params = new URLSearchParams({ query })
   if (page > 1) params.set('page', String(page))
   return `/?${params}`
+}
+
+/** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지를 고른다. (APP-08, SEARCH-03) */
+export const choosePage = (page: number, { lastPage, books }: BookListResponse) => {
+  if (page > lastPage) return lastPage
+  return books.length === 0 ? 1 : page
 }

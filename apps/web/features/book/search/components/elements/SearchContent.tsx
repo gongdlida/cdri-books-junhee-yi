@@ -7,7 +7,7 @@ import { SearchBar } from './SearchBar'
 import { SearchResult } from './SearchResult'
 
 export const SearchContent = () => {
-  const { condition, moveTo } = useSearchAddress()
+  const { condition, pageInAddress, moveTo, correctTo } = useSearchAddress()
   const { query } = condition
 
   return (
@@ -22,7 +22,12 @@ export const SearchContent = () => {
           <EmptyResult />
         </>
       ) : (
-        <SearchResult condition={condition} />
+        <SearchResult
+          condition={condition}
+          pageInAddress={pageInAddress}
+          onPageChange={(page) => moveTo({ query, page })}
+          onPageCorrect={(page) => correctTo({ query, page })}
+        />
       )}
     </>
   )

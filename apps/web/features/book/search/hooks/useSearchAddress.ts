@@ -16,7 +16,11 @@ export const useSearchAddress = () => {
 
   return {
     condition,
+    pageInAddress: searchParams.get('page'),
     moveTo: (next: SearchCondition) =>
       window.history.pushState(null, '', createSearchAddress(next)),
+    /** 방문 기록을 추가하지 않아, 뒤로 가기를 눌러도 잘못된 주소로 돌아가지 않는다 */
+    correctTo: (next: SearchCondition) =>
+      window.history.replaceState(null, '', createSearchAddress(next)),
   }
 }
