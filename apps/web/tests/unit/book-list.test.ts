@@ -219,7 +219,7 @@ describe('실패', () => {
     {
       status: 400,
       body: { errorType: 'RequestThrottled' },
-      expected: [503, 'QUOTA_EXCEEDED'],
+      expected: [400, 'UPSTREAM_REJECTED'],
     },
     { status: 400, body: { code: -10, msg: 'limit' }, expected: [503, 'QUOTA_EXCEEDED'] },
     { status: 401, body: {}, expected: [503, 'SERVICE_UNAVAILABLE'] },

@@ -21,8 +21,7 @@ const kakaoClient = createHttpClient({
 
 const isQuotaExceeded = ({ status, body }: HttpError) => {
   if (status === 429) return true
-  const { data } = errorSchema.safeParse(body)
-  return data?.errorType === 'RequestThrottled' || data?.code === -10
+  return errorSchema.safeParse(body).data?.code === -10
 }
 
 const convertError = (error: unknown) => {

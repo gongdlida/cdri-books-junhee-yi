@@ -25,8 +25,4 @@ export type KakaoBookSearch = {
   documents: KakaoBook[]
 }
 
-/** 오류에는 errorType과 message, 또는 code와 msg가 온다. */
-export const errorSchema = z.object({
-  errorType: z.string().optional(),
-  code: z.number().optional(),
-})
+export const errorSchema = z.object({ code: z.number() })
