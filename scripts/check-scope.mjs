@@ -26,7 +26,9 @@ const features = changed.filter((path) => FEATURE_CODE.test(path))
 if (rules.length > 0 && features.length > 0) {
   console.error('규칙, 디자인 시스템, 검사 설정은 기능 코드와 다른 PR로 고칩니다.')
   console.error(
-    ['', '규칙, 디자인 시스템, 검사 설정', ...rules, '', '기능 코드', ...features].join('\n'),
+    ['', '규칙, 디자인 시스템, 검사 설정', ...rules, '', '기능 코드', ...features].join(
+      '\n',
+    ),
   )
   process.exit(1)
 }
