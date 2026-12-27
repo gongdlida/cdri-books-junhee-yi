@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import {
   createBooks,
@@ -9,6 +10,7 @@ import {
 } from './book-list-api'
 import {
   expectCurrentPage,
+  expectSearchingOnScreen,
   getBook,
   getBookList,
   getEmptyText,
@@ -19,6 +21,7 @@ import {
   getSearchingText,
   getSearchInput,
   search,
+  watchText,
 } from './screen'
 
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
@@ -209,6 +212,70 @@ test('SEARCH-18-12 5초가 지난 뒤 같은 검색어로 다시 검색하다 �
   await expect(getSearchingText(page)).toBeHidden()
   expect(requests).toHaveLength(3)
   await expect(getFailedText(page)).toBeHidden()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page.getByText('총 21건')).toBeVisible()
+})
+
+for (const { action, button, title } of [
+  { action: '다시 시도', button: getRetryButton, title: '하루키 11권' },
+  {
+    action: '3페이지',
+    button: (page: Page) => getPageButton(page, '3페이지'),
+    title: '하루키 21권',
+  },
+]) {
+  test(`SEARCH-18-13 옮기다 실패한 화면에서 ${action}를 누르면 총 건수와 페이지 번호를 둔 채 목록 자리에 검색 중이 보인다`, async ({
+    page,
+  }) => {
+    const gate = createGate()
+    await mockBookList(page, async (request, attempt) => {
+      if (request.page === 2 && attempt <= 2) return createServerError()
+      if (request.page !== 1) await gate.opened
+      return createBooks({ ...request, totalCount: 21 })
+    })
+    await page.goto('/?query=하루키')
+    await getPageButton(page, '2페이지').click()
+    await expect(getFailedText(page)).toBeVisible()
+    const countMissedCount = await watchText(page, '총 21건')
+    await button(page).click()
+
+    await expectSearchingOnScreen(page, true)
+    // 같은 말을 화면 낭독기에 두 번 알리지 않는다.
+    await expect(getSearchingText(page)).toHaveCount(1)
+    await expect(getFailedText(page)).toBeHidden()
+    await expect(getBookList(page)).toBeHidden()
+    const readTop = async (locator: Locator) => (await locator.boundingBox())?.y ?? NaN
+    const searchingTop = await readTop(getSearchingText(page))
+    expect(searchingTop).toBeGreaterThan(await readTop(page.getByText('총 21건')))
+    expect(searchingTop).toBeLessThan(await readTop(getPagination(page)))
+
+    gate.open()
+    await expect(getBook(page, title)).toBeVisible()
+    await expect(getSearchingText(page)).toBeHidden()
+    expect(await countMissedCount()).toBe(0)
+  })
+}
+
+test('SEARCH-18-14 첫 검색에 실패한 화면에서 다시 시도를 누르면 건수 자리에 검색 중만 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request, attempt) => {
+    if (attempt <= 2) return createServerError()
+    await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/?query=하루키')
+  await getRetryButton(page).click()
+
+  await expectSearchingOnScreen(page, true)
+  await expect(getSearchingText(page)).toHaveCount(1)
+  await expect(getFailedText(page)).toBeHidden()
+  const searching = await getSearchingText(page).boundingBox()
+  const label = await page.getByText('도서 검색 결과').boundingBox()
+  expect(searching?.y).toBe(label?.y)
+
+  gate.open()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
   await expect(page.getByText('총 21건')).toBeVisible()
 })
