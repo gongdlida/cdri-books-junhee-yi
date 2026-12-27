@@ -26,25 +26,25 @@ const isQuotaExceeded = ({ status, body }: HttpError) => {
 
 const convertError = (error: unknown) => {
   if (error instanceof TimeoutError) {
-    return new BffError(504, 'UPSTREAM_TIMEOUT', { cause: error })
+    return new BffError('UPSTREAM_TIMEOUT', { cause: error })
   }
   // ParseError는 Kakao가 성공했다고 답했을 때만 나고, 상태를 담고 있지 않다.
   if (error instanceof ParseError) {
-    return new BffError(502, 'UPSTREAM_FAILED', { cause: error, upstreamStatus: 200 })
+    return new BffError('UPSTREAM_FAILED', { cause: error, upstreamStatus: 200 })
   }
   if (!(error instanceof HttpError)) {
-    return new BffError(502, 'UPSTREAM_FAILED', { cause: error })
+    return new BffError('UPSTREAM_FAILED', { cause: error })
   }
 
   const options = { cause: error, upstreamStatus: error.status }
-  if (isQuotaExceeded(error)) return new BffError(503, 'QUOTA_EXCEEDED', options)
+  if (isQuotaExceeded(error)) return new BffError('QUOTA_EXCEEDED', options)
   if (error.status === 401 || error.status === 403) {
-    return new BffError(503, 'SERVICE_UNAVAILABLE', options)
+    return new BffError('SERVICE_UNAVAILABLE', options)
   }
   if (error.status >= 400 && error.status < 500) {
-    return new BffError(error.status, 'UPSTREAM_REJECTED', options)
+    return new BffError('UPSTREAM_REJECTED', options)
   }
-  return new BffError(502, 'UPSTREAM_FAILED', options)
+  return new BffError('UPSTREAM_FAILED', options)
 }
 
 export const searchBooks = async ({
@@ -53,7 +53,7 @@ export const searchBooks = async ({
   size,
 }: BookSearchParams): Promise<KakaoBookSearch> => {
   const apiKey = process.env.KAKAO_REST_API_KEY
-  if (!apiKey) throw new BffError(503, 'SERVICE_UNAVAILABLE')
+  if (!apiKey) throw new BffError('SERVICE_UNAVAILABLE')
 
   const params = new URLSearchParams({ query, page: String(page), size: String(size) })
   const body = await kakaoClient
@@ -64,7 +64,7 @@ export const searchBooks = async ({
 
   const result = bookSearchSchema.safeParse(body)
   if (!result.success) {
-    throw new BffError(502, 'UPSTREAM_FAILED', {
+    throw new BffError('UPSTREAM_FAILED', {
       cause: result.error,
       upstreamStatus: 200,
     })

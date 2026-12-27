@@ -21,7 +21,7 @@ export const createBookListResponse = (
 
   // 빈 목록으로 내려주면 결과가 없는 것처럼 보인다.
   if (result.documents.length > 0 && books.length === 0) {
-    throw new BffError(502, 'UPSTREAM_FAILED', { upstreamStatus: 200 })
+    throw new BffError('UPSTREAM_FAILED', { upstreamStatus: 200 })
   }
 
   return {

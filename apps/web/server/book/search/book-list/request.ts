@@ -14,7 +14,7 @@ const requestSchema = z.object({
 
 export const parseRequest = (searchParams: URLSearchParams): BookListRequest => {
   const result = requestSchema.safeParse(Object.fromEntries(searchParams))
-  if (!result.success) throw new BffError(400, 'INVALID_REQUEST', { cause: result.error })
+  if (!result.success) throw new BffError('INVALID_REQUEST', { cause: result.error })
   return result.data
 }
 
