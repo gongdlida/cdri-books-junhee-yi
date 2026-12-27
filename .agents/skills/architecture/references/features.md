@@ -53,6 +53,11 @@ components → hooks → service.ts → 서버 또는 database
 | `type.ts` | 화면에서만 쓰는 타입 | 서버와 주고받는 타입 |
 | `spec.md` | 기능정의서 | 코드와 파일 이름 |
 
+## 타입
+
+- 타입을 선언하기 전에 서버의 `contract.ts`를 확인하고, 있으면 그 타입을 `import type`으로 직접 가져온다.
+- 같은 모양을 다시 선언하거나 이름만 바꿔 다시 내보내지 않는다.
+
 ## 상태를 두는 곳
 
 - 서버 데이터는 React Query 캐시에 둔다.

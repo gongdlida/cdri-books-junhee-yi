@@ -88,7 +88,7 @@ server/
 
 ## 타입
 
-- `contract.ts`에는 요청과 응답의 타입만 둔다. 화면은 같은 모양을 다시 선언하지 않고 이 타입을 `import type`으로 가져온다.
+- `contract.ts`에는 요청과 응답의 타입만 둔다. 화면에서 쓰는 방법은 [기능 폴더](../architecture/references/features.md#타입)를 따른다.
 - 외부 응답을 확인하는 zod 스키마는 `upstream/{외부-api}/schema.ts`에 두고, `contract.ts`는 이 파일을 가져오지 않는다.
 - `contract.ts`에도 `server-only`를 넣는다. 타입은 빌드할 때 지워지고, 값을 가져오면 빌드가 실패한다. `tsconfig`의 `verbatimModuleSyntax`는 켜지 않는다.
 - 선택 목록처럼 양쪽에 필요한 값은 화면과 서버가 각각 선언하고, `satisfies`로 `contract.ts`의 타입과 맞는지 확인한다.
