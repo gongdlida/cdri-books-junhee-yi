@@ -8,7 +8,8 @@
     "start": "next start",
     "check:lint": "eslint .",
     "check:types": "next typegen && tsc --noEmit",
-    "check:unit": "vitest run"
+    "check:unit": "vitest run",
+    "check:e2e": "next build && playwright test --pass-with-no-tests"
   },
   "dependencies": {
     "next": "^16.5.3",
@@ -16,6 +17,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@repo/config-eslint": "workspace:*",
     "@repo/config-tailwind": "workspace:*",
     "@repo/config-typescript": "workspace:*",
