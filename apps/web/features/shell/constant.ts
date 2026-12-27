@@ -3,7 +3,7 @@ export const PATHS = {
   favorites: '/favorites',
 }
 
-export const MENUS = {
-  search: { path: PATHS.search, label: '도서 검색' },
-  favorites: { path: PATHS.favorites, label: '내가 찜한 책' },
-}
+export const MENUS = [
+  { href: PATHS.search, label: '도서 검색' },
+  { href: PATHS.favorites, label: '내가 찜한 책' },
+]

@@ -16,7 +16,7 @@ export const UnexpectedError = ({ onRetry, onReset }: UnexpectedErrorProps) => {
   const searchParams = useSearchParams()
   const [failedSearchParams] = useState(searchParams)
 
-  // Next.js는 경로가 바뀔 때만 오류 화면을 닫는다. `/?query=`에서 `/`로 가면 직접 닫아야 한다. (COMMON-02)
+  // Next.js는 경로가 바뀔 때만 오류 화면을 닫는다. 뒤로 가서 `?query=`만 바뀌면 직접 닫아야 한다. (COMMON-17)
   useEffect(() => {
     if (searchParams !== failedSearchParams) onReset()
   }, [searchParams, failedSearchParams, onReset])
