@@ -315,6 +315,31 @@ test('검색에 실패하면 검색 중과 건수가 보이지 않는다', async
   gate.open()
   await expect(getSearchingText(page)).toBeHidden()
   await expect(page.getByText(/총 .*건/)).toBeHidden()
+  await expect(page.getByText('도서 검색 결과')).toBeHidden()
+})
+
+test('다시 불러오다 실패한 결과로 돌아와도 책, 총 건수, 페이지 번호가 그대로 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getPagination(page)).toBeVisible()
+
+  await page.route('**/api/book/search/book-list?*', (route) => route.abort())
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  const failed = page.waitForEvent('requestfailed')
+  await getSearchInput(page).press('Enter')
+  await failed
+  await page.goBack()
+  await expect(getEmptyText(page)).toBeVisible()
+  await page.goForward()
+
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expect(getPagination(page)).toBeVisible()
 })
 
 test('768px보다 좁으면 검색창이 목록과 같은 폭을 채우고, 768px부터는 480px이다', async ({
@@ -551,6 +576,32 @@ test('SEARCH-17-1 페이지를 옮기는 동안 기존 목록과 총 건수가 �
   await expect(getBook(page, '하루키 11권')).toBeVisible()
   await expect(getSearchingText(page)).toBeHidden()
   expect(await countMissedCount()).toBe(0)
+})
+
+test('이미 본 결과로 돌아와 다시 불러오는 동안에도 총 건수가 그대로 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request, attempt) => {
+    if (attempt > 1) await gate.opened
+    return createBooks({ ...request, totalCount: request.query === '하루키' ? 21 : 35 })
+  })
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await search(page, '고양이')
+  await expect(page.getByText('총 35건')).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await search(page, '하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expect(getSearchingText(page)).toBeAttached()
+  await expectSearchingOnScreen(page, false)
+
+  gate.open()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expect(page.getByText('총 21건')).toBeVisible()
 })
 
 test('SEARCH-17-3 5초 안에 본 페이지로 돌아가면 검색 중 없이 바로 보인다', async ({

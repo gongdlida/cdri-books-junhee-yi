@@ -61,14 +61,12 @@ export const useBookListQuery = (condition: BookListRequest) => {
   return {
     /** 새 결과가 올 때까지는 마지막으로 보여준 결과다 */
     data: shownData,
-    /** 총 건수와 마지막 페이지를 알려주는 결과. 페이지를 옮기다 실패해도 남는다 (SEARCH-18-9) */
+    /** 총 건수와 마지막 페이지를 알려주는 결과. 이전 검색어의 결과는 넘기지 않고, 페이지를 옮기다 실패해도 남는다 (SEARCH-18-9) */
     summary: isNewQuery ? undefined : (shownData ?? lastShownData),
     /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지다 */
     page,
     isReceived,
     isSearching: isFetching || isRedirecting,
-    /** 이 검색어의 결과를 아직 보여준 적이 없는지 */
-    isNewQuery,
     /** 보여줄 결과 없이 실패했는지 */
     isFailed: isLoadingError,
     error,

@@ -23,21 +23,14 @@ export const SearchResult = ({
   onPageChange,
   onPageCorrect,
 }: SearchResultProps) => {
-  const {
-    data,
-    summary,
-    page,
-    isReceived,
-    isSearching,
-    isNewQuery,
-    isFailed,
-    error,
-    retry,
-  } = useBookListQuery(condition)
+  const { data, summary, page, isReceived, isSearching, isFailed, error, retry } =
+    useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
   const isEmpty = data !== undefined && data.books.length === 0
-  const isSearchingAgain = isSearching && !isNewQuery
   const isListMissing = !hasBooks && !isEmpty
+  // 건수만 따로 꺼내야 페이지를 옮길 때 건수 자리를 다시 그리지 않는다.
+  const totalCount = summary?.totalCount
+  const isCountShown = totalCount !== undefined || isSearching
   const isAddressWrong =
     isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
@@ -54,27 +47,22 @@ export const SearchResult = ({
 
   return (
     <div>
-      {(!isFailed || summary) && (
-        <ResultCount
-          isSearching={isSearching && isNewQuery}
-          totalCount={summary?.totalCount}
-        />
-      )}
+      {isCountShown && <ResultCount totalCount={totalCount} />}
       {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. 실패해서 목록이 없으면 그 자리에 보여준다. (SEARCH-17) */}
       <p
         role='status'
         className={
-          isSearchingAgain && isListMissing
+          isSearching && summary && isListMissing
             ? 'py-80 text-center text-body-md-regular text-secondary'
             : 'sr-only'
         }
       >
-        {isSearchingAgain && '검색 중…'}
+        {isSearching && summary && '검색 중…'}
       </p>
       {isFailed && <SearchError error={error} onRetry={retry} />}
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
-      {isEmpty && !isNewQuery && <EmptyResult />}
-      {summary && summary.lastPage > 1 && !isEmpty && (
+      {summary && isEmpty && <EmptyResult />}
+      {summary && !isEmpty && summary.lastPage > 1 && (
         <Pagination
           page={page}
           lastPage={summary.lastPage}
