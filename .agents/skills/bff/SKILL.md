@@ -34,6 +34,7 @@ server/
 │       ├── call.ts
 │       └── schema.ts
 └── common/               server 전체에서 함께 쓰는 로직
+    ├── route.ts
     └── response.ts
 ```
 
@@ -41,7 +42,7 @@ server/
 - 맡을 일이 없는 파일은 만들지 않는다.
 - 다른 `{하는-일}` 폴더의 파일을 가져오지 않는다.
 - 외부 API의 주소, 키, 호출, 응답 확인은 `upstream/{외부-api}`에 둔다.
-- `common/response.ts`는 모든 BFF의 오류 응답을 만든다. `route.ts`가 부른다.
+- `common/response.ts`는 모든 BFF의 오류 응답을 만든다. `common/route.ts`가 부른다.
 - 그 밖의 로직은 한 도메인에서만 쓰면 `{도메인}/shared`, 여러 도메인이 쓰면 `common`에 둔다.
 
 ## 가져오는 방향
@@ -60,7 +61,7 @@ server/
 
 | 파일 | 맡는 일 | 두지 않는 것 |
 | --- | --- | --- |
-| `route.ts` | 요청을 넘기고 응답을 돌려준다 | 외부 API 호출, 값 변환, API 키 |
+| `route.ts` | 주소의 메서드와 처리 함수를 연결한다 | 로직, 함수 선언, 응답 만들기, 오류 처리, 환경 변수 |
 | `handler.ts` | 요청 확인, 외부 호출, 조립을 순서대로 부른다 | 값 변환, 화면 문구 |
 | `request.ts` | 요청 값을 확인하고 외부 요청으로 바꾼다. 순수 함수 | 외부 API 호출 |
 | `assemble.ts` | 외부 응답을 화면에 필요한 값으로 바꾼다. 순수 함수 | 외부 API 호출 |
@@ -68,11 +69,12 @@ server/
 | `constant.ts` | 경로, 상한 같은 고정 값 | 환경 변수 |
 | `upstream/{외부-api}/call.ts` | 외부 API의 주소, 키, 제한 시간, 호출 | 도메인의 처리 |
 | `upstream/{외부-api}/schema.ts` | 외부 응답을 확인하는 zod | 호출, 변환 |
+| `common/route.ts` | `createRoute`. 처리 함수를 불러 성공 응답을 만들고, 실패하면 로그를 남기고 오류 응답을 준다 | 도메인의 처리 |
 | `common/response.ts` | 오류를 상태 코드로 바꿔 오류 응답을 만든다 | 성공 응답, 도메인의 처리 |
 
 ## 요청과 응답
 
-- `route.ts`는 요청을 받아 넘기기만 하고, 처리는 `handler.ts`에서 한다.
+- `route.ts`에는 로직을 두지 않고 `export const GET = createRoute(처리 함수)`로 연결만 한다.
 - 요청 값을 zod로 확인하고, 틀리면 400을 준다.
 - 외부 API의 응답을 zod로 확인하고, 화면에 필요한 값만 내려준다.
 - 외부 API 요청에는 제한 시간을 둔다.
