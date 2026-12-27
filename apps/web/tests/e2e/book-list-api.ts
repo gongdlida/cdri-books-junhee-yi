@@ -1,0 +1,60 @@
+import type { Page } from '@playwright/test'
+
+type BookListRequest = {
+  query: string
+  page: number
+}
+
+/** BFF의 응답을 정해 둔 값으로 바꾸고, 받은 요청을 순서대로 기록한다. */
+export const mockBookList = async (
+  page: Page,
+  /** attempt는 같은 검색어와 페이지로 몇 번째 요청인지다. 1부터 센다 */
+  createReply: (request: BookListRequest, attempt: number) => unknown,
+) => {
+  const requests: BookListRequest[] = []
+
+  await page.route('**/api/book/search/book-list?*', async (route) => {
+    const params = new URL(route.request().url()).searchParams
+    const request = {
+      query: params.get('query') ?? '',
+      page: Number(params.get('page')),
+    }
+    requests.push(request)
+    const attempt = requests.filter(
+      (past) => past.query === request.query && past.page === request.page,
+    ).length
+
+    return route.fulfill({ json: await createReply(request, attempt) })
+  })
+
+  return requests
+}
+
+type BooksOptions = BookListRequest & {
+  totalCount: number
+}
+
+/** 제목이 `{검색어} 1권`부터 이어지는 한 페이지를 만든다. */
+export const createBooks = ({ query, page, totalCount }: BooksOptions) => {
+  const start = (page - 1) * 10
+  const count = Math.min(Math.max(totalCount - start, 0), 10)
+
+  return {
+    totalCount,
+    lastPage: Math.min(Math.max(Math.ceil(totalCount / 10), 1), 50),
+    books: Array.from({ length: count }, (_, index) => ({
+      id: `${query}-${start + index + 1}`,
+      title: `${query} ${start + index + 1}권`,
+      authors: ['무라카미 하루키', '양억관'],
+    })),
+  }
+}
+
+/** 밖에서 원할 때 끝낼 수 있는 응답을 만든다. */
+export const createGate = () => {
+  let open = () => {}
+  const opened = new Promise<void>((resolve) => {
+    open = resolve
+  })
+  return { opened, open: () => open() }
+}
