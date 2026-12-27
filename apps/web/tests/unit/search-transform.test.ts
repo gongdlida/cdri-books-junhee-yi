@@ -1,7 +1,9 @@
+import { HttpError, NetworkError, ParseError, TimeoutError } from '@repo/http'
 import { expect, test } from 'vitest'
 
 import {
   choosePage,
+  classifyFailure,
   createSearchAddress,
   parsePage,
 } from '@/features/book/search/transform'
@@ -40,3 +42,16 @@ test.each([
     expect(choosePage(page, { totalCount: 40, ...result })).toBe(expected)
   },
 )
+
+test.each([
+  [new NetworkError(), 'offline'],
+  [new HttpError(503, { code: 'QUOTA_EXCEEDED' }), 'unavailable'],
+  [new HttpError(503, { code: 'SERVICE_UNAVAILABLE' }), 'unavailable'],
+  [new HttpError(503, '<html>'), 'failed'],
+  [new HttpError(502, { code: 'UPSTREAM_FAILED' }), 'failed'],
+  [new HttpError(400, { code: 'INVALID_REQUEST' }), 'failed'],
+  [new TimeoutError(), 'failed'],
+  [new ParseError(), 'failed'],
+])('%s는 %s로 나눈다', (error, expected) => {
+  expect(classifyFailure(error)).toBe(expected)
+})

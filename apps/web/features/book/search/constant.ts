@@ -1,2 +1,21 @@
+import type { ErrorCode } from '@/server/common/contract'
+
+import type { SearchFailure } from './type'
+
 /** 주소에 넣을 수 있는 페이지 번호의 최댓값 */
 export const MAX_PAGE = 50
+
+/** 다시 시도해도 해결되지 않는 오류 (D-26) */
+export const UNAVAILABLE_CODES = [
+  'QUOTA_EXCEEDED',
+  'SERVICE_UNAVAILABLE',
+] satisfies ErrorCode[]
+
+export const FAILURES: Record<SearchFailure, { message: string; canRetry: boolean }> = {
+  offline: { message: '인터넷 연결을 확인해 주세요', canRetry: true },
+  unavailable: { message: '지금은 검색할 수 없어요', canRetry: false },
+  failed: {
+    message: '검색 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요',
+    canRetry: true,
+  },
+}
