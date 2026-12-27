@@ -28,9 +28,6 @@ export const SearchResult = ({
   const hasBooks = data !== undefined && data.books.length > 0
   const isEmpty = data !== undefined && data.books.length === 0
   const isListMissing = !hasBooks && !isEmpty
-  // 건수만 따로 꺼내야 페이지를 옮길 때 건수 자리를 다시 그리지 않는다.
-  const totalCount = summary?.totalCount
-  const isCountShown = totalCount !== undefined || isSearching
   const isAddressWrong =
     isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
@@ -47,7 +44,7 @@ export const SearchResult = ({
 
   return (
     <div>
-      {isCountShown && <ResultCount totalCount={totalCount} />}
+      <ResultCount isSearching={isSearching} totalCount={summary?.totalCount} />
       {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. 실패해서 목록이 없으면 그 자리에 보여준다. (SEARCH-17) */}
       <p
         role='status'
