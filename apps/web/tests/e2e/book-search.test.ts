@@ -318,7 +318,7 @@ test('검색에 실패하면 검색 중과 건수가 보이지 않는다', async
   await expect(page.getByText('도서 검색 결과')).toBeHidden()
 })
 
-test('다시 불러오다 실패한 결과로 돌아와도 책, 총 건수, 페이지 번호가 그대로 보인다', async ({
+test('SEARCH-18-11 다시 불러오다 실패한 결과로 돌아와도 책, 총 건수, 페이지 번호가 그대로 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
@@ -578,7 +578,7 @@ test('SEARCH-17-1 페이지를 옮기는 동안 기존 목록과 총 건수가 �
   expect(await countMissedCount()).toBe(0)
 })
 
-test('이미 본 결과로 돌아와 다시 불러오는 동안에도 총 건수가 그대로 보인다', async ({
+test('SEARCH-17-5 이미 본 결과로 돌아와 다시 불러오는 동안에도 총 건수가 그대로 보인다', async ({
   page,
 }) => {
   const gate = createGate()

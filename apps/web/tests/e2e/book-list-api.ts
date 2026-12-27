@@ -1,9 +1,24 @@
-import type { Page } from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 
 type BookListRequest = {
   query: string
   page: number
 }
+
+class FailureReply {
+  readonly options: Parameters<Route['fulfill']>[0]
+
+  constructor(options: FailureReply['options']) {
+    this.options = options
+  }
+}
+
+export const createErrorReply = (status: number, code: string) =>
+  new FailureReply({ status, json: { code, message: '' } })
+
+/** 와이파이 로그인 페이지처럼 다른 곳이 대신 보낸 응답이다. */
+export const createHtmlReply = () =>
+  new FailureReply({ contentType: 'text/html', body: '<html>와이파이 로그인</html>' })
 
 /** BFF의 응답을 정해 둔 값으로 바꾸고, 받은 요청을 순서대로 기록한다. */
 export const mockBookList = async (
@@ -24,7 +39,8 @@ export const mockBookList = async (
       (past) => past.query === request.query && past.page === request.page,
     ).length
 
-    return route.fulfill({ json: await createReply(request, attempt) })
+    const reply = await createReply(request, attempt)
+    return route.fulfill(reply instanceof FailureReply ? reply.options : { json: reply })
   })
 
   return requests

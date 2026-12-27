@@ -1,14 +1,16 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { createBooks, createGate, mockBookList } from './book-list-api'
+import { createBooks, createErrorReply, createGate, mockBookList } from './book-list-api'
 import {
   expectCurrentPage,
   getBook,
   getBookList,
   getBooks,
   getEmptyText,
+  getFailedText,
   getPageButton,
+  getRetryButton,
   getSearchingText,
   getSearchInput,
   search,
@@ -25,8 +27,6 @@ const getFavoritesTitle = (page: Page) =>
 const getLogo = (page: Page) => page.getByRole('link', { name: 'CERTICOS BOOKS' })
 
 const getUnexpectedErrorText = (page: Page) => page.getByText('화면을 불러오지 못했어요')
-
-const getRetryButton = (page: Page) => page.getByRole('button', { name: '다시 시도' })
 
 const readBox = async (locator: Locator) => {
   const box = await locator.boundingBox()
@@ -144,22 +144,9 @@ test('COMMON-01-6 내가 찜한 책에서 새로고침하고 도서 검색을 �
   await expectInitialScreen(page)
 })
 
-test('COMMON-01-7 로고를 누르고 내가 찜한 책에 갔다가 도서 검색을 누르면 검색 전 화면이 보인다', async ({
+test('도서 검색 메뉴나 로고를 새 탭으로 열면 새 탭에 같은 검색이 보인다', async ({
   page,
 }) => {
-  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
-  await page.goto('/?query=하루키')
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
-  await getLogo(page).click()
-  await expectInitialScreen(page)
-
-  await getMenu(page, '내가 찜한 책').click()
-  await expect(getFavoritesTitle(page)).toBeVisible()
-  await getMenu(page, '도서 검색').click()
-  await expectInitialScreen(page)
-})
-
-test('도서 검색 메뉴를 새 탭으로 열면 새 탭에 같은 검색이 보인다', async ({ page }) => {
   // 새 탭의 요청에도 정해 둔 응답을 쓴다.
   await page
     .context()
@@ -171,10 +158,12 @@ test('도서 검색 메뉴를 새 탭으로 열면 새 탭에 같은 검색이 �
 
   const address = page.url()
   const expectSameSearchInNewTab = async () => {
-    const opened = page.context().waitForEvent('page')
-    await getMenu(page, '도서 검색').click({ modifiers: ['ControlOrMeta'] })
-    await expect(await opened).toHaveURL(address)
-    await expect(getBook(await opened, '하루키 11권')).toBeVisible()
+    for (const link of [getMenu(page, '도서 검색'), getLogo(page)]) {
+      const opened = page.context().waitForEvent('page')
+      await link.click({ modifiers: ['ControlOrMeta'] })
+      await expect(await opened).toHaveURL(address)
+      await expect(getBook(await opened, '하루키 11권')).toBeVisible()
+    }
   }
 
   await expectSameSearchInNewTab()
@@ -199,17 +188,46 @@ test.describe('자바스크립트를 실행하기 전', () => {
   })
 })
 
-test('COMMON-02-1 검색 결과나 내가 찜한 책에서 로고를 누르면 검색 전 화면이 보인다', async ({
+test('COMMON-02-2 검색 결과의 2페이지에서 로고를 누르면 화면이 그대로이고, 뒤로 한 번이면 이전 화면이 보인다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, (request) =>
+    createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/favorites')
+  await page.goto('/?query=하루키&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  const address = page.url()
+
+  await getLogo(page).click()
+  await expect(page).toHaveURL(address)
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  expect(requests).toEqual([{ query: '하루키', page: 2 }])
+})
+
+test('COMMON-02-3 2페이지에서 내가 찜한 책에 갔다가 로고를 누르면 2페이지가 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
   await page.goto('/?query=하루키&page=2')
   await expect(getBook(page, '하루키 11권')).toBeVisible()
-  await getLogo(page).click()
-  await expectInitialScreen(page)
-  await page.goBack()
-  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  const address = page.url()
 
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await getLogo(page).click()
+  await expect(page).toHaveURL(address)
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+})
+
+test('COMMON-02-4 검색한 적이 없으면 내가 찜한 책에서 로고를 눌렀을 때 검색 전 화면이 보인다', async ({
+  page,
+}) => {
   await page.goto('/favorites')
   await getLogo(page).click()
   await expectInitialScreen(page)
@@ -264,23 +282,21 @@ test('예상하지 못한 오류에서 다시 시도를 누르면 결과를 새�
   expect(requests).toHaveLength(2)
 })
 
-test('예상하지 못한 오류에서 로고를 누르거나 뒤로 가거나 다른 메뉴를 누르면 그 화면이 보인다', async ({
+test('예상하지 못한 오류에서 뒤로 가거나 다른 메뉴를 누르면 그 화면이 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) =>
     request.query === '오류' ? BROKEN_REPLY : createBooks({ ...request, totalCount: 21 }),
   )
 
-  await page.goto('/?query=오류')
-  await expect(getUnexpectedErrorText(page)).toBeVisible()
-  await getLogo(page).click()
-  await expectInitialScreen(page)
-
+  await page.goto('/')
   await search(page, '오류')
   await expect(getUnexpectedErrorText(page)).toBeVisible()
-  await getMenu(page, '도서 검색').click()
-  await expect(page).toHaveURL(/query=/)
-  await expect(getUnexpectedErrorText(page)).toBeVisible()
+  for (const link of [getMenu(page, '도서 검색'), getLogo(page)]) {
+    await link.click()
+    await expect(page).toHaveURL(/query=/)
+    await expect(getUnexpectedErrorText(page)).toBeVisible()
+  }
   await page.goBack()
   await expectInitialScreen(page)
 
@@ -300,7 +316,6 @@ test('예상하지 못한 오류에서 로고를 누르거나 뒤로 가거나 �
 test.describe('화면 폭 320px', () => {
   test.use({ viewport: { width: 320, height: 640 } })
 
-  // TODO: 페이지 번호는 #36에서, 검색 실패 화면은 #37에서 넣는다.
   test('APP-05-1 가로 스크롤 없이 모든 기능을 쓸 수 있다', async ({ page }) => {
     const expectNoHorizontalScroll = async () =>
       expect(
@@ -309,6 +324,7 @@ test.describe('화면 폭 320px', () => {
 
     await mockBookList(page, (request) => {
       if (request.query === '오류') return BROKEN_REPLY
+      if (request.page === 50) return createErrorReply(502, 'UPSTREAM_FAILED')
       const { books, ...rest } = createBooks({ ...request, totalCount: 12345 })
       const longTitle = 'Pneumonoultramicroscopicsilicovolcanoconiosis'
       return {
@@ -327,12 +343,24 @@ test.describe('화면 폭 320px', () => {
     await expect(getBooks(page)).toHaveCount(10)
     await expectNoHorizontalScroll()
 
+    await page.goto('/?query=하루키&page=48')
+    await expectCurrentPage(page, 48)
+    await expectNoHorizontalScroll()
+    await getPageButton(page, '다음').click()
+    await expect(getBook(page, '하루키 482권')).toBeVisible()
+
+    await getPageButton(page, '다음').click()
+    await expect(getFailedText(page)).toBeVisible()
+    await expect(getRetryButton(page)).toBeVisible()
+    await expectCurrentPage(page, 50)
+    await expectNoHorizontalScroll()
+
     await getMenu(page, '내가 찜한 책').click()
     await expect(getFavoritesTitle(page)).toBeVisible()
     await expectNoHorizontalScroll()
 
     await getLogo(page).click()
-    await expectInitialScreen(page)
+    await expect(getSearchInput(page)).toHaveValue('하루키')
 
     await search(page, '오류')
     await expect(getUnexpectedErrorText(page)).toBeVisible()
