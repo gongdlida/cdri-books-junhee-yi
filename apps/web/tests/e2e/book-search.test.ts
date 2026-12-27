@@ -460,6 +460,7 @@ test('SEARCH-03-11 현재 페이지 번호를 다시 누르면 목록 처음으�
 
   await page.goBack()
   await expect(page).toHaveURL('/')
+  await expect(getEmptyText(page)).toBeVisible()
 })
 
 test('SEARCH-04-1 2페이지에서 새로고침하면 같은 검색어의 2페이지가 보인다', async ({
