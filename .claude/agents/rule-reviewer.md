@@ -1,6 +1,6 @@
 ---
 name: rule-reviewer
-description: 구현이 끝난 코드가 규칙과 스펙을 지켰는지 검토하고 결과만 알린다. PR을 올리기 전이나 규칙 검토, 코드 검토를 요청받았을 때 쓴다. 맡기기 전에 docs/work-management.md의 "검토"를 읽고 그대로 따른다.
+description: 구현이 끝난 코드가 규칙과 스펙을 지켰는지 검토하고 결과만 알린다. 고친 항목을 다시 검토하거나 규칙 검토, 코드 검토를 요청받았을 때 쓴다. 맡기기 전에 docs/work-management.md의 "검토"를 읽고 그대로 따른다.
 tools: Read, Grep, Glob
 skills:
   - rule-review
