@@ -54,4 +54,4 @@ packages/         여러 앱이 함께 쓰는 것
 
 - 컴포넌트와 훅이 아닌 함수의 이름은 동사로 시작하고, 파일의 역할이 아니라 하는 일을 적는다. 예) `assembleReviews` 대신 `createReviewsResponse`
 
-시점과 이름을 정한 근거는 [references/sources.md](references/sources.md)에 있다. 규칙을 고치거나 의심될 때만 읽는다.
+시점과 이름, `common`과 `shell`을 나눈 근거는 [references/sources.md](references/sources.md)에 있다. 규칙을 고치거나 의심될 때만 읽는다.

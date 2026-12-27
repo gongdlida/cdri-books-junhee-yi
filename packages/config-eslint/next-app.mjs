@@ -127,6 +127,17 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
       from: allFeaturePaths,
       message: '공용 폴더는 기능 폴더를 가져오지 않습니다.',
     },
+    {
+      target: './features/!(shell)/**',
+      from: './features/shell',
+      message: 'shell은 app에서만 가져옵니다. 기능이 함께 쓰는 것은 common에 둡니다.',
+    },
+    {
+      target: './features/shell',
+      from: './features',
+      except: ['./shell', './common'],
+      message: 'shell은 features에서 common만 가져옵니다.',
+    },
     ...featureFolders.map(({ path }) => ({
       target: path,
       from: allFeaturePaths.filter((other) => other !== path),

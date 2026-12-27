@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { listFiles } from './list-files.mjs'
 
 const ALLOWED = [
-  // features/{도메인}/{화면 또는 shared}와 features/common은 같은 구조다.
-  /^features\/(?:common|(?!common\/)[^/]+\/[^/]+)\/(?:components\/index\.tsx|components\/elements\/[^/]+\.tsx|hooks\/(?:queries|mutations|use[^/]*)\.ts|(?:service|transform|constant|type)\.ts|spec\.md)$/,
+  // features/{도메인}/{화면 또는 shared}와 features/common, features/shell은 같은 구조다.
+  /^features\/(?:common|shell|(?!common\/|shell\/)[^/]+\/[^/]+)\/(?:components\/index\.tsx|components\/elements\/[^/]+\.tsx|hooks\/(?:queries|mutations|use[^/]*)\.ts|(?:service|transform|constant|type)\.ts|spec\.md)$/,
   /^server\/common\/[^/]+\.ts$/,
   /^server\/upstream\/[^/]+\/(?:call|schema)\.ts$/,
   /^server\/(?!common\/|upstream\/)[^/]+\/shared\/[^/]+\.ts$/,
