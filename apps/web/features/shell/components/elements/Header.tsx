@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { MENUS } from '@/features/shell/constant'
+import { MENUS, PATHS } from '@/features/shell/constant'
 
 export const Header = () => {
   const pathname = usePathname()
@@ -11,7 +11,10 @@ export const Header = () => {
   // 양옆 여백 16px씩을 뺀 내용의 폭이 최대 1200px이다. (D-16)
   return (
     <header className='mx-auto flex max-w-1232 flex-col items-center gap-16 px-16 py-24 md:grid md:min-h-80 md:grid-cols-[1fr_auto_1fr] md:py-0'>
-      <Link href='/' className='text-title-lg-bold text-heading md:justify-self-start'>
+      <Link
+        href={PATHS.search}
+        className='text-title-lg-bold text-heading md:justify-self-start'
+      >
         CERTICOS BOOKS
       </Link>
       <nav aria-label='메뉴' className='flex gap-32 md:gap-56'>

@@ -1,4 +1,9 @@
+export const PATHS = {
+  search: '/',
+  favorites: '/favorites',
+}
+
 export const MENUS = [
-  { href: '/', label: '도서 검색' },
-  { href: '/favorites', label: '내가 찜한 책' },
+  { href: PATHS.search, label: '도서 검색' },
+  { href: PATHS.favorites, label: '내가 찜한 책' },
 ]
