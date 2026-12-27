@@ -27,7 +27,7 @@ packages/         여러 앱이 함께 쓰는 것
 | 폴더 | 담당 | 두지 않는 것 | 자세한 규칙 |
 | --- | --- | --- | --- |
 | `app` | 주소와 화면을 연결한다 | 화면 내용, 데이터 요청 | [nextjs](../nextjs/SKILL.md) |
-| `app/api` | 요청을 받아 `server`로 넘긴다 | 요청 처리 | [bff](../bff/SKILL.md) |
+| `app/api` | 주소의 메서드와 `server`의 처리 함수를 연결한다 | 로직 | [bff](../bff/SKILL.md) |
 | `features` | 화면과 화면의 동작 | 서버 코드, DB 코드 | [기능 폴더](references/features.md) |
 | `server` | 외부 API를 부르고 응답을 만든다 | 화면 코드, DB 코드 | [bff](../bff/SKILL.md) |
 | `database` | 브라우저에 저장하고 읽는다 | 화면 코드, 서버 코드 | [indexeddb](../indexeddb/SKILL.md) |

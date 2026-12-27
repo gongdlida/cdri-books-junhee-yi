@@ -12,7 +12,7 @@
 
 | 규칙 | 근거 |
 | --- | --- |
-| 역할 나누기 | 우리 결정 |
+| 연결만 하는 `route.ts` | 우리 결정. 규칙이 없으면 개발자마다 자신의 스타일이 들어가 유지보수가 어려워진다. 누가 들어와도 유지되는 시스템을 만든다 |
 | 요청 확인 | 공식 문서가 요구함. [BFF 안내](https://nextjs.org/docs/app/guides/backend-for-frontend). zod와 400은 우리 결정이다 |
 | 외부 응답 확인 | 우리 결정 |
 | 제한 시간 | 공식 문서가 권장함. [BFF 안내](https://nextjs.org/docs/app/guides/backend-for-frontend) |
