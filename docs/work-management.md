@@ -120,6 +120,7 @@ gh issue develop 9 --base main --name feature/9-book-search-with-pagination
 - 작업내용은 한국어로 무엇이 바뀌었는지 쓴다.
 - 커밋 하나에는 목적 하나만 담는다. 커밋이 `main`에 그대로 남으므로 `wip` 같은 임시 커밋은 병합 전에 정리한다.
 - 기능정의서(`spec.md`)는 기능마다 따로 커밋하고, 코드와 한 커밋에 넣지 않는다.
+- 형식이 틀리면 커밋이 막힌다. `pnpm install`을 하면 검사가 켜진다.
 - `--no-verify`로 커밋 검사를 건너뛰지 않는다. API 키 검사까지 건너뛰기 때문이다.
 
 | 작업 범위 | 대상 |
