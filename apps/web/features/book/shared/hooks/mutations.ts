@@ -25,6 +25,7 @@ export const useSaveFavoriteMutation = (bookKey: string) => {
       queryClient.setQueryData(queryKey, replaceFavorite(favorites, bookKey, favorite))
       return favorites.find((previous) => previous.bookKey === bookKey) ?? null
     },
+    // TODO: 저장하지 못했음을 토스트로 알린다. (#91)
     onError: (_error, _favorite, previous = null) => {
       // 같은 책을 또 눌렀으면 뒤에 누른 상태를 덮어쓰지 않는다. (COMMON-10)
       if (queryClient.isMutating({ mutationKey }) > 1) return
