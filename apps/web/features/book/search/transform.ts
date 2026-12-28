@@ -1,5 +1,6 @@
 import { HttpError, NetworkError } from '@repo/http'
 
+import { parsePageNumber } from '@/features/book/shared/transform'
 import type {
   BookListRequest,
   BookListResponse,
@@ -9,11 +10,8 @@ import { MAX_PAGE, SEARCH_TARGETS, UNAVAILABLE_CODES } from './constant'
 import type { SearchFailure } from './type'
 
 /** 주소의 페이지 번호를 요청할 수 있는 값으로 맞춘다. (APP-08) */
-export const parsePage = (value: string | null) => {
-  const page = Number(value)
-  if (!Number.isInteger(page) || page < 1) return 1
-  return Math.min(page, MAX_PAGE)
-}
+export const parsePage = (value: string | null) =>
+  Math.min(parsePageNumber(value), MAX_PAGE)
 
 /** 정한 검색 조건이 아니면 전체 검색으로 본다. (SEARCH-04) */
 const parseTarget = (value: string | null) =>
