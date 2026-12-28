@@ -48,16 +48,16 @@
 | `text-heading` | `--text-color-heading` | `grey-700` | 페이지 제목 |
 | `text-primary` | `--text-color-primary` | `grey-600` | 기본 글자 |
 | `text-secondary` | `--text-color-secondary` | `grey-500` | 저자, `상세보기`, 페이지 번호 |
-| `text-subtitle` | `--text-color-subtitle` | `grey-400` | 검색창 안내, `상세검색` |
+| `text-subtitle` | `--text-color-subtitle` | `grey-400` | 검색창 안내, `상세검색`, 검색 기록, 검색 조건 목록 |
 | `text-inverse` | `--text-color-inverse` | `white` | 파란 버튼과 토스트의 글자 |
 | `text-accent` | `--text-color-accent` | `blue` | 건수의 숫자, 현재 페이지 번호 |
 | `text-favorite` | `--text-color-favorite` | `red` | 채워진 하트 |
 | `text-favorite-empty` | `--text-color-favorite-empty` | `grey-200` | 빈 하트 |
-| `bg-page` | `--background-color-page` | `white` | 화면, 팝업 |
+| `bg-page` | `--background-color-page` | `white` | 화면, 팝업, 검색 조건 목록 |
 | `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `검색하기` |
 | `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 스켈레톤, 표지를 불러오지 못한 빈 칸 |
 | `bg-toast` | `--background-color-toast` | `black` | 토스트 |
-| `border-default` | `--border-color-default` | `grey-300` | 목록 구분선 |
+| `border-default` | `--border-color-default` | `grey-300` | 목록 구분선, 검색 조건의 밑줄 |
 | `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
 | `border-primary` | `--border-color-primary` | `blue` | 메뉴와 입력창의 밑줄 |
 | `outline-focus` | `--outline-color-focus` | `blue` | 키보드로 선택한 표시 |
@@ -86,8 +86,8 @@
 | `text-title-sm-bold` | 18px | 18px | 700 | Title3 | 책 제목, 가격 |
 | `text-title-sm-light` | 18px | 18px | 350 | 이름 없음 | 취소선을 그은 원가 |
 | `text-body-lg-regular` | 20px | 20px | 500 | Body1 | 헤더 메뉴 |
-| `text-body-md-regular` | 16px | 16px | 500 | Caption | 버튼, 검색창, 건수 |
-| `text-body-sm-bold` | 14px | 14px | 700 | Body2 Bold | `책 소개` 제목 |
+| `text-body-md-regular` | 16px | 16px | 500 | Caption | 버튼, 검색창, 검색 기록, 건수 |
+| `text-body-sm-bold` | 14px | 14px | 700 | Body2 Bold | `책 소개` 제목, 고른 검색 조건 |
 | `text-body-sm-regular` | 14px | 14px | 500 | Body2 | 저자, `상세검색`, 팝업 |
 | `text-body-xs-regular` | 10px | 10px | 500 | Small | 책 소개, `원가` 이름표 |
 
@@ -103,7 +103,8 @@
 ### 그림자, 모서리, 버튼 상태
 
 - 팝업과 검색 조건 목록의 그림자는 `--shadow-popup`이다. #979797 15%, 아래로 4px, 흐림 14px, 퍼짐 6px.
-- 모서리는 버튼과 팝업 `rounded-lg`(8px), 검색 기록이 열린 검색창 `rounded-3xl`(24px), 검색창 `rounded-full`이다.
+- 검색 조건 목록의 그림자와 모서리는 시안(`744:156`)과 다르게 팝업과 같게 정했다.
+- 모서리는 버튼, 팝업, 검색 조건 목록 `rounded-lg`(8px), 검색 기록이 열린 검색창 `rounded-3xl`(24px), 검색창 `rounded-full`이다.
 - 버튼에 마우스를 올리면 투명도를 80%로, 누를 수 없으면 40%로 바꾼다. 색은 바꾸지 않는다. 시안에 없어 정했다.
 - 키보드로 선택한 것은 2px 띄운 파란색 2px 테두리로 보여준다. `theme.css`에서 모든 화면에 적용하므로 컴포넌트마다 정하지 않는다. 입력창은 글자 칸이 아니라 입력창 전체에 보여준다. 시안에 없어 정했다.
 - 시안의 색은 글자 대비가 모자라도 그대로 쓰고 README에 밝힌다.
@@ -118,7 +119,8 @@
 | 빈 하트(`like/line`) | 찜하지 않은 책 | `text-favorite-empty` |
 | 채워진 하트(`like/fill`) | 찜한 책 | `text-favorite` |
 | 돋보기 | 검색창 | 내보낸 파일의 색 |
-| 닫기 | 검색 기록 삭제, 상세 검색 팝업 | 내보낸 파일의 색 |
+| 닫기, 24px | 검색 기록 삭제 | 내보낸 파일의 색(#222222) |
+| 닫기, 20px | 상세 검색 팝업 | 내보낸 파일의 색(#B1B8C0) |
 | 화살표 | `상세보기`, 검색 조건 | 내보낸 파일의 색 |
 | 책 그림 | 빈 상태 | 내보낸 파일의 색 |
 
@@ -185,7 +187,7 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 
 ### 요소별 배치
 
-간격은 2026-12-26에 Figma에서 쟀다.
+간격은 2026-12-26에 Figma에서 쟀다. 검색 기록, 상세 검색 팝업, 검색 조건은 2026-12-28에 쟀다.
 
 접힌 항목의 저자의 자리는 시안과 다르다. 요청자가 "정보의 표기 위치가 예측 가능하도록" 정했다.
 
@@ -197,7 +199,9 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 | 접힌 항목 | 제목과 저자가 남는 폭을 채운다. 저자는 화면 폭과 상관없이 제목 아래에 둔다. 높이는 내용에 따른다 | 위아래 안쪽 여백 16px, 표지와 글 사이 48px, 제목과 저자 사이 8px |
 | 펼친 항목 | 책 소개가 남는 폭을 채운다. 높이는 책 소개 길이에 따른다 | 위 안쪽 여백 24px, 아래 40px, 표지와 글 사이 32px |
 | 표지 | 접힘은 최대 48px에 비율 48:68, 펼침은 최대 210px에 비율 3:4 | 하트는 오른쪽 위에 겹친다. 그림은 접힘 16px, 펼침 24px |
-| 상세 검색 팝업 | 최대 360px. 높이는 내용에 따른다 | 안쪽 여백 24px. `상세검색` 아래에 겹친다 |
+| 검색 기록 | 검색창과 같은 폭으로 검색창의 배경이 아래로 이어지고, 건수와 책 목록 위에 겹친다. 높이는 기록의 수에 따른다. 삭제 버튼은 24×24px | 입력란과 첫 기록 사이 15px, 기록 사이 16px, 아래 안쪽 여백 24px, 오른쪽 25px. 검색어의 왼쪽은 입력란의 글자와 맞춘다 |
+| 상세 검색 팝업 | 360px. 768px보다 좁은 화면의 폭은 기능정의서의 모바일 배치를 따른다. 높이는 내용에 따른다 | 안쪽 여백은 위아래 36px, 양옆 24px. `상세검색`의 15px 아래에 가운데를 맞춰 겹친다. 닫기는 위와 오른쪽 끝에서 8px, 조건과 입력란 사이 4px, 입력란과 `검색하기` 사이 16px |
+| 검색 조건 | 폭 100px. 목록의 폭도 같고, 항목의 높이는 30px이다 | 글자의 왼쪽 안쪽 여백 8px, 조건과 목록 사이 6px |
 | 페이지 | 최대 폭은 기능정의서 맵의 공통 규칙(D-16)을 따른다 | 헤더와 제목 사이 80px, 검색창과 건수 사이 24px, 건수와 목록 사이 36px |
 
 ## 공용 컴포넌트
