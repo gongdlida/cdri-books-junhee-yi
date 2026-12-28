@@ -2,17 +2,19 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Suspense, useState } from 'react'
 import type { ComponentProps } from 'react'
 
 import { MENUS, PATHS } from '@/features/shell/constant'
 
-interface HeaderLinksProps {
-  /** 도서 검색에서 마지막으로 보던 화면의 주소 */
-  searchHref: string
-}
+import { QueryStringReader } from './QueryStringReader'
 
-export const HeaderLinks = ({ searchHref }: HeaderLinksProps) => {
+export const HeaderLinks = () => {
   const pathname = usePathname()
+  // 다른 페이지로 옮기면 주소에서 검색 조건이 사라지므로, 도서 검색을 보는 동안 기억해 둔다. (COMMON-01)
+  const [lastQueryString, setLastQueryString] = useState('')
+  const searchHref =
+    lastQueryString === '' ? PATHS.search : `${PATHS.search}?${lastQueryString}`
 
   // onClick과 달리 새 탭으로 여는 클릭에는 불리지 않는다. (COMMON-01, COMMON-02)
   const createNavigateHandler =
@@ -23,6 +25,12 @@ export const HeaderLinks = ({ searchHref }: HeaderLinksProps) => {
 
   return (
     <>
+      {/* 주소는 브라우저에서만 읽을 수 있다. 링크까지 감싸면 로고를 다시 만들어 Lighthouse의 LCP가 늦게 나온다. (#111) */}
+      {pathname === PATHS.search && (
+        <Suspense>
+          <QueryStringReader onRead={setLastQueryString} />
+        </Suspense>
+      )}
       <Link
         href={searchHref}
         onNavigate={createNavigateHandler(PATHS.search)}
