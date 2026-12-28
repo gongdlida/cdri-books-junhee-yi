@@ -1,20 +1,12 @@
 import { openDB } from 'idb'
 import type { IDBPDatabase } from 'idb'
 
-import type { Favorite } from '@/database/favorites/storage'
+import { FAVORITED_AT_INDEX, FAVORITES_STORE } from '@/database/favorites/schema'
+import type { FavoritesSchema } from '@/database/favorites/schema'
+import { SEARCH_HISTORY_STORE, SEARCHED_AT_INDEX } from '@/database/searchHistory/schema'
+import type { SearchHistorySchema } from '@/database/searchHistory/schema'
 
-type Schema = {
-  searchHistory: {
-    key: [userId: string, keyword: string]
-    value: { userId: string; keyword: string; searchedAt: number }
-    indexes: { searchedAt: [userId: string, searchedAt: number] }
-  }
-  favorites: {
-    key: [userId: string, bookKey: string]
-    value: Favorite
-    indexes: { favoritedAt: [userId: string, favoritedAt: number] }
-  }
-}
+type Schema = SearchHistorySchema & FavoritesSchema
 
 let connection: Promise<IDBPDatabase<Schema>> | undefined
 
@@ -24,16 +16,16 @@ export const openDatabase = () => {
     // 이미 있는 저장소를 다시 만들면 실패하므로, 쓰던 버전에 없는 것만 만든다.
     upgrade: (database, oldVersion) => {
       if (oldVersion < 1) {
-        const store = database.createObjectStore('searchHistory', {
+        const store = database.createObjectStore(SEARCH_HISTORY_STORE, {
           keyPath: ['userId', 'keyword'],
         })
-        store.createIndex('searchedAt', ['userId', 'searchedAt'])
+        store.createIndex(SEARCHED_AT_INDEX, ['userId', 'searchedAt'])
       }
       if (oldVersion < 2) {
-        const store = database.createObjectStore('favorites', {
+        const store = database.createObjectStore(FAVORITES_STORE, {
           keyPath: ['userId', 'bookKey'],
         })
-        store.createIndex('favoritedAt', ['userId', 'favoritedAt'])
+        store.createIndex(FAVORITED_AT_INDEX, ['userId', 'favoritedAt'])
       }
     },
     // 닫지 않으면 다른 탭이 새 버전의 DB를 열지 못하고 기다린다.
