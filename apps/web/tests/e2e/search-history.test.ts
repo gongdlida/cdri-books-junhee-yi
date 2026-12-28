@@ -2,6 +2,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { createBooks, createErrorReply, mockBookList } from './book-list-api'
+import { BLUE } from './color'
 import {
   expectHistory,
   getBackButton,
@@ -266,6 +267,39 @@ test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮�
   await page.keyboard.press('Tab')
   await expect(buyLink).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
+})
+
+test('검색창을 선택해도 테두리가 보이지 않고, Tab으로 옮긴 기록과 X에는 보인다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await page.goto('/')
+  // 테두리는 글자 칸이 아니라 그것을 감싼 요소에도 붙을 수 있다.
+  const expectNoOutline = async () => {
+    await expect(getSearchInput(page)).toBeFocused()
+    const outlines = await getSearchInput(page).evaluate((input) => {
+      const styles: string[] = []
+      for (let node: Element | null = input; node; node = node.parentElement) {
+        styles.push(getComputedStyle(node).outlineStyle)
+      }
+      return styles
+    })
+    expect(new Set(outlines)).toEqual(new Set(['none']))
+  }
+
+  await getSearchInput(page).click()
+  await expect(getHistory(page)).toBeHidden()
+  await expectNoOutline()
+
+  await searchAll(page, ['하루키'])
+  await expectHistory(page, ['하루키'])
+  await expectNoOutline()
+
+  for (const name of ['하루키', '하루키 삭제']) {
+    await page.keyboard.press('Tab')
+    await expect(getHistoryButton(page, name)).toBeFocused()
+    await expect(getHistoryButton(page, name)).toHaveCSS('outline', `2px solid ${BLUE}`)
+  }
 })
 
 test('SEARCH-08-1 기록의 검색어를 누르면 그 검색어의 결과가 보인다', async ({ page }) => {
