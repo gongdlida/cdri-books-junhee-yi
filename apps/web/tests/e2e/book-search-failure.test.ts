@@ -11,6 +11,7 @@ import {
 import {
   expectCurrentPage,
   expectSearchingOnScreen,
+  expectSkeleton,
   getBackButton,
   getBook,
   getBookList,
@@ -241,8 +242,7 @@ for (const { name, address, move, title } of [
     title: '하루키 11권',
   },
 ]) {
-  // TODO: 스켈레톤이 생기면 목록 자리의 스켈레톤도 확인하고 SEARCH-18-17을 붙인다.
-  test(`${name}에 실패한 화면에서 다시 시도를 누르면 건수 자리에 검색 중만 보인다`, async ({
+  test(`SEARCH-18-17 ${name}에 실패한 화면에서 다시 시도를 누르면 건수 자리에 검색 중이, 목록 자리에 스켈레톤이 보인다`, async ({
     page,
   }) => {
     const gate = createGate()
@@ -273,7 +273,7 @@ for (const { name, address, move, title } of [
 
     await expect(getFailedText(page)).toBeHidden()
     await expect(getBackButton(page)).toBeHidden()
-    await expect(getBookList(page)).toBeHidden()
+    await expectSkeleton(page)
     await expect(page.getByText(/총 .*건/)).toBeHidden()
     await expect(getPagination(page)).toBeHidden()
 
@@ -374,6 +374,7 @@ for (const { action, returnTo } of [
     await returnTo(page)
     await expect(getSearchingText(page)).toBeAttached()
     await expect(page.getByText('총 21건')).toBeVisible()
+    await expectSkeleton(page)
     await expectCurrentPage(page, 2)
 
     gate.open()
@@ -450,7 +451,7 @@ test('1페이지를 본 적 없이 같은 검색어로 다시 검색하다 실�
   await expectOnlyFailure(page)
 })
 
-test('다시 불러오지 못한 결과에서 페이지를 옮기는 동안에도 보던 목록이 남아 있다', async ({
+test('다시 불러오지 못한 결과에서 페이지를 옮기는 동안에도 총 건수가 남고 목록 자리는 스켈레톤이다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -475,12 +476,13 @@ test('다시 불러오지 못한 결과에서 페이지를 옮기는 동안에�
 
   await getPageButton(page, '3페이지').click()
   await expect(getSearchingText(page)).toBeVisible()
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectSkeleton(page)
+  await expect(page.getByText('총 21건')).toBeVisible()
   gate.open()
   await expect(getBook(page, '하루키 21권')).toBeVisible()
 })
 
-test('실패한 화면에서 새 검색어로 검색하면 이전 검색의 총 건수와 페이지 번호가 다시 나타나지 않는다', async ({
+test('실패한 화면에서 새 검색어로 검색하면 스켈레톤이 보이고 이전 검색의 책, 총 건수, 페이지 번호가 다시 나타나지 않는다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -496,6 +498,7 @@ test('실패한 화면에서 새 검색어로 검색하면 이전 검색의 총 
   await search(page, '고양이')
   await expect(getSearchingText(page)).toBeVisible()
   await expect(getFailedText(page)).toBeHidden()
+  await expectSkeleton(page)
   await expect(page.getByText(/총 .*건/)).toBeHidden()
   await expect(getPagination(page)).toBeHidden()
 

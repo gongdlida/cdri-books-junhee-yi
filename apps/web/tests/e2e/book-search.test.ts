@@ -1,24 +1,44 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
-import { createBooks, createGate, mockBookList } from './book-list-api'
+import { createBooks, createErrorReply, createGate, mockBookList } from './book-list-api'
 import {
   expectAtTop,
+  expectClearBooks,
   expectCurrentPage,
   expectSearchingOnScreen,
+  expectSkeleton,
   getBook,
   getBookList,
   getBooks,
   getEmptyPicture,
   getEmptyText,
+  getFailedText,
   getPageButton,
   getPagination,
+  getRetryButton,
   getSearchingText,
   getSearchInput,
+  getSkeletonRows,
   search,
   watchText,
 } from './screen'
 
+const LIGHT_GREY = 'rgb(242, 244, 246)'
+
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
+
+/** 멈춘 시계에서 화면이 바뀔 만큼만 흐르게 하는 시간. 0.5초보다 훨씬 짧아야 한다. */
+const SETTLE_MS = 20
+
+/** 누른 뒤 응답을 끝까지 받을 때까지 기다린다. */
+const receiveReply = async (page: Page, act: () => Promise<void>) => {
+  const received = page.waitForEvent('requestfinished', (request) =>
+    request.url().includes('/api/book/search/book-list'),
+  )
+  await act()
+  await received
+}
 
 test('APP-01-1 SEARCH-01-1 검색하면 책 10개와 저자, 총 건수가 보인다', async ({
   page,
@@ -101,7 +121,7 @@ test('SEARCH-01-4 잘못된 책이 빠져 9권만 와도 9권과 총 건수가 �
   await expect(page.getByText('총 21건')).toBeVisible()
 })
 
-test('SEARCH-01-5 5초가 지난 뒤 같은 검색어로 Enter를 누르면 기존 목록과 총 건수를 남긴 채 다시 검색한다', async ({
+test('SEARCH-01-8 5초가 지난 뒤 같은 검색어로 Enter를 누르면 이미 본 결과와 총 건수를 그대로 둔 채 다시 검색한다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -119,6 +139,7 @@ test('SEARCH-01-5 5초가 지난 뒤 같은 검색어로 Enter를 누르면 기�
   await getSearchInput(page).press('Enter')
   await expect(getSearchingText(page)).toBeVisible()
   await expect(getBooks(page)).toHaveCount(10)
+  await expectClearBooks(page)
   await expect(page.getByText('총 21건')).toBeVisible()
 
   gate.open()
@@ -127,7 +148,7 @@ test('SEARCH-01-5 5초가 지난 뒤 같은 검색어로 Enter를 누르면 기�
   expect(requests).toHaveLength(2)
 })
 
-test('SEARCH-01-5 결과가 없던 검색어로 다시 검색해도 안내와 총 건수가 사라지지 않는다', async ({
+test('SEARCH-01-8 결과가 없던 검색어로 다시 검색해도 안내와 총 건수가 사라지지 않는다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -151,7 +172,32 @@ test('SEARCH-01-5 결과가 없던 검색어로 다시 검색해도 안내와 �
   expect(await countMissedEmptyText()).toBe(0)
 })
 
-test('SEARCH-01-5 2페이지에서 같은 검색어로 Enter를 누르면 1페이지부터 검색한다', async ({
+test('SEARCH-01-8 2페이지에서 같은 검색어로 Enter를 누르면 이미 본 1페이지를 보여주며 다시 검색한다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request, attempt) => {
+    if (attempt > 1) await gate.opened
+    return createBooks({ ...request, totalCount: attempt > 1 ? 35 : 21 })
+  })
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await getSearchInput(page).press('Enter')
+  await expect(getSearchingText(page)).toBeVisible()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectClearBooks(page)
+  await expect(page.getByText('총 21건')).toBeVisible()
+
+  gate.open()
+  await expect(page.getByText('총 35건')).toBeVisible()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+})
+
+test('1페이지를 본 적 없이 2페이지에서 같은 검색어로 Enter를 누르면 스켈레톤을 보여주며 1페이지부터 검색한다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -165,7 +211,8 @@ test('SEARCH-01-5 2페이지에서 같은 검색어로 Enter를 누르면 1페�
 
   await getSearchInput(page).press('Enter')
   await expect(getSearchingText(page)).toBeVisible()
-  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expectSkeleton(page)
+  await expect(page.getByText('총 21건')).toBeVisible()
 
   gate.open()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
@@ -258,7 +305,7 @@ test('SEARCH-02-1 비어 있거나 공백만 입력하고 Enter를 누르면 화
   expect(requests).toHaveLength(1)
 })
 
-test('SEARCH-17-4 새 검색어의 결과가 올 때까지 기존 목록과 검색 중이 보이고 페이지 번호는 숨긴다', async ({
+test('SEARCH-17-4 SEARCH-17-7 새 검색어의 결과가 올 때까지 검색 중과 스켈레톤이 보이고 이전 검색의 책, 총 건수, 페이지 번호는 보이지 않는다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -272,17 +319,18 @@ test('SEARCH-17-4 새 검색어의 결과가 올 때까지 기존 목록과 검�
   await search(page, '고양이')
 
   await expectSearchingOnScreen(page, true)
-  await expect(page.getByText('총 21건')).toBeHidden()
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectSkeleton(page)
+  await expect(page.getByText(/총 .*건/)).toBeHidden()
   await expect(getPagination(page)).toBeHidden()
 
   gate.open()
   await expect(getBook(page, '고양이 1권')).toBeVisible()
   await expect(getPagination(page)).toBeVisible()
   await expect(getBook(page, '하루키 1권')).toBeHidden()
+  await expect(getSkeletonRows(page)).toHaveCount(0)
 })
 
-test('SEARCH-17-2 첫 검색 중에는 책 그림과 결과가 없다는 안내가 보이지 않는다', async ({
+test('SEARCH-17-2 SEARCH-17-7 첫 검색 중에는 검색 중과 스켈레톤이 보이고 책 그림과 결과가 없다는 안내는 보이지 않는다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -295,11 +343,147 @@ test('SEARCH-17-2 첫 검색 중에는 책 그림과 결과가 없다는 안내�
   await search(page, '하루키')
 
   await expectSearchingOnScreen(page, true)
+  await expectSkeleton(page)
+  await expect(page.getByText(/총 .*건/)).toBeHidden()
   await expect(getEmptyText(page)).toBeHidden()
   await expect(getEmptyPicture(page)).toBeHidden()
 
   gate.open()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSkeletonRows(page)).toHaveCount(0)
+})
+
+test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목과 저자 자리에 회색 막대가 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, () => createGate().opened)
+  await page.goto('/?query=하루키')
+  await expectSkeleton(page)
+
+  const rows = await getSkeletonRows(page).evaluateAll((items) =>
+    items.map((item) =>
+      Array.from(item.children, (bar) => ({
+        color: getComputedStyle(bar).backgroundColor,
+        isVisible: bar.checkVisibility() && bar.clientWidth > 0 && bar.clientHeight > 0,
+      })),
+    ),
+  )
+  const bar = { color: LIGHT_GREY, isVisible: true }
+  expect(rows).toEqual(Array.from({ length: 10 }, () => [bar, bar]))
+})
+
+test('SEARCH-17-10 움직임 줄이기를 켜면 스켈레톤이 움직이지 않는다', async ({ page }) => {
+  await mockBookList(page, () => createGate().opened)
+  const countMoving = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter(({ playState }) => playState === 'running')
+          .length,
+    )
+
+  await page.goto('/?query=하루키')
+  await expectSkeleton(page)
+  expect(await countMoving()).toBeGreaterThan(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expectSkeleton(page)
+  expect(await countMoving()).toBe(0)
+})
+
+for (const { name, address, move, title } of [
+  {
+    name: '첫 검색',
+    address: '/',
+    move: (page: Page) => search(page, '고양이'),
+    title: '고양이 1권',
+  },
+  {
+    name: '새 검색어',
+    address: '/?query=하루키',
+    move: (page: Page) => search(page, '고양이'),
+    title: '고양이 1권',
+  },
+  {
+    name: '처음 보는 페이지로 옮기기',
+    address: '/?query=하루키',
+    move: (page: Page) => getPageButton(page, '2페이지').click(),
+    title: '하루키 11권',
+  },
+  {
+    name: '다시 시도',
+    address: '/?query=오류',
+    move: (page: Page) => getRetryButton(page).click(),
+    title: '오류 1권',
+  },
+]) {
+  test(`SEARCH-17-11 ${name}의 결과가 바로 와도 스켈레톤이 0.5초는 보인다`, async ({
+    page,
+  }) => {
+    await mockBookList(page, (request, attempt) =>
+      request.query === '오류' && attempt === 1
+        ? createErrorReply(400, 'INVALID_REQUEST')
+        : createBooks({ ...request, totalCount: 21 }),
+    )
+    await page.clock.install({ time: RECEIVED_AT })
+    await page.goto(address)
+    await expect(
+      getEmptyText(page).or(getRetryButton(page)).or(getBook(page, '하루키 1권')),
+    ).toBeVisible()
+    await page.clock.pauseAt(RECEIVED_AT + 60_000)
+
+    await receiveReply(page, () => move(page))
+    await page.clock.runFor(499)
+    await expectSkeleton(page)
+
+    await page.clock.runFor(SETTLE_MS)
+    await expect(getBook(page, title)).toBeVisible()
+    await expect(getSkeletonRows(page)).toHaveCount(0)
+    await expect(getSearchingText(page)).toBeHidden()
+  })
+}
+
+test('SEARCH-17-12 바로 실패해도 스켈레톤이 0.5초는 보인 뒤 오류 문구가 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, () => createErrorReply(400, 'INVALID_REQUEST'))
+  await page.clock.install({ time: RECEIVED_AT })
+  await page.goto('/')
+  await expect(getEmptyText(page)).toBeVisible()
+  await page.clock.pauseAt(RECEIVED_AT + 60_000)
+
+  await receiveReply(page, () => search(page, '하루키'))
+  await page.clock.runFor(499)
+  await expectSkeleton(page)
+  await expect(getFailedText(page)).toBeHidden()
+
+  await page.clock.runFor(SETTLE_MS)
+  await expect(getFailedText(page)).toBeVisible()
+  await expect(getSkeletonRows(page)).toHaveCount(0)
+})
+
+test('SEARCH-17-13 이미 본 결과로 돌아가면 0.5초를 기다리지 않고, 다시 불러온 결과도 받는 대로 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request, attempt) =>
+    createBooks({ ...request, totalCount: attempt === 1 ? 21 : 35 }),
+  )
+  await page.clock.install({ time: RECEIVED_AT })
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await page.clock.pauseAt(RECEIVED_AT + 60_000)
+
+  await receiveReply(page, () => getPageButton(page, '1페이지').click())
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectClearBooks(page)
+  await page.clock.runFor(SETTLE_MS)
+  await expect(page.getByText('총 35건')).toBeVisible()
+
+  // 받은 지 5초가 지나지 않은 결과는 시간이 흐르지 않아도 보인다.
+  await getSearchInput(page).press('Enter')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSearchingText(page)).toBeHidden()
 })
 
 test('검색에 실패하면 검색 중과 건수가 보이지 않는다', async ({ page }) => {
@@ -389,7 +573,7 @@ test('SEARCH-03-1 SEARCH-03-10 페이지 번호를 누르면 결과를 기다리
   await getPageButton(page, '2페이지').click()
 
   await expectAtTop(page)
-  await expect(getBook(page, '하루키 1권')).toBeInViewport()
+  await expect(getSkeletonRows(page).first()).toBeInViewport()
 
   gate.open()
   await expect(getBook(page, '하루키 11권')).toBeInViewport()
@@ -476,7 +660,9 @@ test('SEARCH-03-7 2페이지가 마지막이라고 알리면 다음을 누를 �
   await expect(getPageButton(page, '3페이지')).toBeHidden()
 })
 
-test('SEARCH-03-8 누른 페이지에 책이 없으면 1페이지가 보인다', async ({ page }) => {
+test('SEARCH-03-8 누른 페이지에 책이 없으면 스켈레톤을 보여준 뒤 1페이지가 보인다', async ({
+  page,
+}) => {
   const gate = createGate()
   const requests = await mockBookList(page, async (request) => {
     if (request.page === 3) return { totalCount: 50, lastPage: 5, books: [] }
@@ -489,6 +675,8 @@ test('SEARCH-03-8 누른 페이지에 책이 없으면 1페이지가 보인다',
   await expect(page).not.toHaveURL(/page=/)
   await expectCurrentPage(page, 1)
   await expect(getSearchingText(page)).toBeVisible()
+  await expectSkeleton(page)
+  await expect(page.getByText('총 50건')).toBeVisible()
   await expect(getEmptyText(page)).toBeHidden()
 
   gate.open()
@@ -551,7 +739,7 @@ test('SEARCH-04-1 2페이지에서 새로고침하면 같은 검색어의 2페�
   await expectCurrentPage(page, 2)
 })
 
-test('SEARCH-17-1 페이지를 옮기는 동안 기존 목록과 총 건수가 그대로 보이고 검색 중은 화면 낭독기에만 알린다', async ({
+test('SEARCH-17-6 처음 보는 페이지로 옮기는 동안 보던 책 대신 스켈레톤이 보이고 총 건수와 페이지 번호는 그대로다', async ({
   page,
 }) => {
   const gate = createGate()
@@ -562,15 +750,21 @@ test('SEARCH-17-1 페이지를 옮기는 동안 기존 목록과 총 건수가 �
   await page.goto('/?query=하루키')
   await expect(page.getByText('총 21건')).toBeVisible()
   const countMissedCount = await watchText(page, '총 21건')
+  const pageNumbers = await getPagination(page).getByRole('button').allTextContents()
   await getPageButton(page, '2페이지').click()
 
   await expect(page.getByRole('status').filter({ hasText: '검색 중…' })).toBeAttached()
   await expectSearchingOnScreen(page, false)
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  // 같은 말을 화면 낭독기에 두 번 알리지 않는다.
+  await expect(getSearchingText(page)).toHaveCount(1)
+  await expectSkeleton(page)
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expect(getPagination(page).getByRole('button')).toHaveText(pageNumbers)
   await expectCurrentPage(page, 2)
 
   gate.open()
   await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSkeletonRows(page)).toHaveCount(0)
   await expect(getSearchingText(page)).toBeHidden()
   expect(await countMissedCount()).toBe(0)
 })
@@ -601,6 +795,33 @@ test('SEARCH-17-5 이미 본 결과로 돌아와 다시 불러오는 동안에�
   await expect(page.getByText('총 21건')).toBeVisible()
 })
 
+test('SEARCH-17-8 5초가 지난 뒤 이미 본 페이지로 돌아오면 다시 불러오는 동안 책이 흐려지지 않고 그대로 보인다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  const requests = await mockBookList(page, async (request, attempt) => {
+    if (attempt > 1) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await getPageButton(page, '1페이지').click()
+  await expect(getSearchingText(page)).toBeAttached()
+  await expectSearchingOnScreen(page, false)
+  await expect(getSearchingText(page)).toHaveCount(1)
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectClearBooks(page)
+
+  gate.open()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expectClearBooks(page)
+  expect(requests.map((request) => request.page)).toEqual([1, 2, 1])
+})
+
 test('SEARCH-17-3 5초 안에 본 페이지로 돌아가면 검색 중 없이 바로 보인다', async ({
   page,
 }) => {
@@ -627,6 +848,23 @@ test('APP-08-1 마지막이 3페이지인데 주소가 99이면 3페이지가 �
   await page.goto('/?query=하루키&page=99')
   await expect(getBook(page, '하루키 21권')).toBeVisible()
   await expectCurrentPage(page, 3)
+})
+
+test('마지막 페이지를 넘긴 주소로 접속하면 책보다 총 건수와 페이지 번호가 먼저 보이고 목록 자리는 스켈레톤이다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request) => {
+    if (request.page === 3) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/?query=하루키&page=99')
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expectCurrentPage(page, 3)
+  await expectSkeleton(page)
+
+  gate.open()
+  await expect(getBook(page, '하루키 21권')).toBeVisible()
 })
 
 test('APP-08-2 주소의 페이지 번호가 0이거나 글자이면 1페이지가 보인다', async ({

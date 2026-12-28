@@ -5,6 +5,7 @@ import { useBookListQuery } from '@/features/book/search/hooks/queries'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
 import { BookList } from './BookList'
+import { BookListSkeleton } from './BookListSkeleton'
 import { EmptyResult } from './EmptyResult'
 import { ResultCount } from './ResultCount'
 import { SearchError } from './SearchError'
@@ -25,19 +26,19 @@ export const SearchResult = ({
 }: SearchResultProps) => {
   const {
     data,
-    summary,
     page,
     isReceived,
     isSearching,
     isCountLoading,
+    isListLoading,
     isEmpty,
     isFailed,
     error,
     retry,
   } = useBookListQuery(condition)
-  const hasBooks = data !== undefined && data.books.length > 0
+  const hasBooks = !isListLoading && data !== undefined && data.books.length > 0
   // 건수만 따로 꺼내야 페이지를 옮길 때 건수 자리를 다시 그리지 않는다.
-  const totalCount = summary?.totalCount
+  const totalCount = data?.totalCount
   const isAddressWrong =
     isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
@@ -61,15 +62,16 @@ export const SearchResult = ({
       />
       {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. (SEARCH-17) */}
       <p role='status' className='sr-only'>
-        {isSearching && summary && '검색 중…'}
+        {isSearching && !isCountLoading && '검색 중…'}
       </p>
       {isFailed && <SearchError error={error} onRetry={retry} />}
-      {hasBooks && <BookList books={data.books} isStale={isSearching} />}
+      {isListLoading && <BookListSkeleton />}
+      {hasBooks && <BookList books={data.books} />}
       {isEmpty && <EmptyResult />}
-      {summary && !isEmpty && summary.lastPage > 1 && (
+      {data && !isEmpty && data.lastPage > 1 && (
         <Pagination
           page={page}
-          lastPage={summary.lastPage}
+          lastPage={data.lastPage}
           onPageChange={handlePageChange}
           className='mt-40'
         />

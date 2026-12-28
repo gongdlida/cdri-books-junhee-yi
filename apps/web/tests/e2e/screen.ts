@@ -17,6 +17,28 @@ export const getBooks = (page: Page) => getBookList(page).getByRole('listitem')
 export const getBook = (page: Page, title: string) =>
   page.getByRole('heading', { name: title, exact: true })
 
+/** 스켈레톤은 화면 낭독기가 읽지 않는, 글자 없는 줄이다. */
+export const getSkeletonRows = (page: Page) =>
+  page
+    .getByRole('main')
+    .getByRole('listitem', { includeHidden: true })
+    .filter({ hasNotText: /\S/ })
+
+/** 스켈레톤만 보이고 책은 한 권도 보이지 않는지 확인한다. */
+export const expectSkeleton = async (page: Page) => {
+  await expect(getSkeletonRows(page)).toHaveCount(10)
+  await expect(getSkeletonRows(page).first()).toBeVisible()
+  // 화면 낭독기가 읽는 줄이 없어야 한다.
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(0)
+}
+
+/** 책이 흐려지지 않고 보이고, 스켈레톤은 없는지 확인한다. */
+export const expectClearBooks = async (page: Page) => {
+  await expect(getBookList(page)).toBeVisible()
+  await expect(getBookList(page)).toHaveCSS('opacity', '1')
+  await expect(getSkeletonRows(page)).toHaveCount(0)
+}
+
 export const getEmptyText = (page: Page) => page.getByText('검색된 결과가 없습니다.')
 
 export const getSearchingText = (page: Page) => page.getByText('검색 중…')

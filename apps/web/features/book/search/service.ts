@@ -12,3 +12,10 @@ export const fetchBookList = ({ query, page }: BookListRequest, signal: AbortSig
   const params = new URLSearchParams({ query, page: String(page) })
   return bffClient.get<BookListResponse>(`/book/search/book-list?${params}`, { signal })
 }
+
+/** 요청이 먼저 끝나도 정한 시간이 지난 뒤에 성공이나 실패를 알린다. */
+export const waitAtLeast = async <T>(request: Promise<T>, minMs: number) => {
+  const timer = new Promise((resolve) => setTimeout(resolve, minMs))
+  await Promise.allSettled([request, timer])
+  return request
+}
