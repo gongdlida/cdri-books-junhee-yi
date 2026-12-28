@@ -229,6 +229,27 @@ test('FAV-02-1 FAV-02-2 찜한 시점의 금액이 보이고, 해제했다가 �
   await expect(getFavorite(page, 1)).toContainText('9,900원')
 })
 
+test('검색 결과의 출판사가 바뀌어도 찜한 책에는 찜한 시점의 출판사가 보이고, 새로고침하고 펼쳐도 같다', async ({
+  page,
+}) => {
+  let publisher = '민음사'
+  await mockBooks(page, () => ({ publisher }))
+  await addFavorites(page, 1)
+  const getPublisher = () => getFavorite(page, 1).getByText('민음사', { exact: true })
+  await expect(getPublisher()).toBeVisible()
+
+  publisher = '문학동네'
+  await openSearch(page)
+  await expect(getBooks(page).first().getByText('문학동네')).toBeVisible()
+  await openFavorites(page)
+  await expect(getPublisher()).toBeVisible()
+
+  await page.reload()
+  await expect(getPublisher()).toBeVisible()
+  await getFavorite(page, 1).getByRole('button', { name: '상세보기' }).click()
+  await expect(getPublisher()).toBeVisible()
+})
+
 test('FAV-03-1 브라우저를 다시 열어도 찜한 책이 남아 있다', async ({
   baseURL,
 }, testInfo) => {
@@ -502,6 +523,7 @@ for (const width of [390, 320]) {
 
     await mockBooks(page, () => ({
       authors: ['Pneumonoultramicroscopicsilicovolcanoconiosis'],
+      publisher: 'Pneumonoultramicroscopicsilicovolcanoconiosis',
     }))
     await addFavorites(page, 11)
     await getFavorite(page, 11).getByRole('button', { name: '상세보기' }).click()
