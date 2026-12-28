@@ -58,8 +58,12 @@ export const expectCurrentPage = (page: Page, number: number) =>
 export const getFailedText = (page: Page) =>
   page.getByText('검색 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요')
 
+/** 오류 화면의 버튼이다. 토스트에도 이름이 같은 버튼이 있어 본문에서만 찾는다. */
 export const getRetryButton = (page: Page) =>
-  page.getByRole('button', { name: '다시 시도' })
+  page.getByRole('main').getByRole('button', { name: '다시 시도' })
+
+export const getToast = (page: Page) =>
+  page.getByRole('region', { name: '알림' }).getByRole('dialog')
 
 export const getBackButton = (page: Page) =>
   page.getByRole('button', { name: '뒤로 가기' })
