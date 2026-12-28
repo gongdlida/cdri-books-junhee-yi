@@ -4,6 +4,8 @@ import { openDatabase } from './openDatabase'
 type FavoriteBook = {
   id: string
   thumbnail: string
+  /** 원본 그림의 주소를 알 수 없으면 null이다 */
+  originalCover: string | null
   title: string
   authors: string[]
   contents: string
