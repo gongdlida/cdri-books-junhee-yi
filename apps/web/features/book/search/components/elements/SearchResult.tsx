@@ -1,13 +1,13 @@
-import { Pagination } from '@repo/ui/pagination'
-import { useEffect } from 'react'
-
+import { EMPTY_MESSAGE, RESULT_LABEL } from '@/features/book/search/constant'
 import { useBookListQuery } from '@/features/book/search/hooks/queries'
+import { BookCount } from '@/features/book/shared/components/elements/BookCount'
+import { BookList } from '@/features/book/shared/components/elements/BookList'
+import { BookPagination } from '@/features/book/shared/components/elements/BookPagination'
+import { EmptyBooks } from '@/features/book/shared/components/elements/EmptyBooks'
+import { usePageCorrection } from '@/features/book/shared/hooks/usePageCorrection'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
-import { BookList } from './BookList'
 import { BookListSkeleton } from './BookListSkeleton'
-import { EmptyResult } from './EmptyResult'
-import { ResultCount } from './ResultCount'
 import { SearchError } from './SearchError'
 
 interface SearchResultProps {
@@ -39,24 +39,18 @@ export const SearchResult = ({
   const hasBooks = !isListLoading && data !== undefined && data.books.length > 0
   // 건수만 따로 꺼내야 페이지를 옮길 때 건수 자리를 다시 그리지 않는다.
   const totalCount = data?.totalCount
-  const isAddressWrong =
-    isReceived && pageInAddress !== null && pageInAddress !== String(page)
 
-  useEffect(() => {
-    if (isAddressWrong) onPageCorrect(page)
-  }, [isAddressWrong, onPageCorrect, page])
-
-  const handlePageChange = (nextPage: number) => {
-    // 현재 페이지를 다시 눌러도 방문 기록을 늘리지 않는다.
-    if (nextPage !== page) onPageChange(nextPage)
-    const isMotionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: isMotionReduced ? 'instant' : 'smooth' })
-  }
+  usePageCorrection({
+    pageInAddress,
+    shownPage: isReceived ? page : undefined,
+    onPageCorrect,
+  })
 
   return (
     <div>
-      <ResultCount
-        isLoading={isCountLoading}
+      <BookCount
+        label={RESULT_LABEL}
+        loadingText={isCountLoading ? '검색 중…' : undefined}
         isFailed={isFailed}
         totalCount={totalCount}
       />
@@ -70,16 +64,16 @@ export const SearchResult = ({
       {hasBooks && (
         <BookList
           key={`${condition.target} ${page} ${condition.query}`}
+          label={RESULT_LABEL}
           books={data.books}
         />
       )}
-      {isEmpty && <EmptyResult />}
-      {data && !isEmpty && data.lastPage > 1 && (
-        <Pagination
+      {isEmpty && <EmptyBooks message={EMPTY_MESSAGE} />}
+      {data && !isEmpty && (
+        <BookPagination
           page={page}
           lastPage={data.lastPage}
-          onPageChange={handlePageChange}
-          className='mt-40'
+          onPageChange={onPageChange}
         />
       )}
     </div>

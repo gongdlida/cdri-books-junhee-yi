@@ -3,6 +3,10 @@ import type { ErrorCode } from '@/server/common/contract'
 
 import type { SearchFailure } from './type'
 
+export const RESULT_LABEL = '도서 검색 결과'
+
+export const EMPTY_MESSAGE = '검색된 결과가 없습니다.'
+
 /** 주소에 넣을 수 있는 페이지 번호의 최댓값 */
 export const MAX_PAGE = 50
 

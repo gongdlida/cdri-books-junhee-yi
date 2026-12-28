@@ -3,12 +3,14 @@ import { FavoriteButton } from '@/features/book/shared/components/elements/Favor
 import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookListProps {
+  /** 화면 낭독기가 읽는 목록의 이름 */
+  label: string
   books: Book[]
 }
 
-export const BookList = ({ books }: BookListProps) => {
+export const BookList = ({ label, books }: BookListProps) => {
   return (
-    <ul aria-label='도서 검색 결과' className='mt-36'>
+    <ul aria-label={label} className='mt-36'>
       {books.map((book) => (
         <BookItem
           key={book.id}

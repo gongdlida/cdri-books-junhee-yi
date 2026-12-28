@@ -5,7 +5,9 @@ import type { Book } from '@/server/book/search/book-list/contract'
 
 import { createBooks, createBrokenReply, mockBookList } from './book-list-api'
 import { FAVORITE_EMPTY, FAVORITE_RED, WHITE } from './color'
+import { breakReading, slowDownOpening, slowDownSaving } from './favorite-storage'
 import {
+  expectFavorite,
   expectHistory,
   getBook,
   getBooks,
@@ -36,9 +38,6 @@ const getHeart = (page: Page, order: number) =>
 
 const getHearts = (page: Page) => getBooks(page).getByRole('button', { name: '찜하기' })
 
-const expectFavorite = (heart: Locator, expected: boolean) =>
-  expect(heart).toHaveAttribute('aria-pressed', String(expected))
-
 /** 적은 순번의 책만 찜했는지 확인한다. */
 const expectFavorites = async (page: Page, orders: number[]) => {
   for (const order of Array.from({ length: 10 }, (_, index) => index + 1)) {
@@ -57,60 +56,6 @@ const watchHeart = async (heart: Locator) => {
   })
   return () => seen.jsonValue()
 }
-
-type Failure = { method: 'put' | 'delete'; bookKey: string }
-
-/** 찜의 저장이 0.3초 뒤에 끝나게 한다. failures에 적은 저장은 한 번씩 실패한다. */
-const slowDownSaving = (page: Page, failures: Failure[] = []) =>
-  page.addInitScript((remaining) => {
-    const delay = (target: EventTarget, types: string[]) => {
-      for (const type of types) {
-        target.addEventListener(type, (event) => {
-          if (!event.isTrusted) return
-          event.stopImmediatePropagation()
-          setTimeout(() => target.dispatchEvent(new Event(type)), 300)
-        })
-      }
-    }
-
-    const open = IDBDatabase.prototype.transaction
-    IDBDatabase.prototype.transaction = function (...args) {
-      const transaction = open.apply(this, args)
-      const isSaving = transaction.objectStoreNames.contains('favorites')
-      if (isSaving && transaction.mode === 'readwrite') {
-        delay(transaction, ['complete', 'abort'])
-      }
-      return transaction
-    }
-
-    const failOnce = (
-      request: IDBRequest,
-      transaction: IDBTransaction,
-      { method, bookKey }: Failure,
-    ) => {
-      const index = remaining.findIndex(
-        (failure) => failure.method === method && failure.bookKey === bookKey,
-      )
-      if (index === -1) return
-      remaining.splice(index, 1)
-      delay(request, ['success', 'error'])
-      transaction.abort()
-    }
-
-    const put = IDBObjectStore.prototype.put
-    IDBObjectStore.prototype.put = function (...args) {
-      const request = put.apply(this, args)
-      failOnce(request, this.transaction, { method: 'put', bookKey: args[0].bookKey })
-      return request
-    }
-    const remove = IDBObjectStore.prototype.delete
-    IDBObjectStore.prototype.delete = function (...args) {
-      const request = remove.apply(this, args)
-      const bookKey = Array.isArray(args[0]) ? String(args[0][1]) : ''
-      failOnce(request, this.transaction, { method: 'delete', bookKey })
-      return request
-    }
-  }, failures)
 
 /** 저장이 모두 끝나고 저장된 값을 다시 읽을 만큼 기다린다. 저장 한 번은 0.3초가 걸린다. */
 const waitForSaves = (page: Page, count: number) => page.waitForTimeout(300 * count + 300)
@@ -301,17 +246,8 @@ test('COMMON-12-2 찜한 책인지 읽기 전에는 하트가 없고, 찜한 책
   await getHeart(page, 1).click()
   await expectFavorite(getHeart(page, 1), true)
 
+  await slowDownOpening(page)
   await page.addInitScript(() => {
-    const open = IDBFactory.prototype.open
-    IDBFactory.prototype.open = function (...args) {
-      const request = open.apply(this, args)
-      request.addEventListener('success', (event) => {
-        if (!event.isTrusted) return
-        event.stopImmediatePropagation()
-        setTimeout(() => request.dispatchEvent(new Event('success')), 1500)
-      })
-      return request
-    }
     // 첫 책의 하트가 화면에 보인 상태를 모두 모은다.
     const seen = new Set<string | null>()
     new MutationObserver(() => {
@@ -327,20 +263,6 @@ test('COMMON-12-2 찜한 책인지 읽기 전에는 하트가 없고, 찜한 책
   await expectFavorites(page, [1])
   expect(await page.evaluate('window.readSeenHearts()')).toEqual(['true'])
 })
-
-/** 찜을 읽는 것만 앞에서부터 count번 실패하게 한다. 저장은 된다. */
-const breakReading = (page: Page, count: number) =>
-  page.addInitScript((max) => {
-    const getAll = IDBIndex.prototype.getAll
-    let failed = 0
-    IDBIndex.prototype.getAll = function (...args) {
-      if (this.objectStore.name === 'favorites' && failed < max) {
-        failed += 1
-        throw new Error('찜을 읽을 수 없습니다.')
-      }
-      return getAll.apply(this, args)
-    }
-  }, count)
 
 test('COMMON-12-3 저장소를 열지 못해 찜한 책인지 읽지 못해도 검색 결과와 빈 하트가 보이고, 눌러도 오류가 나지 않는다', async ({
   page,

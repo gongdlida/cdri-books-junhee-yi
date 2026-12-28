@@ -10,6 +10,12 @@ export const getSalePrice = ({ price, salePrice }: Pick<Book, 'price' | 'salePri
 
 export const formatPrice = (price: number) => `${formatNumber(price)}원`
 
+/** 1보다 작거나 숫자가 아닌 페이지 번호는 1로 본다. (APP-08) */
+export const parsePageNumber = (value: string | null) => {
+  const page = Number(value)
+  return Number.isInteger(page) && page >= 1 ? page : 1
+}
+
 export const createFavorite = (book: Book, favoritedAt: number): Favorite => ({
   userId: GUEST_USER_ID,
   bookKey: book.id,

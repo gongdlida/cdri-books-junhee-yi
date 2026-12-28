@@ -3,18 +3,19 @@
 import { useRef } from 'react'
 import type { ComponentProps } from 'react'
 
+import { EMPTY_MESSAGE, RESULT_LABEL } from '@/features/book/search/constant'
 import { useAddSearchKeywordMutation } from '@/features/book/search/hooks/mutations'
 import { useRefreshBookListQuery } from '@/features/book/search/hooks/queries'
 import { useSearchAddress } from '@/features/book/search/hooks/useSearchAddress'
 import { isSameSearch } from '@/features/book/search/transform'
+import { BookCount } from '@/features/book/shared/components/elements/BookCount'
+import { EmptyBooks } from '@/features/book/shared/components/elements/EmptyBooks'
 import type {
   BookListRequest,
   SearchTarget,
 } from '@/server/book/search/book-list/contract'
 
 import { DetailSearch } from './DetailSearch'
-import { EmptyResult } from './EmptyResult'
-import { ResultCount } from './ResultCount'
 import { SearchBar } from './SearchBar'
 import { SearchResult } from './SearchResult'
 
@@ -71,8 +72,8 @@ export const SearchContent = () => {
       </div>
       {query === '' ? (
         <>
-          <ResultCount isLoading={false} isFailed={false} totalCount={0} />
-          <EmptyResult />
+          <BookCount label={RESULT_LABEL} isFailed={false} totalCount={0} />
+          <EmptyBooks message={EMPTY_MESSAGE} />
         </>
       ) : (
         <SearchResult
