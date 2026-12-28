@@ -32,7 +32,14 @@ features/
 - 도메인 폴더 바로 아래에는 화면 폴더와 `shared`만 둔다.
 - `components` 바로 아래에는 `index.tsx`와 `elements/`만 둔다.
 - 컴포넌트 파일의 이름은 컴포넌트와 같게 짓고 대문자로 시작한다. 예) `elements/SearchBar.tsx`
-- 컴포넌트의 모양을 cva로 나누면 컴포넌트를 폴더로 만들고, 컴포넌트는 `index.tsx`에, cva는 variants 파일에 둔다. 폴더의 이름은 컴포넌트와 같게 하고, 폴더에는 이 두 파일만 둔다. variants 파일의 이름은 소문자로 시작한다. 예) `elements/BookItem/index.tsx`, `elements/BookItem/bookItem.variants.ts`
+- 컴포넌트의 모양을 cva로 나누면 컴포넌트를 폴더로 만들고, 컴포넌트는 `index.tsx`에, cva는 variants 파일에 둔다. 폴더의 이름은 컴포넌트와 같게 하고, 폴더에는 이 두 파일만 둔다. variants 파일의 이름은 소문자로 시작한다. 예)
+
+  ```
+  Button/
+  ├── index.tsx
+  └── button.variants.ts
+  ```
+
 - `shared`에는 두 화면 이상에서 실제로 쓰는 것만 둔다.
 - `common`은 각 기능이 가져다 쓰고, `shell`은 `app`이 화면 바깥에 놓는다.
 - 기능 폴더, `shared`, `common`은 `shell`을 가져오지 않는다. `shell`은 `features`에서 `common`만 가져온다.
