@@ -12,7 +12,7 @@ const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   return meta.is_end && documents.length > 0 ? Math.min(page, lastPage) : lastPage
 }
 
-/** (D-17) */
+/** ISBN13이 없으면 ISBN10, 둘 다 없으면 도서 링크를 쓴다. (D-17) */
 const createBookId = ({ isbn, url }: KakaoBook) => {
   const isbns = isbn.split(' ')
   return (

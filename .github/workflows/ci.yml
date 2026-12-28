@@ -1,9 +1,8 @@
 name: CI
 
+# PR 본문을 읽는 check:specs는 specs.yml에서 실행한다.
 on:
   pull_request:
-    # 본문의 `기능 번호`를 고쳐도 다시 확인한다.
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -11,13 +10,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # main에서는 새 병합이 앞의 검사를 취소하지 않게 실행마다 나눈다.
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,7 +29,44 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web exec playwright install --with-deps chromium
-      - run: pnpm check
+      - run: pnpm check:code
+
+  select-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # main이나 병합하기 전과 비교한다.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - id: select
+        run: node scripts/select-e2e.mjs
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          # PR에 커밋을 더 올려도 before가 있어, 비우고 main과 비교한다.
+          BASE: ${{ github.event_name == 'push' && github.event.before || '' }}
+
+  e2e:
+    needs: select-e2e
+    # 앞의 작업이 실패해 답이 없으면 실행한다.
+    if: ${{ !cancelled() && needs.select-e2e.outputs.run != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm check:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
