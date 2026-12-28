@@ -10,6 +10,7 @@ export const bookSchema = z.object({
   thumbnail: linkSchema,
   title: textSchema,
   authors: z.array(z.string()).refine((names) => names.some((name) => name.trim())),
+  publisher: textSchema,
   contents: textSchema,
   price: z.number().positive(),
   url: linkSchema,

@@ -77,6 +77,7 @@ export const createBooks = ({ query, page, totalCount }: BooksOptions) => {
       thumbnail: '/empty-book.png',
       originalCover: null,
       authors: ['무라카미 하루키', '양억관'],
+      publisher: '민음사',
       contents: `${query} ${start + index + 1}권의 책 소개`,
       price: 16000,
       salePrice: 13300,

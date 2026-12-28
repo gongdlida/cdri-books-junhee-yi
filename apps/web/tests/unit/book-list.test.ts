@@ -11,7 +11,8 @@ const createDocument = (number: number) => ({
   price: 16000,
   sale_price: 14400,
   url: `https://example.com/${number}`,
-  publisher: '화면에 쓰지 않는 값',
+  publisher: '출판사',
+  datetime: '화면에 쓰지 않는 값',
 })
 
 const createKakaoBody = ({
@@ -74,6 +75,7 @@ describe('책 목록', () => {
             originalCover: null,
             title: '책 1',
             authors: ['저자'],
+            publisher: '출판사',
             contents: '책 소개',
             price: 16000,
             salePrice: 14400,
@@ -145,7 +147,7 @@ describe('책 목록', () => {
         (value) => ({ field, value }),
       ),
     ),
-    ...['title', 'contents'].flatMap((field) =>
+    ...['title', 'publisher', 'contents'].flatMap((field) =>
       [undefined, null, '', ' ', 3].map((value) => ({ field, value })),
     ),
     ...[undefined, null, [], ['', ' '], '저자', ['저자', 3]].map((value) => ({
@@ -216,6 +218,7 @@ describe('뺀 책의 로그', () => {
           createDocument(1),
           { ...createDocument(2), price: 0, contents: '\n' },
           { ...createDocument(3), isbn: ' ', authors: ['저자', 3] },
+          { ...createDocument(4), publisher: ' ' },
           '책이 아닌 값',
         ],
       }),
@@ -225,7 +228,7 @@ describe('뺀 책의 로그', () => {
     expect(body.books).toHaveLength(1)
     const reason = expect.stringMatching(/./)
     expect(readDropped()).toEqual({
-      summary: 'kakao upstream=200 dropped=3',
+      summary: 'kakao upstream=200 dropped=4',
       query: '하루키',
       dropped: [
         {
@@ -240,6 +243,11 @@ describe('뺀 책의 로그', () => {
           title: '책 3',
           isbn: ' ',
           issues: [{ field: 'authors.1', value: 3, reason }],
+        },
+        {
+          title: '책 4',
+          isbn: '8972751004 9788972751004',
+          issues: [{ field: 'publisher', value: ' ', reason }],
         },
         { issues: [{ field: '', value: '책이 아닌 값', reason }] },
       ],

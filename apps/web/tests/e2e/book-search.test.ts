@@ -359,7 +359,7 @@ test('SEARCH-17-2 SEARCH-17-7 첫 검색 중에는 검색 중과 스켈레톤이
   await expect(getSkeletonRows(page)).toHaveCount(0)
 })
 
-test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목과 저자 자리에 회색 막대가 보인다', async ({
+test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목, 저자, 출판사 자리에 회색 막대가 보인다', async ({
   page,
 }) => {
   await mockBookList(page, () => createPendingReply())
@@ -375,10 +375,10 @@ test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목과 저자 자리�
     ),
   )
   const bar = { color: LIGHT_GREY, isVisible: true }
-  expect(rows).toEqual(Array.from({ length: 10 }, () => [bar, bar]))
+  expect(rows).toEqual(Array.from({ length: 10 }, () => [bar, bar, bar]))
 })
 
-for (const width of [1440, 390]) {
+for (const width of [1440, 390, 320]) {
   test(`화면 폭 ${width}px에서 제목이 한 줄인 책으로 바뀌어도 페이지 번호가 움직이지 않는다`, async ({
     page,
   }) => {
