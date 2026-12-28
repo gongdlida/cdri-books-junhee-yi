@@ -8,8 +8,10 @@ export const buttonVariants = cva(
         primary: 'bg-primary text-inverse',
         secondary: 'bg-secondary text-secondary',
         outline: 'border border-secondary text-subtitle',
+        text: 'text-subtitle',
       },
       size: {
+        xs: 'min-h-24 min-w-24 text-body-md-regular',
         sm: 'min-h-control-sm px-10 text-body-sm-regular',
         md: 'min-h-control-md px-20 text-body-md-regular',
       },
