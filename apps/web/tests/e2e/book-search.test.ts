@@ -923,3 +923,39 @@ test('APP-08-5 검색하거나 2페이지에서 1페이지로 옮기면 주소�
   await expect(getBook(page, '하루키 1권')).toBeVisible()
   await expect(page).toHaveURL(/page=1$/)
 })
+
+test('페이지 번호가 없는 주소로 접속하면 1페이지가 보이고 주소와 방문 기록은 그대로다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+  await page.goto('/?query=하루키')
+  const address = page.url()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expectCurrentPage(page, 1)
+  await expect(page).toHaveURL(address)
+
+  await page.goBack()
+  await expect(page).toHaveURL('/')
+  await expect(getEmptyText(page)).toBeVisible()
+})
+
+test('페이지 번호가 없는 주소에서 현재 페이지 번호를 다시 누르고 같은 검색어로 다시 검색해도 방문 기록이 늘지 않는다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+  await page.goto('/?query=하루키')
+  const address = page.url()
+  await getPageButton(page, '1페이지').click()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page).toHaveURL(address)
+
+  await getSearchInput(page).press('Enter')
+  await expect(page).toHaveURL(/page=1$/)
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  await page.goBack()
+  await expect(page).toHaveURL('/')
+  await expect(getEmptyText(page)).toBeVisible()
+})
