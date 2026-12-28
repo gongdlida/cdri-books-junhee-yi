@@ -1,5 +1,5 @@
 import { Button, buttonVariants } from '@repo/ui/button'
-import { ArrowIcon } from '@repo/ui/icons/arrow-icon'
+import { ArrowIcon } from '@repo/ui/icons/arrowIcon'
 import { useState } from 'react'
 
 import { formatPrice, getSalePrice } from '@/features/book/shared/transform'
