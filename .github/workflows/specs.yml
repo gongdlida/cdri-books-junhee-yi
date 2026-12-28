@@ -1,0 +1,32 @@
+name: Specs
+
+# 본문의 `기능 번호`를 고치면 이 검사만 다시 실행한다. ci.yml에 두면 본문을 고쳐도 앞의 실패가 남는다.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # main에서는 새 병합이 앞의 검사를 취소하지 않게 실행마다 나눈다.
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  specs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # main의 테스트와 비교한다.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/check-specs.mjs
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
