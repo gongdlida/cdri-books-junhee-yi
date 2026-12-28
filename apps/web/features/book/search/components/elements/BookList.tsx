@@ -1,5 +1,5 @@
 import { BookItem } from '@/features/book/shared/components/elements/BookItem'
-import { FavoriteButton } from '@/features/book/shared/components/elements/FavoriteButton/FavoriteButton'
+import { FavoriteButton } from '@/features/book/shared/components/elements/FavoriteButton'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookListProps {
