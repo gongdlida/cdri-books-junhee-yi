@@ -1,9 +1,9 @@
 import 'server-only'
 
-import type { KakaoBookSearch } from '@/server/upstream/kakao/schema'
+import type { KakaoBook, KakaoBookSearch } from '@/server/upstream/kakao/schema'
 
 import { MAX_PAGE, PAGE_SIZE } from './constant'
-import type { BookListResponse } from './contract'
+import type { Book, BookListResponse } from './contract'
 
 const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   const calculated = Math.ceil(meta.total_count / PAGE_SIZE)
@@ -12,15 +12,31 @@ const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   return meta.is_end && documents.length > 0 ? Math.min(page, lastPage) : lastPage
 }
 
+/** ISBN13, ISBN10, 도서 링크 순서로 있는 것을 쓴다. (D-17) */
+const createBookId = ({ isbn, url }: KakaoBook) => {
+  const isbns = isbn.split(' ')
+  return (
+    isbns.find(({ length }) => length === 13) ??
+    isbns.find(({ length }) => length === 10) ??
+    url
+  )
+}
+
+const createBook = (book: KakaoBook): Book => ({
+  id: createBookId(book),
+  thumbnail: book.thumbnail,
+  title: book.title,
+  authors: book.authors,
+  price: book.price,
+  salePrice: book.sale_price,
+  url: book.url,
+})
+
 export const createBookListResponse = (
   result: KakaoBookSearch,
   page: number,
 ): BookListResponse => ({
   totalCount: result.meta.total_count,
   lastPage: getLastPage(result, page),
-  books: result.documents.map(({ url, title, authors }, index) => ({
-    id: url ?? `${page}-${index}`,
-    title,
-    authors,
-  })),
+  books: result.documents.map(createBook),
 })

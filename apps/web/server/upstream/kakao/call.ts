@@ -5,7 +5,7 @@ import { createHttpClient, HttpError, ParseError, TimeoutError } from '@repo/htt
 import { BffError } from '@/server/common/error'
 import { logDropped } from '@/server/common/log'
 
-import { bookSchema, bookSearchSchema, errorSchema } from './schema'
+import { bookSchema, bookSearchSchema, errorSchema, isbnSchema } from './schema'
 import type { KakaoBook, KakaoBookSearch } from './schema'
 
 type BookSearchParams = {
@@ -47,15 +47,25 @@ const convertError = (error: unknown) => {
   return new BffError('UPSTREAM_FAILED', options)
 }
 
-const pickValidBooks = (documents: unknown[]): KakaoBook[] => {
-  const results = documents.map((document) => bookSchema.safeParse(document))
+const pickValidBooks = (documents: unknown[], query: string): KakaoBook[] => {
+  const results = documents.map((document) =>
+    bookSchema.safeParse(document, { reportInput: true }),
+  )
   const books = results.flatMap(({ data }) => data ?? [])
-  const issues = results.flatMap(({ error }) => error?.issues ?? [])
+  const dropped = results.flatMap(({ error }, index) =>
+    error
+      ? {
+          isbn: isbnSchema.safeParse(documents[index]).data?.isbn,
+          issues: error.issues.map(({ path, input, message }) => ({
+            field: path.join('.'),
+            value: input,
+            reason: message,
+          })),
+        }
+      : [],
+  )
 
-  if (books.length < documents.length) {
-    const fields = issues.map(({ path: [field = '-'] }) => String(field))
-    logDropped('kakao', documents.length - books.length, fields)
-  }
+  if (dropped.length > 0) logDropped('kakao', query, dropped)
   // 빈 목록으로 내려주면 결과가 없는 것처럼 보인다.
   if (documents.length > 0 && books.length === 0) {
     throw new BffError('UPSTREAM_FAILED', { upstreamStatus: 200 })
@@ -86,5 +96,5 @@ export const searchBooks = async ({
     })
   }
   const { meta, documents } = result.data
-  return { meta, documents: pickValidBooks(documents) }
+  return { meta, documents: pickValidBooks(documents, query) }
 }

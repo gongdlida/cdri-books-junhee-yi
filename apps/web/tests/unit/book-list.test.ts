@@ -5,8 +5,13 @@ import { GET } from '@/app/api/book/search/book-list/route'
 const createDocument = (number: number) => ({
   title: `책 ${number}`,
   authors: ['저자'],
+  contents: '책 소개',
+  isbn: `897275${1000 + number} 978897275${1000 + number}`,
+  thumbnail: `https://example.com/${number}.jpg`,
+  price: 16000,
+  sale_price: 14400,
   url: `https://example.com/${number}`,
-  contents: '화면에 쓰지 않는 값',
+  publisher: '화면에 쓰지 않는 값',
 })
 
 const createKakaoBody = ({
@@ -62,7 +67,17 @@ describe('책 목록', () => {
       body: {
         totalCount: 25,
         lastPage: 3,
-        books: [{ id: 'https://example.com/1', title: '책 1', authors: ['저자'] }],
+        books: [
+          {
+            id: '9788972751001',
+            thumbnail: 'https://example.com/1.jpg',
+            title: '책 1',
+            authors: ['저자'],
+            price: 16000,
+            salePrice: 14400,
+            url: 'https://example.com/1',
+          },
+        ],
       },
     })
     const [url, init] = kakao.mock.calls[0] ?? []
@@ -74,34 +89,59 @@ describe('책 목록', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('KakaoAK test-key')
   })
 
-  test('정보가 잘못된 책은 그 책만 빠진다', async () => {
+  test.each([
+    { name: 'ISBN이 둘 다 있으면 ISBN13', isbn: '8972751001 9788972751001' },
+    { name: 'ISBN13이 먼저 와도 ISBN13', isbn: '9788972751001 8972751001' },
+    { name: 'ISBN10만 있으면 ISBN10', isbn: '897275100X', id: '897275100X' },
+    { name: 'ISBN이 비어 있으면 도서 링크', isbn: '', id: 'https://example.com/1' },
+    { name: 'ISBN이 없으면 도서 링크', isbn: undefined, id: 'https://example.com/1' },
+  ])('같은 책의 기준은 $name이다', async ({ isbn, id = '9788972751001' }) => {
+    mockKakao(createKakaoBody({ documents: [{ ...createDocument(1), isbn }] }))
+    const { body } = await requestBookList()
+    expect(body.books).toMatchObject([{ id }])
+  })
+
+  test.each([
+    ...['thumbnail', 'url'].flatMap((field) =>
+      [undefined, null, '', ' ', 3, 'example.com/1', 'ftp://example.com/1'].map(
+        (value) => ({ field, value }),
+      ),
+    ),
+    ...['title', 'contents'].flatMap((field) =>
+      [undefined, null, '', ' ', 3].map((value) => ({ field, value })),
+    ),
+    ...[undefined, null, [], ['', ' '], '저자', ['저자', 3]].map((value) => ({
+      field: 'authors',
+      value,
+    })),
+    ...[undefined, null, 0, -1, '16000'].map((value) => ({ field: 'price', value })),
+  ])('COMMON-18-1 $field 값이 $value인 책은 그 책만 빠진다', async ({ field, value }) => {
     mockKakao(
       createKakaoBody({
-        documents: [createDocument(1), { title: 3 }, null, createDocument(4)],
+        documents: [
+          createDocument(1),
+          { ...createDocument(2), [field]: value },
+          createDocument(3),
+        ],
       }),
     )
 
     const { status, body } = await requestBookList()
     expect(status).toBe(200)
-    expect(body.books.map(({ title }: { title: string }) => title)).toEqual([
-      '책 1',
-      '책 4',
-    ])
+    expect(body.totalCount).toBe(25)
+    expect(body.books).toMatchObject([{ title: '책 1' }, { title: '책 3' }])
   })
 
-  test('링크가 없거나 잘못된 책도 빼지 않고, 서로 다른 id를 준다', async () => {
-    const book = { title: '책', authors: ['저자'] }
-    mockKakao(
-      createKakaoBody({
-        documents: [createDocument(1), book, { ...book, url: '' }, { ...book, url: 3 }],
-      }),
-    )
-
-    const { status, body } = await requestBookList()
-    expect(status).toBe(200)
-    expect(body.books).toHaveLength(4)
-    expect(new Set(body.books.map(({ id }: { id: string }) => id)).size).toBe(4)
-  })
+  test.each([undefined, null, '14400'])(
+    'COMMON-18-2 할인가만 %s인 책은 빠지지 않고, 아무것도 남기지 않는다',
+    async (sale_price) => {
+      mockKakao(createKakaoBody({ documents: [{ ...createDocument(1), sale_price }] }))
+      const { body } = await requestBookList()
+      expect(body.books).toMatchObject([{ title: '책 1', salePrice: null }])
+      expect(warn).not.toHaveBeenCalled()
+      expect(log).not.toHaveBeenCalled()
+    },
+  )
 
   test('받은 책의 정보가 모두 잘못됐으면 빈 목록이 아니라 502를 준다', async () => {
     mockKakao(createKakaoBody({ documents: [{ title: 3 }, null] }))
@@ -121,47 +161,59 @@ describe('책 목록', () => {
 })
 
 describe('뺀 책의 로그', () => {
-  test('일부가 잘못됐으면 뺀 권수와 문제가 된 항목만 한 줄로 남긴다', async () => {
+  /** 한 줄에 적힌 기록을 읽는다. */
+  const readDropped = () => {
+    expect(warn).toHaveBeenCalledOnce()
+    const line = String(warn.mock.calls[0]?.[0])
+    expect(line).not.toContain('\n')
+    expect(line).not.toContain('test-key')
+    const [, summary, json = ''] = /^(.*?) (\{.*)$/.exec(line) ?? []
+    return { summary, ...JSON.parse(json) }
+  }
+
+  test('COMMON-18-3 책이 빠지면 검색어, isbn, 항목 이름, 원본 값, 사유를 한 줄로 남기고 API 키는 남기지 않는다', async () => {
     mockKakao(
       createKakaoBody({
         documents: [
           createDocument(1),
-          { title: '비밀제목', authors: '비밀저자' },
-          { title: '비밀제목', authors: ['비밀저자', 3] },
-          { title: '', authors: ['비밀저자'], contents: '비밀내용' },
-          '비밀내용',
+          { ...createDocument(2), price: 0, contents: '\n' },
+          { ...createDocument(3), isbn: ' ', authors: ['저자', 3] },
+          '책이 아닌 값',
         ],
       }),
     )
 
-    const { status, body } = await requestBookList('query=비밀검색어&page=1')
-    expect(status).toBe(200)
+    const { body } = await requestBookList('query=하루키&page=1')
     expect(body.books).toHaveLength(1)
-    expect(warn.mock.calls).toEqual([
-      ['kakao upstream=200 dropped=4 fields=authors,title,-'],
-    ])
+    const reason = expect.stringMatching(/./)
+    expect(readDropped()).toEqual({
+      summary: 'kakao upstream=200 dropped=3',
+      query: '하루키',
+      dropped: [
+        {
+          isbn: '8972751002 9788972751002',
+          issues: [
+            { field: 'contents', value: '\n', reason },
+            { field: 'price', value: 0, reason },
+          ],
+        },
+        { isbn: ' ', issues: [{ field: 'authors.1', value: 3, reason }] },
+        { issues: [{ field: '', value: '책이 아닌 값', reason }] },
+      ],
+    })
     expect(log).not.toHaveBeenCalled()
   })
 
-  test('모두 잘못됐으면 뺀 기록과 실패 로그를 함께 남긴다', async () => {
+  test('모두 빠지면 뺀 기록과 실패 로그를 함께 남기고, 실패 로그에는 검색어와 받은 값을 적지 않는다', async () => {
     mockKakao(createKakaoBody({ documents: [{ title: '비밀제목' }] }))
 
     expect(await requestBookList('query=비밀검색어&page=1')).toMatchObject({
       status: 502,
       body: { code: 'UPSTREAM_FAILED' },
     })
-    expect(warn.mock.calls).toEqual([['kakao upstream=200 dropped=1 fields=authors']])
+    expect(readDropped()).toMatchObject({ query: '비밀검색어' })
     expect(log).toHaveBeenCalledOnce()
     expect(String(log.mock.calls[0]?.[0])).not.toMatch(/비밀|test-key/)
-  })
-
-  test('저자가 빈 배열이거나 링크가 없는 책은 빼지 않고 아무것도 남기지 않는다', async () => {
-    mockKakao(createKakaoBody({ documents: [{ title: '책', authors: [] }] }))
-
-    const { body } = await requestBookList()
-    expect(body.books).toHaveLength(1)
-    expect(warn).not.toHaveBeenCalled()
-    expect(log).not.toHaveBeenCalled()
   })
 })
 

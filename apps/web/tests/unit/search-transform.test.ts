@@ -29,7 +29,15 @@ test('1페이지는 주소에 적지 않고, 특수 문자가 있어도 검색�
   expect(Object.fromEntries(params)).toEqual({ query: 'C++ & 100%', page: '3' })
 })
 
-const book = { id: '1', title: '책', authors: [] }
+const book = {
+  id: '1',
+  thumbnail: 'https://example.com/1.jpg',
+  title: '책',
+  authors: ['저자'],
+  price: 10000,
+  salePrice: null,
+  url: 'https://example.com/1',
+}
 
 test.each([
   { page: 2, lastPage: 4, books: [book], expected: 2 },
