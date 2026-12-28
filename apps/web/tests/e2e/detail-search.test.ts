@@ -381,6 +381,27 @@ test('상세 검색의 페이지 번호가 마지막을 넘으면 검색 조건�
   await expect(page).toHaveURL(/target=person&page=3$/)
 })
 
+test('상세 검색 결과에서 찜한 책은 다른 검색을 했다가 돌아와도 채워진 하트로 보인다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await page.goto('/')
+  const heart = getBooks(page).first().getByRole('button', { name: '찜하기' })
+  await searchDetail(page, '하루키')
+  await expect(getBook(page, '제목 하루키 1권')).toBeVisible()
+  await expect(heart).toHaveAttribute('aria-pressed', 'false')
+  await heart.click()
+  await expect(heart).toHaveAttribute('aria-pressed', 'true')
+
+  await search(page, '고양이')
+  await expect(getBook(page, '고양이 1권')).toBeVisible()
+  await expect(heart).toHaveAttribute('aria-pressed', 'false')
+
+  await searchDetail(page, '하루키')
+  await expect(getBook(page, '제목 하루키 1권')).toBeVisible()
+  await expect(heart).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('기록 목록과 팝업은 함께 열리지 않고, Esc와 바깥 클릭은 열려 있는 것만 닫는다', async ({
   page,
 }) => {
