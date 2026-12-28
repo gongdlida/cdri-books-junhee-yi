@@ -1,3 +1,4 @@
+import { createUserRange } from '@/database/shared/createUserRange'
 import { openDatabase } from '@/database/shared/openDatabase'
 
 /** 찜한 시점의 책 정보 (FAV-02) */
@@ -25,11 +26,7 @@ export type Favorite = {
 /** 한 사용자의 찜 전체를 먼저 찜한 것부터 준다. */
 export const getFavorites = async (userId: string) => {
   const database = await openDatabase()
-  return database.getAllFromIndex(
-    'favorites',
-    'favoritedAt',
-    IDBKeyRange.bound([userId, -Infinity], [userId, Infinity]),
-  )
+  return database.getAllFromIndex('favorites', 'favoritedAt', createUserRange(userId))
 }
 
 export const addFavorite = async (favorite: Favorite) => {

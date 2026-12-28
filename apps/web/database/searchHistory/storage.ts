@@ -1,10 +1,7 @@
+import { createUserRange } from '@/database/shared/createUserRange'
 import { openDatabase } from '@/database/shared/openDatabase'
 
 const MAX_KEYWORDS = 8
-
-/** 한 사용자의 기록 전체. 오래된 것부터 읽힌다. */
-const createUserRange = (userId: string) =>
-  IDBKeyRange.bound([userId, -Infinity], [userId, Infinity])
 
 /** 최근에 검색한 것부터 준다. (D-06) */
 export const getSearchHistory = async (userId: string) => {
