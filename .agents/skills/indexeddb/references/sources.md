@@ -12,6 +12,8 @@
 
 | 규칙 | 근거 |
 | --- | --- |
+| 데이터마다 폴더, DB는 하나 | 우리 결정 |
+| 이름은 상수로 | 우리 결정 |
 | `upgrade` | 공식 문서가 요구함. [IndexedDB 사용법](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB) |
 | 연결 닫기 | 공식 문서가 요구함. [IndexedDB 사용법](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB) |
 

@@ -6,10 +6,10 @@
 
 | 대상 | 위치나 값 |
 | --- | --- |
-| 검색 기록을 저장하고 읽는 함수 | `database/searchHistoryStorage.ts`의 `getSearchHistory(userId)`, `addSearchKeyword(userId, keyword)`, `removeSearchKeyword(userId, keyword)`. 모두 `Promise`를 돌려준다 |
+| 검색 기록을 저장하고 읽는 함수 | `database/searchHistory/storage.ts`의 `getSearchHistory(userId)`, `addSearchKeyword(userId, keyword)`, `removeSearchKeyword(userId, keyword)`. 모두 `Promise`를 돌려준다 |
 | 검색 기록의 저장소 | 이름은 `searchHistory`, 키는 `[userId, keyword]` |
 | 검색 기록의 최근순 정렬에 쓰는 인덱스 | `[userId, searchedAt]` |
-| 찜을 저장하고 읽는 함수 | `database/favoriteStorage.ts`의 `getFavorites(userId)`, `addFavorite(favorite)`, `removeFavorite(userId, bookKey)`. 모두 `Promise`를 돌려준다 |
+| 찜을 저장하고 읽는 함수 | `database/favorites/storage.ts`의 `getFavorites(userId)`, `addFavorite(favorite)`, `removeFavorite(userId, bookKey)`. 모두 `Promise`를 돌려준다 |
 | 찜의 저장소 | 이름은 `favorites`, 키는 `[userId, bookKey]`. 한 건은 `{ userId, bookKey, book, favoritedAt }`이다. `bookKey`는 책의 `id`(D-17)다 |
 | 찜의 최근순 정렬에 쓰는 인덱스 | `[userId, favoritedAt]` |
 | 로그인 전 `userId` | `guest` |
