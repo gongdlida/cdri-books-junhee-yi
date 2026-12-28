@@ -55,6 +55,7 @@
 | 미룬 작업은 코드에 `TODO`로 남긴다 | 이슈로 옮기면 코드의 위치를 알기 어렵고, 코드를 고칠 때 Project도 함께 고쳐야 한다 |
 | 올리기 전에는 커밋 형식, `.env`, API 키만 확인하고 나머지는 CI에서 확인한다 | 공개되면 되돌리기 어려운 것과 커밋 형식만 먼저 막는다. 매번 전체를 검사하면 개발이 불편하다 |
 | 성능과 접근성을 Google이 명시한 기준으로 측정한다 | 측정 결과로 피드백을 받는다 |
+| 성능은 실제 Kakao가 아니라 응답과 응답 시간이 비슷한 더미로 잰다 | 상황을 통제하고 재기 위해서다 |
 
 ## 작업 방식
 
@@ -69,7 +70,7 @@
 정해졌지만 작업자가 이유를 정리하지 않은 것이다.
 
 - 자식 이슈마다 새 에이전트 세션에서 구현할 수 있게 한다.
-- 도구: pnpm, TypeScript, Tailwind CSS, `idb`, ESLint, Prettier, Vitest, Playwright, Storybook, husky, commitlint, GitHub Actions
+- 도구: pnpm, TypeScript, Tailwind CSS, `idb`, ESLint, Prettier, Vitest, Playwright, Lighthouse, Storybook, husky, commitlint, GitHub Actions
 - 파일과 폴더 이름은 `apps/web/features`와 `apps/web/database`에서 카멜케이스, 그 외에는 케밥 케이스로 한다. `.tsx` 파일은 어디서나 카멜케이스로 하고, `components`에 있는 컴포넌트는 맨 앞을 대문자로 한다. 컴포넌트 폴더의 이름은 컴포넌트와 같게 한다. 도구나 관례로 정해진 이름은 그대로 쓴다.
 - PR을 열 때 CI에서 Gemini API의 무료 등급으로 한 번 검토하고 결과를 댓글로 단다.
 - Vercel에 배포한다.
