@@ -162,6 +162,17 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
     }),
     ...componentFileNames,
     {
+      name: 'repo/component-folder-names',
+      files: ['features/**/components/elements/*/**'],
+      rules: {
+        'check-file/folder-naming-convention': [
+          'error',
+          // 별표 자리의 폴더를 모두 검사하므로, 컴포넌트 폴더의 경로에는 별표를 하나만 쓴다.
+          { 'features/**/elements/': 'CAMEL_CASE', 'elements/*/': 'PASCAL_CASE' },
+        ],
+      },
+    },
+    {
       name: 'repo/folder-direction',
       rules: {
         'import/no-restricted-paths': ['error', { basePath: rootDir, zones }],

@@ -10,7 +10,11 @@ features/
 │   ├── {화면}/
 │   │   ├── components/
 │   │   │   ├── index.tsx
-│   │   │   └── elements/{컴포넌트}.tsx
+│   │   │   └── elements/
+│   │   │       ├── {컴포넌트}.tsx
+│   │   │       └── {컴포넌트}/       모양을 cva로 나눈 컴포넌트
+│   │   │           ├── {컴포넌트}.tsx
+│   │   │           └── {컴포넌트}.variants.ts
 │   │   ├── hooks/
 │   │   │   ├── queries.ts
 │   │   │   ├── mutations.ts
@@ -28,6 +32,7 @@ features/
 - 도메인 폴더 바로 아래에는 화면 폴더와 `shared`만 둔다.
 - `components` 바로 아래에는 `index.tsx`와 `elements/`만 둔다.
 - 컴포넌트 파일의 이름은 컴포넌트와 같게 짓고 대문자로 시작한다. 예) `elements/SearchBar.tsx`
+- 컴포넌트의 모양을 cva로 나누면 컴포넌트를 폴더로 만들고, cva를 그 폴더의 variants 파일에 둔다. 폴더에는 이 두 파일만 둔다. variants 파일의 이름은 소문자로 시작한다. 예) `elements/BookItem/BookItem.tsx`, `elements/BookItem/bookItem.variants.ts`
 - `shared`에는 두 화면 이상에서 실제로 쓰는 것만 둔다.
 - `common`은 각 기능이 가져다 쓰고, `shell`은 `app`이 화면 바깥에 놓는다.
 - 기능 폴더, `shared`, `common`은 `shell`을 가져오지 않는다. `shell`은 `features`에서 `common`만 가져온다.
@@ -47,6 +52,7 @@ components → hooks → service.ts → 서버 또는 database
 | --- | --- | --- |
 | `components/index.tsx` | 화면의 진입점. 조각을 조립한다 | 데이터 요청 |
 | `components/elements/` | 화면 조각. 주소가 없는 화면은 커도 여기에 둔다 | 데이터 요청, 조회 키, 타입 파일 |
+| `components/elements/{컴포넌트}/{컴포넌트}.variants.ts` | 컴포넌트의 모양의 종류. cva로 정의한다 | |
 | `hooks/queries.ts` | 조회, 조회 키 | 저장, 요청 함수의 내용 |
 | `hooks/mutations.ts` | 저장, 캐시 갱신 | 조회, 요청 함수의 내용 |
 | `hooks/use*.ts` | 그 밖의 훅 | 조회와 저장 |
