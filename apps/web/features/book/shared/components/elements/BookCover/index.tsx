@@ -1,26 +1,10 @@
-import { cva } from 'class-variance-authority'
 import Image from 'next/image'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { OriginalCover } from './OriginalCover'
+import { OriginalCover } from '@/features/book/shared/components/elements/OriginalCover'
 
-const coverVariants = cva('relative shrink-0', {
-  variants: {
-    isLarge: {
-      true: 'aspect-3/4 w-full max-w-210',
-      false: 'aspect-48/68 w-48',
-    },
-  },
-})
-
-const pictureVariants = cva('object-contain', {
-  variants: {
-    isLarge: {
-      true: 'object-left',
-    },
-  },
-})
+import { coverVariants, pictureVariants } from './bookCover.variants'
 
 interface BookCoverProps {
   thumbnail: string
