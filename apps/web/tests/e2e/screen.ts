@@ -84,3 +84,14 @@ export const watchText = async (page: Page, text: string) => {
   }, text)
   return async () => (await missed.jsonValue()).value
 }
+
+export const getHistory = (page: Page) => page.getByRole('list', { name: '검색 기록' })
+
+export const getHistoryButton = (page: Page, name: string) =>
+  getHistory(page).getByRole('button', { name, exact: true })
+
+/** 검색창을 눌러 연 기록이 위에서부터 이 순서인지 확인한다. */
+export const expectHistory = async (page: Page, keywords: string[]) => {
+  await getSearchInput(page).click()
+  await expect(getHistory(page).getByRole('listitem')).toHaveText(keywords)
+}
