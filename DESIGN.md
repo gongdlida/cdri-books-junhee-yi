@@ -29,10 +29,9 @@
 | --- | --- | --- | --- |
 | `grey-700` | #1A1E27 | `text-heading` | Text/Title |
 | `grey-600` | #353C49 | `text-primary` | Text/Primary |
-| `grey-500` | #6D7582 | `text-secondary` | Text/Secondary |
+| `grey-500` | #6D7582 | `text-secondary`, `text-favorite-empty` | Text/Secondary |
 | `grey-400` | #8D94A0 | `text-subtitle`, `border-secondary` | Text/Subtitle |
 | `grey-300` | #D2D6DA | `border-default` | 이름 없음 |
-| `grey-200` | #DADADA | `text-favorite-empty` | Palette/Gray |
 | `grey-100` | #F2F4F6 | `bg-secondary` | Palette/LightGray |
 | `blue` | #4880EE | `text-accent`, `bg-primary`, `border-primary`, `outline-focus` | Palette/Primary |
 | `red` | #E84118 | `text-favorite` | Red |
@@ -52,10 +51,10 @@
 | `text-inverse` | `--text-color-inverse` | `white` | 파란 버튼과 토스트의 글자 |
 | `text-accent` | `--text-color-accent` | `blue` | 건수의 숫자, 현재 페이지 번호 |
 | `text-favorite` | `--text-color-favorite` | `red` | 채워진 하트 |
-| `text-favorite-empty` | `--text-color-favorite-empty` | `grey-200` | 빈 하트 |
+| `text-favorite-empty` | `--text-color-favorite-empty` | `grey-500` | 빈 하트 |
 | `bg-page` | `--background-color-page` | `white` | 화면, 팝업, 검색 조건 목록 |
 | `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `검색하기` |
-| `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 스켈레톤, 표지를 불러오지 못한 빈 칸 |
+| `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 찜 버튼, 스켈레톤, 표지를 불러오지 못한 빈 칸 |
 | `bg-toast` | `--background-color-toast` | `black` | 토스트 |
 | `border-default` | `--border-color-default` | `grey-300` | 목록 구분선, 검색 조건의 밑줄 |
 | `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
@@ -208,14 +207,17 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 
 접힌 항목의 저자의 자리는 시안과 다르다. 요청자가 "정보의 표기 위치가 예측 가능하도록" 정했다.
 
+찜 버튼의 자리와 빈 하트의 색은 시안과 다르다. 시안은 표지의 오른쪽 위에 하트를 겹치고 빈 하트를 `#DADADA`로 그린다. 요청자가 "찜이 잘 보이지 않음"을 이유로 `구매하기` 왼쪽에 버튼으로 두기로 정했다.
+
 | 요소 | 폭과 높이 | 간격 |
 | --- | --- | --- |
 | 검색창 | 남는 폭을 채운다. 최대 480px | `상세검색`과 16px |
 | 접힌 항목의 `구매하기`, `상세보기` | 두 버튼의 폭을 같게 한다. 최소 115px | 양옆 안쪽 여백 20px, 버튼 사이 8px |
-| 펼친 항목의 `구매하기`, `상세보기` | `구매하기`는 폭 240px, `상세보기`는 폭 115px. 높이는 둘 다 48px | - |
+| 펼친 항목의 `구매하기`, `상세보기` | 768px부터 찜 버튼과 `구매하기`를 합친 폭이 240px, `상세보기`는 폭 115px. 높이는 둘 다 48px | - |
+| 찜 버튼 | 48×48px. 하트는 24px이고 가운데에 둔다 | `구매하기`의 왼쪽에 8px 띄운다 |
 | 접힌 항목 | 제목과 저자가 남는 폭을 채운다. 저자는 화면 폭과 상관없이 제목 아래에 둔다. 높이는 내용에 따른다 | 위아래 안쪽 여백 16px, 표지와 글 사이 48px, 제목과 저자 사이 8px |
 | 펼친 항목 | 책 소개가 남는 폭을 채운다. 높이는 책 소개 길이에 따른다 | 위 안쪽 여백 24px, 아래 40px, 표지와 글 사이 32px. 768px부터 왼쪽 안쪽 여백은 54px이고, 글은 표지의 위쪽 끝보다 20px, `상세보기`는 2px 아래에서 시작한다 |
-| 표지 | 접힘은 최대 48px에 비율 48:68, 펼침은 최대 210px에 비율 3:4 | 하트는 오른쪽 위에 겹친다. 접힘은 그림 16px을 표지의 모서리에 붙이고, 펼침은 그림 24px을 위와 오른쪽에서 8px 띄운다 |
+| 표지 | 접힘은 최대 48px에 비율 48:68, 펼침은 최대 210px에 비율 3:4 | - |
 | 검색 기록 | 검색창과 같은 폭으로 검색창의 배경이 아래로 이어진다. 높이는 기록의 수에 따른다. 삭제 버튼은 24×24px | 입력란과 첫 기록 사이 15px, 기록 사이 16px, 아래 안쪽 여백 24px, 오른쪽 25px. 검색어의 왼쪽은 입력란의 글자와 맞춘다 |
 | 상세 검색 팝업 | 768px부터 360px. 그보다 좁은 화면의 폭과 가로 위치는 기능정의서의 모바일 배치를 따른다. 높이는 내용에 따른다 | 안쪽 여백은 위아래 36px, 양옆 24px. `상세검색`의 15px 아래에 겹치고, 768px부터 가운데를 맞춘다. 닫기는 위와 오른쪽 끝에서 8px, 조건과 입력란 사이 4px, 입력란과 `검색하기` 사이 16px |
 | 검색 조건 | 폭 100px. 목록의 폭도 같고, 항목의 높이는 최소 30px이다 | 글자의 왼쪽 안쪽 여백 8px, 조건과 목록 사이 6px |
