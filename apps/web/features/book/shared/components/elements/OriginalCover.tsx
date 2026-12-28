@@ -1,15 +1,5 @@
-import { cva } from 'class-variance-authority'
 import Image from 'next/image'
 import { useState } from 'react'
-
-// 원본과 작은 그림은 비율이 조금 달라, 배경이 없으면 아래의 작은 그림이 비어져 나온다.
-const originalVariants = cva('bg-page object-contain object-left', {
-  variants: {
-    isLoaded: {
-      false: 'invisible',
-    },
-  },
-})
 
 interface OriginalCoverProps {
   src: string
@@ -23,12 +13,14 @@ export const OriginalCover = ({ src }: OriginalCoverProps) => {
     <Image
       src={src}
       alt=''
-      fill
-      // 배포할 곳의 이미지 변환 한도를 넘으면 새 표지가 보이지 않는다.
+      // Kakao의 작은 그림은 모두 이 크기다. 비율이 같아야 원본으로 바뀔 때 표지가 움직이지 않는다. (COMMON-14)
+      width={120}
+      height={174}
       unoptimized
       loading='eager'
+      hidden={!isLoaded}
       onLoad={() => setIsLoaded(true)}
-      className={originalVariants({ isLoaded })}
+      className='absolute top-0 left-0 aspect-120/174 h-full w-auto'
     />
   )
 }

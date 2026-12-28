@@ -101,6 +101,31 @@ const createSvg = (color: string, width: number, height: number) =>
 const createPicture = (color: string, width: number, height: number) =>
   `data:image/svg+xml,${encodeURIComponent(createSvg(color, width, height))}`
 
+/** 실제 표지처럼 픽셀로 된 그림이다. corners는 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 끝에 작게 칠하는 색이다. */
+const createPng = (
+  page: Page,
+  color: string,
+  { width, height }: { width: number; height: number },
+  corners: string[] = [],
+) =>
+  page.evaluate(
+    ({ color, width, height, corners }) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width, height })
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('그림을 만들 수 없습니다.')
+      context.fillStyle = color
+      context.fillRect(0, 0, width, height)
+      corners.forEach((corner, index) => {
+        context.fillStyle = corner
+        const left = index % 2 === 0 ? 0 : width * 0.9
+        const top = index < 2 ? 0 : height * 0.9
+        context.fillRect(left, top, width * 0.1, height * 0.1)
+      })
+      return canvas.toDataURL()
+    },
+    { color, width, height, corners },
+  )
+
 /** 원본의 주소가 있는 책을 연다. 원본을 요청할 때마다 기록한다. */
 const openBookWithOriginal = async (
   page: Page,
@@ -119,17 +144,14 @@ const openBookWithOriginal = async (
 const replyPicture = (route: Route) =>
   route.fulfill({ contentType: 'image/svg+xml', body: createSvg(ORIGINAL, 458, 664) })
 
-/** 책을 그림으로 찍어, 표지 자리의 가운데와 왼쪽 위아래 모서리의 색을 읽는다. */
-const readCoverColors = async (book: Locator, coverBox: Box) => {
+/** 책을 그림으로 찍어, 표지 자리의 색을 왼쪽 위를 기준으로 읽는 함수를 준다. */
+const readCoverPixels = async (book: Locator, coverBox: Box) => {
   const { x, y } = await readBox(book)
-  const points = [
-    [coverBox.width / 2, coverBox.height / 2],
-    [2, 2],
-    [2, coverBox.height - 2],
-  ].map(([left, top]) => ({ left: coverBox.x - x + left, top: coverBox.y - y + top }))
-  const data = (await book.screenshot()).toString('base64')
-  return book.evaluate(
-    async (_, { png, points }) => {
+  const { width, height } = coverBox
+  const area = { left: coverBox.x - x, top: coverBox.y - y, width, height }
+  const png = (await book.screenshot()).toString('base64')
+  const pixels = await book.evaluate(
+    async (_, { png, area }) => {
       const image = new Image()
       image.src = `data:image/png;base64,${png}`
       await image.decode()
@@ -139,13 +161,36 @@ const readCoverColors = async (book: Locator, coverBox: Box) => {
       }).getContext('2d')
       if (!context) throw new Error('그림을 읽을 수 없습니다.')
       context.drawImage(image, 0, 0)
-      const colors = points.map(({ left, top }) =>
-        context.getImageData(left, top, 1, 1).data.slice(0, 3).join(', '),
-      )
-      return [...new Set(colors)].map((color) => `rgb(${color})`)
+      return [...context.getImageData(area.left, area.top, area.width, area.height).data]
     },
-    { png: data, points },
+    { png, area },
   )
+  return (left: number, top: number) => {
+    const start = (top * width + left) * 4
+    return `rgb(${pixels.slice(start, start + 3).join(', ')})`
+  }
+}
+
+/** 표지 자리의 가운데와 왼쪽 위아래 모서리의 색을 읽는다. */
+const readCoverColors = async (book: Locator, coverBox: Box) => {
+  const { width, height } = coverBox
+  const read = await readCoverPixels(book, coverBox)
+  return [...new Set([read(width / 2, height / 2), read(2, 2), read(2, height - 2)])]
+}
+
+/** 표지 자리에서 그 색이 칠해진 크기와 자리를 읽는다. */
+const readPaintedArea = async (book: Locator, coverBox: Box, color: string) => {
+  const { width, height } = coverBox
+  const read = await readCoverPixels(book, coverBox)
+  const columns = Array.from({ length: width }, (_, x) => read(x, height / 2))
+  const rows = Array.from({ length: height }, (_, y) => read(width / 2, y))
+  const [left, top] = [columns.indexOf(color), rows.indexOf(color)]
+  return {
+    left,
+    top,
+    width: columns.lastIndexOf(color) - left + 1,
+    height: rows.lastIndexOf(color) - top + 1,
+  }
 }
 
 /** 보이는 표지를 그림으로 찍어, 칠해진 폭과 높이, 왼쪽의 빈 폭, 오른쪽 아래 모서리의 색을 읽는다. */
@@ -217,26 +262,30 @@ for (const { name, size, painted } of [
   })
 }
 
-for (const { name, size, painted } of [
-  { name: '가로로 긴', size: [200, 100], painted: { width: 210, height: 105 } },
-  { name: '세로로 긴', size: [100, 400], painted: { width: 70, height: 280 } },
+for (const { name, size } of [
+  { name: '가로로 긴', size: { width: 200, height: 100 } },
+  { name: '세로로 긴', size: { width: 100, height: 400 } },
 ]) {
-  test(`COMMON-14-3 펼친 책의 ${name} 원본도 전체가 보이고, 남는 자리에 작은 그림이 비치지 않는다`, async ({
+  test(`COMMON-14-3 펼친 책의 ${name} 원본도 잘리지 않고 전체가 보인다`, async ({
     page,
   }) => {
-    const [width, height] = size
+    const corners = [
+      'rgb(0, 128, 0)',
+      'rgb(128, 0, 128)',
+      'rgb(0, 0, 0)',
+      'rgb(0, 128, 128)',
+    ]
     await openBooks(page, {
-      thumbnail: createPicture(SMALL, 210, 280),
-      originalCover: createPicture('black', width, height),
+      thumbnail: await createPng(page, SMALL, { width: 120, height: 174 }),
+      originalCover: await createPng(page, ORIGINAL, size, corners),
     })
     const book = getBooks(page).first()
     await getDetailButton(book).click()
     // 작은 그림 위에 원본이 보일 때까지 기다린다.
     await expect(getCover(book)).toHaveCount(2)
-    const cover = await readPaintedCover(getCover(book).last())
-    expect(Math.abs(cover.width - painted.width)).toBeLessThanOrEqual(1)
-    expect(Math.abs(cover.height - painted.height)).toBeLessThanOrEqual(1)
-    expect(cover.corner).toBe('255,255,255')
+    const read = await readCoverPixels(book, await readBox(getCover(book).first()))
+    // 그림의 네 모서리에만 있는 색이라, 잘리면 보이지 않는다.
+    expect([read(2, 2), read(190, 2), read(2, 277), read(190, 277)]).toEqual(corners)
   })
 }
 
@@ -416,6 +465,40 @@ test('COMMON-14-8 원본을 받는 동안 큰 표지 자리에 작은 그림이 
   open()
   await expectCover(page, ORIGINAL, LARGE_SIZE)
 })
+
+for (const { name, size } of [
+  { name: '정사각형', size: { width: 400, height: 400 } },
+  { name: '가로로 긴', size: { width: 600, height: 330 } },
+]) {
+  for (const width of [1440, 320]) {
+    test(`COMMON-14-9 화면 폭 ${width}px에서 큰 표지가 ${name} 원본으로 바뀌어도 크기와 자리가 그대로다`, async ({
+      page,
+    }) => {
+      const original = await createPng(page, ORIGINAL, size)
+      const { opened, open } = createGate()
+      await page.setViewportSize({ width, height: 900 })
+      await openBookWithOriginal(
+        page,
+        async (route) => {
+          await opened
+          const body = Buffer.from(original.split(',')[1] ?? '', 'base64')
+          await route.fulfill({ contentType: 'image/png', body })
+        },
+        await createPng(page, SMALL, { width: 120, height: 174 }),
+      )
+      const book = getBooks(page).first()
+      await getDetailButton(book).click()
+      await expectCover(page, SMALL, LARGE_SIZE)
+      const box = await readBox(getCover(book).first())
+      const before = await readPaintedArea(book, box, SMALL)
+      expect(before).toEqual({ left: 0, top: 0, width: 193, height: 280 })
+
+      open()
+      await expectCover(page, ORIGINAL, LARGE_SIZE)
+      expect(await readPaintedArea(book, box, ORIGINAL)).toEqual(before)
+    })
+  }
+}
 
 for (const width of [1440, 768, 390, 320]) {
   test(`COMMON-13-1 화면 폭 ${width}px에서 긴 제목은 두 줄, 긴 저자는 한 줄 말줄임으로 보이고 버튼은 밀려나지 않는다`, async ({
