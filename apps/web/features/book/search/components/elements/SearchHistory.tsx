@@ -1,5 +1,5 @@
 import { Button } from '@repo/ui/button'
-import { CloseIcon } from '@repo/ui/icons/close-icon'
+import { CloseIcon } from '@repo/ui/icons/closeIcon'
 
 interface SearchHistoryProps {
   keywords: string[]

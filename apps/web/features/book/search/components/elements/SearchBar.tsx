@@ -1,4 +1,4 @@
-import { SearchIcon } from '@repo/ui/icons/search-icon'
+import { SearchIcon } from '@repo/ui/icons/searchIcon'
 import { Input } from '@repo/ui/input'
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
