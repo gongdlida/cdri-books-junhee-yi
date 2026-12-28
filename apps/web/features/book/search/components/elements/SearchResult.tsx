@@ -66,8 +66,13 @@ export const SearchResult = ({
       </p>
       {isFailed && <SearchError error={error} onRetry={retry} />}
       {isListLoading && <BookListSkeleton />}
-      {/* 검색어나 페이지가 바뀌면 같은 책이 있어도 모두 접는다. (COMMON-05, SEARCH-03) */}
-      {hasBooks && <BookList key={`${condition.query} ${page}`} books={data.books} />}
+      {/* 검색어나 검색 조건, 페이지가 바뀌면 같은 책이 있어도 모두 접는다. (COMMON-05, SEARCH-03) */}
+      {hasBooks && (
+        <BookList
+          key={`${condition.target} ${page} ${condition.query}`}
+          books={data.books}
+        />
+      )}
       {isEmpty && <EmptyResult />}
       {data && !isEmpty && data.lastPage > 1 && (
         <Pagination

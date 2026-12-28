@@ -6,14 +6,14 @@ import {
   getSearchHistory,
   waitAtLeast,
 } from '@/features/book/search/service'
-import { choosePage } from '@/features/book/search/transform'
+import { choosePage, isSameSearch } from '@/features/book/search/transform'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
-const createBookListOptions = ({ query, page }: BookListRequest) =>
+const createBookListOptions = ({ query, target, page }: BookListRequest) =>
   queryOptions({
-    queryKey: ['books', { query, page }] as const,
+    queryKey: ['books', { query, target, page }] as const,
     queryFn: ({ client, queryKey, signal }) => {
-      const request = fetchBookList({ query, page }, signal)
+      const request = fetchBookList({ query, target, page }, signal)
       // 받아 둔 결과를 다시 불러올 때는 스켈레톤이 보이지 않아 기다리지 않는다. (SEARCH-17-13)
       const isFirstLoad = client.getQueryState(queryKey)?.status === 'pending'
       return isFirstLoad ? waitAtLeast(request, MIN_SKELETON_MS) : request
@@ -36,9 +36,11 @@ export const useBookListQuery = (condition: BookListRequest) => {
     refetch,
   } = useQuery({
     ...createBookListOptions(condition),
-    // 페이지를 옮기는 동안 총 건수와 페이지 번호를 남긴다. 검색어가 바뀌면 남기지 않는다. (SEARCH-17)
+    // 페이지를 옮기는 동안 총 건수와 페이지 번호를 남긴다. 검색어나 검색 조건이 바뀌면 남기지 않는다. (SEARCH-17)
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[1].query === condition.query ? previous : undefined,
+      previousQuery && isSameSearch(previousQuery.queryKey[1], condition)
+        ? previous
+        : undefined,
   })
 
   // 다시 불러오다 실패해도 받아 둔 결과를 보여준다. (SEARCH-18-11)

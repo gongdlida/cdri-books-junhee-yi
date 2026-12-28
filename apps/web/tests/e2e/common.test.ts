@@ -11,6 +11,7 @@ import {
 import { BLUE } from './color'
 import {
   expectCurrentPage,
+  expectDetail,
   getBackButton,
   getBook,
   getBookList,
@@ -145,6 +146,38 @@ test('COMMON-01-6 내가 찜한 책에서 새로고침하고 도서 검색을 �
   await page.reload()
   await getMenu(page, '도서 검색').click()
   await expectInitialScreen(page)
+})
+
+/** 상세 검색 결과에서 내가 찜한 책에 갔다가 링크로 돌아와도 같은 결과인지 확인한다. */
+const expectSameDetailSearch = async (page: Page, link: Locator) => {
+  const requests = await mockBookList(page, (request) =>
+    createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/?query=하루키&target=person&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await link.click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expectCurrentPage(page, 2)
+  await expect(getSearchInput(page)).toHaveValue('')
+  await expectDetail(page, '저자명', '하루키')
+  for (const request of requests) {
+    expect(request).toEqual({ query: '하루키', target: 'person', page: 2 })
+  }
+}
+
+test('COMMON-01-8 상세 검색 결과에서 내가 찜한 책에 갔다가 도서 검색을 누르면 같은 상세 검색 결과가 보인다', async ({
+  page,
+}) => {
+  await expectSameDetailSearch(page, getMenu(page, '도서 검색'))
+})
+
+test('COMMON-02-5 상세 검색 결과에서 내가 찜한 책에 갔다가 로고를 누르면 같은 상세 검색 결과가 보인다', async ({
+  page,
+}) => {
+  await expectSameDetailSearch(page, getLogo(page))
 })
 
 test('도서 검색 메뉴나 로고를 새 탭으로 열면 새 탭에 같은 검색이 보인다', async ({

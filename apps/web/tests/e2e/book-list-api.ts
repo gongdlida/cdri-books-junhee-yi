@@ -6,6 +6,8 @@ import type {
 } from '@/server/book/search/book-list/contract'
 import type { ErrorCode, ErrorResponse } from '@/server/common/contract'
 
+const SEARCH_TARGETS = ['title', 'person', 'publisher'] as const
+
 class FailureReply {
   readonly options: Parameters<Route['fulfill']>[0]
 
@@ -30,7 +32,7 @@ type Reply = BookListResponse | FailureReply
 /** BFF의 응답을 정해 둔 값으로 바꾸고, 받은 요청을 순서대로 기록한다. */
 export const mockBookList = async (
   page: Page,
-  /** attempt는 같은 검색어와 페이지로 몇 번째 요청인지다. 1부터 센다 */
+  /** attempt는 같은 검색어와 검색 조건, 페이지로 몇 번째 요청인지다. 1부터 센다 */
   createReply: (request: BookListRequest, attempt: number) => Reply | Promise<Reply>,
 ) => {
   const requests: BookListRequest[] = []
@@ -39,11 +41,15 @@ export const mockBookList = async (
     const params = new URL(route.request().url()).searchParams
     const request = {
       query: params.get('query') ?? '',
+      target: SEARCH_TARGETS.find((target) => target === params.get('target')),
       page: Number(params.get('page')),
     }
     requests.push(request)
     const attempt = requests.filter(
-      (past) => past.query === request.query && past.page === request.page,
+      (past) =>
+        past.query === request.query &&
+        past.target === request.target &&
+        past.page === request.page,
     ).length
 
     const reply = await createReply(request, attempt)

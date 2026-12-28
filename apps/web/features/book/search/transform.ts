@@ -5,7 +5,7 @@ import type {
   BookListResponse,
 } from '@/server/book/search/book-list/contract'
 
-import { MAX_PAGE, UNAVAILABLE_CODES } from './constant'
+import { MAX_PAGE, SEARCH_TARGETS, UNAVAILABLE_CODES } from './constant'
 import type { SearchFailure } from './type'
 
 /** 주소의 페이지 번호를 요청할 수 있는 값으로 맞춘다. (APP-08) */
@@ -15,14 +15,23 @@ export const parsePage = (value: string | null) => {
   return Math.min(page, MAX_PAGE)
 }
 
+/** 정한 검색 조건이 아니면 전체 검색으로 본다. (SEARCH-04) */
+const parseTarget = (value: string | null) =>
+  SEARCH_TARGETS.find((target) => target.value === value)?.value
+
 /** 검색 전에는 검색어가 비어 있다. */
 export const parseSearchCondition = (searchParams: URLSearchParams): BookListRequest => ({
   query: searchParams.get('query')?.trim() ?? '',
+  target: parseTarget(searchParams.get('target')),
   page: parsePage(searchParams.get('page')),
 })
 
-export const createSearchAddress = ({ query, page }: BookListRequest) =>
-  `/?${new URLSearchParams({ query, page: String(page) })}`
+export const createSearchAddress = ({ query, target, page }: BookListRequest) =>
+  `/?${new URLSearchParams({ query, ...(target && { target }), page: String(page) })}`
+
+/** 페이지만 다른 검색도 같은 검색이다. */
+export const isSameSearch = (a: BookListRequest, b: BookListRequest) =>
+  a.query === b.query && a.target === b.target
 
 /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지를 고른다. (APP-08, SEARCH-03) */
 export const choosePage = (page: number, { lastPage, books }: BookListResponse) => {
