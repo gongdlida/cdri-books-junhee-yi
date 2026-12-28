@@ -20,8 +20,10 @@ export const SearchHistory = ({ keywords, onSelect, onRemove }: SearchHistoryPro
               onClick={() => onSelect(keyword)}
               className='min-w-0 flex-1 justify-start'
             >
-              {/* 행간이 글자 크기와 같으면 말줄임이 g의 아래쪽을 자른다. */}
-              <span className='truncate leading-24'>{keyword}</span>
+              {/* 세로까지 숨기는 truncate를 쓰면 g의 아래쪽이 잘린다. */}
+              <span className='min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap'>
+                {keyword}
+              </span>
             </Button>
             <Button
               variant='text'

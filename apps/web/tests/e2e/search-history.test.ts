@@ -209,7 +209,7 @@ for (const width of [1440, 320]) {
     const text = getHistory(page).getByText(LONG_KEYWORD)
     await expect(text).toHaveCSS('text-overflow', 'ellipsis')
     expect(await text.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true)
-    expect((await readBox(text)).height).toBe(24)
+    expect((await readBox(text)).height).toBe(16)
 
     const longRemove = await readBox(getHistoryButton(page, `${LONG_KEYWORD} 삭제`))
     const shortRemove = await readBox(getHistoryButton(page, '하루키 삭제'))
