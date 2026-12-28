@@ -12,6 +12,7 @@ import { BLUE } from './color'
 import {
   expectCurrentPage,
   expectDetail,
+  expectFavorite,
   getBackButton,
   getBook,
   getBookList,
@@ -382,6 +383,52 @@ test('예상하지 못한 오류에서 뒤로 가거나 다른 메뉴를 누르�
   await expect(getUnexpectedErrorText(page)).toBeVisible()
   await getMenu(page, '내가 찜한 책').click()
   await expect(getFavoritesTitle(page)).toBeVisible()
+})
+
+/** Tab만 눌러 요소를 선택한다. */
+const tabTo = async (page: Page, target: Locator) => {
+  for (let count = 0; count < 100; count += 1) {
+    if (await target.evaluate((element) => element === document.activeElement)) return
+    await page.keyboard.press('Tab')
+  }
+  throw new Error('Tab으로 선택할 수 없습니다.')
+}
+
+test('APP-07-1 마우스 없이 검색, 상세보기, 찜하기, 구매하기, 페이지 이동을 할 수 있다', async ({
+  page,
+}) => {
+  await page
+    .context()
+    .route('https://book.example/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '' }),
+    )
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+
+  await tabTo(page, getSearchInput(page))
+  await page.keyboard.type('하루키')
+  await page.keyboard.press('Enter')
+  await expect(getBooks(page)).toHaveCount(10)
+
+  const book = getBooks(page).first()
+  const heart = book.getByRole('button', { name: '찜하기' })
+  await tabTo(page, heart)
+  await page.keyboard.press('Enter')
+  await expectFavorite(heart, true)
+
+  const opened = page.context().waitForEvent('page')
+  await tabTo(page, book.getByRole('link', { name: '구매하기' }))
+  await page.keyboard.press('Enter')
+  await expect(await opened).toHaveURL('https://book.example/1')
+  await (await opened).close()
+
+  await tabTo(page, book.getByRole('button', { name: '상세보기' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('하루키 1권의 책 소개')).toBeVisible()
+
+  await tabTo(page, getPageButton(page, '2페이지'))
+  await page.keyboard.press('Enter')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
 })
 
 test.describe('화면 폭 320px', () => {

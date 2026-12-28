@@ -16,7 +16,7 @@ interface FavoriteButtonProps {
 /** 표지의 오른쪽 위에 겹치는 하트. 찜한 책인지 읽기 전에는 보이지 않는다. (COMMON-12) */
 export const FavoriteButton = ({ book, isLarge }: FavoriteButtonProps) => {
   const { isFavorite, isPending } = useIsFavoriteQuery(book.id)
-  const { mutate: saveFavorite } = useSaveFavoriteMutation(book.id)
+  const { mutate: saveFavorite } = useSaveFavoriteMutation(book)
 
   if (isPending) return null
 
@@ -26,7 +26,9 @@ export const FavoriteButton = ({ book, isLarge }: FavoriteButtonProps) => {
       size='xs'
       aria-label='찜하기'
       aria-pressed={isFavorite}
-      onClick={() => saveFavorite(isFavorite ? null : createFavorite(book, Date.now()))}
+      onClick={() =>
+        saveFavorite({ favorite: isFavorite ? null : createFavorite(book, Date.now()) })
+      }
       className={favoriteButtonVariants({ isLarge })}
     >
       <HeartIcon className={heartVariants({ isLarge, isFavorite })} />
