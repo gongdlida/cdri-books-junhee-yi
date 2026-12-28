@@ -1,15 +1,34 @@
+import { cva } from 'class-variance-authority'
 import Image from 'next/image'
 import { useState } from 'react'
 
+const coverVariants = cva('relative shrink-0', {
+  variants: {
+    isLarge: {
+      true: 'aspect-3/4 w-full max-w-210',
+      false: 'aspect-48/68 w-48',
+    },
+  },
+})
+
+const pictureVariants = cva('object-contain', {
+  variants: {
+    isLarge: {
+      true: 'object-left',
+    },
+  },
+})
+
 interface BookCoverProps {
   thumbnail: string
+  isLarge: boolean
 }
 
-export const BookCover = ({ thumbnail }: BookCoverProps) => {
+export const BookCover = ({ thumbnail, isLarge }: BookCoverProps) => {
   const [isBroken, setIsBroken] = useState(false)
 
   return (
-    <div className='relative aspect-48/68 w-48 shrink-0'>
+    <div className={coverVariants({ isLarge })}>
       {isBroken ? (
         <div className='size-full bg-secondary' />
       ) : (
@@ -21,7 +40,7 @@ export const BookCover = ({ thumbnail }: BookCoverProps) => {
           unoptimized
           loading='eager'
           onError={() => setIsBroken(true)}
-          className='object-contain'
+          className={pictureVariants({ isLarge })}
         />
       )}
     </div>

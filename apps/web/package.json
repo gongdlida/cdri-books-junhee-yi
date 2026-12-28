@@ -16,6 +16,7 @@
     "@repo/react-query": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.10",
+    "class-variance-authority": "^0.7.1",
     "idb": "^8.0.4",
     "next": "^16.5.3",
     "react": "^19.3.1",

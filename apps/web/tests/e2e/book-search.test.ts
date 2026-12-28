@@ -8,6 +8,7 @@ import {
   createPendingReply,
   mockBookList,
 } from './book-list-api'
+import { LIGHT_GREY } from './color'
 import {
   expectAtTop,
   expectClearBooks,
@@ -29,8 +30,6 @@ import {
   search,
   watchText,
 } from './screen'
-
-const LIGHT_GREY = 'rgb(242, 244, 246)'
 
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
 
