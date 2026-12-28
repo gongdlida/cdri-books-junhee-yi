@@ -216,7 +216,7 @@ test('1페이지를 본 적 없이 2페이지에서 같은 검색어로 Enter를
 
   gate.open()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
-  await expect(page).not.toHaveURL(/page=/)
+  await expect(page).toHaveURL(/page=1$/)
 
   await page.goBack()
   await expect(page).toHaveURL('/')
@@ -672,7 +672,7 @@ test('SEARCH-03-8 누른 페이지에 책이 없으면 스켈레톤을 보여준
   await page.goto('/?query=하루키&page=2')
   await getPageButton(page, '3페이지').click()
 
-  await expect(page).not.toHaveURL(/page=/)
+  await expect(page).toHaveURL(/page=1$/)
   await expectCurrentPage(page, 1)
   await expect(getSearchingText(page)).toBeVisible()
   await expectSkeleton(page)
@@ -875,7 +875,7 @@ test('APP-08-2 주소의 페이지 번호가 0이거나 글자이면 1페이지�
     await page.goto(`/?query=하루키&page=${wrongPage}`)
     await expect(getBook(page, '하루키 1권')).toBeVisible()
     await expectCurrentPage(page, 1)
-    await expect(page).not.toHaveURL(/page=/)
+    await expect(page).toHaveURL(/page=1$/)
   }
 })
 
@@ -890,7 +890,7 @@ test('APP-08-3 주소가 99이고 마지막 페이지에도 책이 없으면 1�
   await page.goto('/?query=하루키&page=99')
   await expect(getBook(page, '하루키 1권')).toBeVisible()
   await expectCurrentPage(page, 1)
-  await expect(page).not.toHaveURL(/page=/)
+  await expect(page).toHaveURL(/page=1$/)
   expect(requests.map((request) => request.page)).toEqual([50, 4, 1])
 })
 
@@ -905,4 +905,21 @@ test('APP-08-4 주소가 99이면 4로 바뀌고, 뒤로 가기를 눌러도 99�
 
   await page.goBack()
   await expect(page).toHaveURL('/')
+})
+
+test('APP-08-5 검색하거나 2페이지에서 1페이지로 옮기면 주소의 페이지 번호가 1로 적혀 있다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page).toHaveURL(/page=1$/)
+
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(page).toHaveURL(/page=2$/)
+  await getPageButton(page, '1페이지').click()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(page).toHaveURL(/page=1$/)
 })

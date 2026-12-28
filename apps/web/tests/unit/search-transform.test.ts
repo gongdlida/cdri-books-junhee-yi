@@ -21,13 +21,17 @@ test.each([
   expect(parsePage(value)).toBe(expected)
 })
 
-test('1페이지는 주소에 적지 않고, 특수 문자가 있어도 검색어가 그대로 남는다', () => {
-  expect(createSearchAddress({ query: '하루키', page: 1 })).not.toContain('page')
-
-  const address = createSearchAddress({ query: 'C++ & 100%', page: 3 })
-  const params = new URL(address, 'http://localhost').searchParams
-  expect(Object.fromEntries(params)).toEqual({ query: 'C++ & 100%', page: '3' })
-})
+test.each([1, 3])(
+  '%i페이지를 주소에 적고, 특수 문자가 있어도 검색어가 그대로 남는다',
+  (page) => {
+    const address = createSearchAddress({ query: 'C++ & 100%', page })
+    const params = new URL(address, 'http://localhost').searchParams
+    expect(Object.fromEntries(params)).toEqual({
+      query: 'C++ & 100%',
+      page: String(page),
+    })
+  },
+)
 
 const book = { id: '1', title: '책', authors: [] }
 
