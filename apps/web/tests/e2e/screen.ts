@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 export const getSearchInput = (page: Page) =>
   page.getByRole('textbox', { name: '검색어', exact: true })
@@ -129,3 +129,7 @@ export const expectHistory = async (page: Page, keywords: string[]) => {
   await getSearchInput(page).click()
   await expect(getHistory(page).getByRole('listitem')).toHaveText(keywords)
 }
+
+/** 하트가 찜한 상태인지 확인한다. */
+export const expectFavorite = (heart: Locator, expected: boolean) =>
+  expect(heart).toHaveAttribute('aria-pressed', String(expected))
