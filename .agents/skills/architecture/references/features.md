@@ -67,7 +67,7 @@ components → hooks → service.ts → 서버 또는 database
 | `transform.ts` | 화면에 쓸 값의 계산. 순수 함수이고 현재 시각은 인자로 받는다 | 데이터 요청, 현재 시각 읽기 |
 | `constant.ts` | 고정 값과 선택 목록 | |
 | `type.ts` | 화면에서만 쓰는 타입 | 서버와 주고받는 타입 |
-| `spec.md` | 기능정의서 | 코드와 파일 이름 |
+| `spec.md` | 기능정의서 | |
 
 ## 타입
 
