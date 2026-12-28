@@ -1,4 +1,4 @@
-import { openDatabase } from './openDatabase'
+import { openDatabase } from '@/database/shared/openDatabase'
 
 const MAX_KEYWORDS = 8
 

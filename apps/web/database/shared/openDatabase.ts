@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 import type { IDBPDatabase } from 'idb'
 
-import type { Favorite } from './favoriteStorage'
+import type { Favorite } from '@/database/favorites/storage'
 
 type Schema = {
   searchHistory: {

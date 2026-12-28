@@ -1,4 +1,4 @@
-import { openDatabase } from './openDatabase'
+import { openDatabase } from '@/database/shared/openDatabase'
 
 /** 찜한 시점의 책 정보 (FAV-02) */
 type FavoriteBook = {

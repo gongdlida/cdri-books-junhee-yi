@@ -1,2 +1,2 @@
-export { addFavorite, getFavorites, removeFavorite } from '@/database/favoriteStorage'
-export type { Favorite } from '@/database/favoriteStorage'
+export { addFavorite, getFavorites, removeFavorite } from '@/database/favorites/storage'
+export type { Favorite } from '@/database/favorites/storage'
