@@ -1,7 +1,12 @@
 import 'server-only'
 
+/** 상세 검색의 검색 조건 */
+export type SearchTarget = 'title' | 'person' | 'publisher'
+
 export type BookListRequest = {
   query: string
+  /** 전체 검색에는 없다 */
+  target?: SearchTarget
   page: number
 }
 

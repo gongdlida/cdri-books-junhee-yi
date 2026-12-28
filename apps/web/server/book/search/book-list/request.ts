@@ -4,11 +4,12 @@ import { z } from 'zod'
 
 import { BffError } from '@/server/common/error'
 
-import { MAX_PAGE, PAGE_SIZE } from './constant'
+import { MAX_PAGE, PAGE_SIZE, SEARCH_TARGETS } from './constant'
 import type { BookListRequest } from './contract'
 
 const requestSchema = z.object({
   query: z.string().trim().min(1),
+  target: z.enum(SEARCH_TARGETS).optional(),
   page: z.coerce.number().int().min(1).max(MAX_PAGE),
 })
 
@@ -18,8 +19,9 @@ export const parseRequest = (searchParams: URLSearchParams): BookListRequest => 
   return result.data
 }
 
-export const createKakaoParams = ({ query, page }: BookListRequest) => ({
+export const createKakaoParams = ({ query, target, page }: BookListRequest) => ({
   query,
+  target,
   page,
   size: PAGE_SIZE,
 })

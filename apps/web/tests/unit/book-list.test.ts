@@ -90,6 +90,17 @@ describe('책 목록', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('KakaoAK test-key')
   })
 
+  test.each(['title', 'person', 'publisher'])(
+    '검색 조건 %s를 Kakao에 그대로 보낸다',
+    async (target) => {
+      mockKakao(createKakaoBody())
+      const { status } = await requestBookList(`query=하루키&target=${target}&page=1`)
+      expect(status).toBe(200)
+      const url = new URL(String(kakao.mock.calls[0]?.[0]))
+      expect(url.searchParams.get('target')).toBe(target)
+    },
+  )
+
   test.each([
     { name: 'ISBN이 둘 다 있으면 ISBN13', isbn: '8972751001 9788972751001' },
     { name: 'ISBN13이 먼저 와도 ISBN13', isbn: '9788972751001 8972751001' },
@@ -286,6 +297,8 @@ describe('실패', () => {
     'query=책&page=0',
     'query=책&page=51',
     'query=책&page=a',
+    'query=책&target=isbn&page=1',
+    'query=책&target=&page=1',
   ])('요청 값이 잘못되면(%s) Kakao를 부르지 않고 400을 준다', async (search) => {
     expect(await requestBookList(search)).toMatchObject({
       status: 400,
