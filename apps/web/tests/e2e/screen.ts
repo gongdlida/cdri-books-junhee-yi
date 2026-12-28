@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 export const getSearchInput = (page: Page) =>
-  page.getByRole('textbox', { name: '검색어' })
+  page.getByRole('textbox', { name: '검색어', exact: true })
 
 export const search = async (page: Page, query: string) => {
   await getSearchInput(page).fill(query)
@@ -83,6 +83,40 @@ export const watchText = async (page: Page, text: string) => {
     return count
   }, text)
   return async () => (await missed.jsonValue()).value
+}
+
+export const getDetailButton = (page: Page) =>
+  page.getByRole('button', { name: '상세검색' })
+
+export const getDetailPopup = (page: Page) =>
+  page.getByRole('dialog', { name: '상세 검색' })
+
+export const getDetailInput = (page: Page) =>
+  page.getByRole('textbox', { name: '상세 검색어' })
+
+export const getTargetSelect = (page: Page) =>
+  page.getByRole('combobox', { name: '검색 조건' })
+
+export const getDetailSubmit = (page: Page) =>
+  page.getByRole('button', { name: '검색하기' })
+
+export const chooseTarget = async (page: Page, name: string) => {
+  await getTargetSelect(page).click()
+  await page.getByRole('option', { name }).click()
+}
+
+/** 팝업을 열어 처음 값인 제목으로 검색한다. */
+export const searchDetail = async (page: Page, query: string) => {
+  await getDetailButton(page).click()
+  await getDetailInput(page).fill(query)
+  await getDetailSubmit(page).click()
+}
+
+/** 팝업을 열어 들어 있는 조건과 검색어를 확인한다. */
+export const expectDetail = async (page: Page, target: string, query: string) => {
+  await getDetailButton(page).click()
+  await expect(getTargetSelect(page)).toHaveText(target)
+  await expect(getDetailInput(page)).toHaveValue(query)
 }
 
 export const getHistory = (page: Page) => page.getByRole('list', { name: '검색 기록' })

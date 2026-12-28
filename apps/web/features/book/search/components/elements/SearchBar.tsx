@@ -1,7 +1,7 @@
 import { SearchIcon } from '@repo/ui/icons/searchIcon'
 import { Input } from '@repo/ui/input'
 import { useEffect, useRef, useState } from 'react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, RefObject } from 'react'
 
 import { useRemoveSearchKeywordMutation } from '@/features/book/search/hooks/mutations'
 import { useSearchHistoryQuery } from '@/features/book/search/hooks/queries'
@@ -10,13 +10,13 @@ import { useDismiss } from '@/features/book/search/hooks/useDismiss'
 import { SearchHistory } from './SearchHistory'
 
 interface SearchBarProps {
+  inputRef: RefObject<HTMLInputElement | null>
   query: string
   onSearch: (query: string) => void
 }
 
-export const SearchBar = ({ query, onSearch }: SearchBarProps) => {
+export const SearchBar = ({ inputRef, query, onSearch }: SearchBarProps) => {
   const formRef = useRef<HTMLFormElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const { keywords } = useSearchHistoryQuery()
   const { mutate: removeSearchKeyword } = useRemoveSearchKeywordMutation()
@@ -26,7 +26,7 @@ export const SearchBar = ({ query, onSearch }: SearchBarProps) => {
   // key로 새로 만들면 검색할 때마다 입력창의 포커스가 풀린다. 주소가 바뀌면 글자만 맞춘다.
   useEffect(() => {
     if (inputRef.current) inputRef.current.value = query
-  }, [query])
+  }, [inputRef, query])
 
   const search = (nextQuery: string) => {
     setIsHistoryOpen(false)
@@ -37,11 +37,6 @@ export const SearchBar = ({ query, onSearch }: SearchBarProps) => {
     event.preventDefault()
     const nextQuery = inputRef.current?.value.trim() ?? ''
     if (nextQuery !== '') search(nextQuery)
-  }
-
-  const handleKeyDown: ComponentProps<'input'>['onKeyDown'] = (event) => {
-    // Enter를 누르고 있으면 화면이 바뀌기 전에 또 검색되어 방문 기록이 늘어난다. (SEARCH-01-6)
-    if (event.key === 'Enter' && event.repeat) event.preventDefault()
   }
 
   const handleSelect = (keyword: string) => {
@@ -55,7 +50,7 @@ export const SearchBar = ({ query, onSearch }: SearchBarProps) => {
       ref={formRef}
       role='search'
       onSubmit={handleSubmit}
-      className='relative z-1 mt-16 md:max-w-480'
+      className='relative z-1 min-w-0 flex-1 md:max-w-480'
     >
       <Input
         ref={inputRef}
@@ -65,7 +60,6 @@ export const SearchBar = ({ query, onSearch }: SearchBarProps) => {
         // 검색하고 나면 입력창에 머문 채 목록만 닫힌다. 다시 누르면 열리게 두 이벤트를 모두 듣는다.
         onFocus={() => setIsHistoryOpen(true)}
         onClick={() => setIsHistoryOpen(true)}
-        onKeyDown={handleKeyDown}
         icon={<SearchIcon />}
         autoComplete='off'
         enterKeyHint='search'

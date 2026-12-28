@@ -9,11 +9,13 @@ import {
   getBook,
   getBookList,
   getBooks,
+  getDetailButton,
   getEmptyText,
   getHistory,
   getHistoryButton,
   getSearchInput,
   search,
+  searchDetail,
 } from './screen'
 
 const LONG_KEYWORD = '아주 긴 검색어 '.repeat(20).trim()
@@ -92,6 +94,16 @@ for (const { name, breakStorage } of [
     expect(errors).toEqual([])
   })
 }
+
+test('SEARCH-05-2 상세 검색을 해도 기록이 늘어나지 않는다', async ({ page }) => {
+  await mockBooks(page)
+  await page.goto('/')
+  await searchAll(page, ['하루키'])
+  await searchDetail(page, '김영하')
+  await expect(getBook(page, '김영하 1권')).toBeVisible()
+
+  await expectHistory(page, ['하루키'])
+})
 
 test('SEARCH-05-4 검색한 주소로 접속하거나 뒤로 가기로 돌아온 검색어는 기록에 생기지 않는다', async ({
   page,
@@ -259,6 +271,9 @@ test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮�
   await getHistoryButton(page, '하루키 삭제').focus()
   await expect(getHistory(page)).toBeVisible()
   await page.keyboard.press('Tab')
+  await expect(getDetailButton(page)).toBeFocused()
+  await expect(getHistory(page)).toBeHidden()
+  await page.keyboard.press('Tab')
   await expect(heart).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
   await page.keyboard.press('Tab')
@@ -269,6 +284,9 @@ test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮�
   await expectHistory(page, ['김영하', '하루키'])
   await getHistoryButton(page, '하루키 삭제').press('Enter')
   await expect(getHistory(page).getByRole('listitem')).toHaveText(['김영하'])
+  await page.keyboard.press('Tab')
+  await expect(getDetailButton(page)).toBeFocused()
+  await expect(getHistory(page)).toBeHidden()
   await page.keyboard.press('Tab')
   await expect(heart).toBeFocused()
   await expect(getHistory(page)).toBeHidden()

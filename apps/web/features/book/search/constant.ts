@@ -1,9 +1,17 @@
+import type { SearchTarget } from '@/server/book/search/book-list/contract'
 import type { ErrorCode } from '@/server/common/contract'
 
 import type { SearchFailure } from './type'
 
 /** 주소에 넣을 수 있는 페이지 번호의 최댓값 */
 export const MAX_PAGE = 50
+
+/** 상세 검색에서 고르는 검색 조건. 처음 값은 첫 번째다. (SEARCH-13) */
+export const SEARCH_TARGETS = [
+  { value: 'title', label: '제목' },
+  { value: 'person', label: '저자명' },
+  { value: 'publisher', label: '출판사' },
+] as const satisfies { value: SearchTarget; label: string }[]
 
 /** 불러오는 동안 보여줄 스켈레톤의 줄 수 (SEARCH-17-9) */
 export const SKELETON_ROW_COUNT = 10

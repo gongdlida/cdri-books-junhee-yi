@@ -18,6 +18,7 @@ import {
   getBook,
   getBookList,
   getBooks,
+  getDetailButton,
   getEmptyPicture,
   getEmptyText,
   getFailedText,
@@ -553,7 +554,7 @@ test('SEARCH-18-11 다시 불러오다 실패한 결과로 돌아와도 책, 총
   await expect(getPagination(page)).toBeVisible()
 })
 
-test('768px보다 좁으면 검색창이 목록과 같은 폭을 채우고, 768px부터는 480px이다', async ({
+test('768px보다 좁으면 검색창이 상세검색 버튼을 뺀 목록의 폭을 채우고, 768px부터는 480px이다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
@@ -562,12 +563,14 @@ test('768px보다 좁으면 검색창이 목록과 같은 폭을 채우고, 768p
 
   const readWidths = async () => ({
     searchBar: (await page.getByRole('search').boundingBox())?.width,
+    detailButton: (await getDetailButton(page).boundingBox())?.width ?? 0,
     bookList: (await getBookList(page).boundingBox())?.width,
   })
 
   await page.setViewportSize({ width: 767, height: 800 })
   const narrow = await readWidths()
-  expect(narrow.searchBar).toBe(narrow.bookList)
+  // 검색창과 버튼 사이는 16px이다.
+  expect((narrow.searchBar ?? 0) + 16 + narrow.detailButton).toBe(narrow.bookList)
 
   await page.setViewportSize({ width: 768, height: 800 })
   expect((await readWidths()).searchBar).toBe(480)

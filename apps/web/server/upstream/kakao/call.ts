@@ -10,6 +10,7 @@ import type { KakaoBook, KakaoBookSearch } from './schema'
 
 type BookSearchParams = {
   query: string
+  target?: string
   page: number
   size: number
 }
@@ -75,13 +76,19 @@ const pickValidBooks = (documents: unknown[], query: string): KakaoBook[] => {
 
 export const searchBooks = async ({
   query,
+  target,
   page,
   size,
 }: BookSearchParams): Promise<KakaoBookSearch> => {
   const apiKey = process.env.KAKAO_REST_API_KEY
   if (!apiKey) throw new BffError('SERVICE_UNAVAILABLE')
 
-  const params = new URLSearchParams({ query, page: String(page), size: String(size) })
+  const params = new URLSearchParams({
+    query,
+    ...(target && { target }),
+    page: String(page),
+    size: String(size),
+  })
   const body = await kakaoClient
     .get(`/v3/search/book?${params}`, { headers: { Authorization: `KakaoAK ${apiKey}` } })
     .catch((error: unknown) => {
