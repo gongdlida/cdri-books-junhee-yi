@@ -99,13 +99,17 @@ interface BookItemProps {
 
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
-  const { thumbnail, title, authors, contents, price, url } = book
+  const { thumbnail, originalCover, title, authors, contents, price, url } = book
   const salePrice = getSalePrice(book)
 
   return (
     <li className={bookItemVariants({ isExpanded })}>
       <div className={infoVariants({ isExpanded })}>
-        <BookCover thumbnail={thumbnail} isLarge={isExpanded}>
+        <BookCover
+          thumbnail={thumbnail}
+          originalCover={originalCover}
+          isLarge={isExpanded}
+        >
           {renderOnCover(isExpanded)}
         </BookCover>
         <div className={textVariants({ isExpanded })}>

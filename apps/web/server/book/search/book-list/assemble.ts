@@ -22,9 +22,18 @@ const createBookId = ({ isbn, url }: KakaoBook) => {
   )
 }
 
+/** Kakao 문서에 없는 방법이다. `fname`은 http로 오고, https로도 같은 그림을 받는다. (COMMON-14) */
+const findOriginalCover = ({ thumbnail }: KakaoBook) => {
+  const address = new URL(thumbnail).searchParams
+    .get('fname')
+    ?.replace(/^http:/, 'https:')
+  return address?.startsWith('https://') ? address : null
+}
+
 const createBook = (book: KakaoBook): Book => ({
   id: createBookId(book),
   thumbnail: book.thumbnail,
+  originalCover: findOriginalCover(book),
   title: book.title,
   authors: book.authors,
   contents: book.contents,

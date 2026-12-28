@@ -3,6 +3,8 @@ import Image from 'next/image'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { OriginalCover } from './OriginalCover'
+
 const coverVariants = cva('relative shrink-0', {
   variants: {
     isLarge: {
@@ -22,12 +24,18 @@ const pictureVariants = cva('object-contain', {
 
 interface BookCoverProps {
   thumbnail: string
+  originalCover: string | null
   isLarge: boolean
   /** 표지 위에 겹쳐 놓을 것 */
   children: ReactNode
 }
 
-export const BookCover = ({ thumbnail, isLarge, children }: BookCoverProps) => {
+export const BookCover = ({
+  thumbnail,
+  originalCover,
+  isLarge,
+  children,
+}: BookCoverProps) => {
   const [isBroken, setIsBroken] = useState(false)
 
   return (
@@ -46,6 +54,7 @@ export const BookCover = ({ thumbnail, isLarge, children }: BookCoverProps) => {
           className={pictureVariants({ isLarge })}
         />
       )}
+      {isLarge && originalCover && <OriginalCover src={originalCover} />}
       {children}
     </div>
   )
