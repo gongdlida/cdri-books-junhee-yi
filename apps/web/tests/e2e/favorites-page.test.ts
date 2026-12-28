@@ -95,6 +95,18 @@ const expectFailed = async (page: Page) => {
   await expect(getPagination(page)).toBeHidden()
 }
 
+/** 다음에 여는 화면부터 저장소를 열지 못하게 한다. 돌려준 함수를 부르면 그때부터 열린다. */
+const breakOpening = async (page: Page) => {
+  await page.addInitScript(() => {
+    const open = IDBFactory.prototype.open
+    IDBFactory.prototype.open = function (name, version) {
+      // 이미 있는 저장소보다 낮은 버전으로 열면 브라우저가 실패를 알린다.
+      return open.call(this, name, 'isOpeningFixed' in window ? version : 1)
+    }
+  })
+  return () => page.evaluate(() => Object.assign(window, { isOpeningFixed: true }))
+}
+
 /** 앞으로 여는 화면에서 이 글자가 잠깐이라도 보였는지 모은다. */
 const watchTexts = async (page: Page, texts: string[]) => {
   await page.addInitScript((watched) => {
@@ -163,6 +175,44 @@ test('FAV-01-4 찜 목록을 읽지 못하면 빈 상태가 아니라 오류가 
   await expectCount(page, 2)
   await expect(getFailedText(page)).toBeHidden()
   expect(await readSeen()).toEqual([])
+})
+
+test('FAV-01-4 저장소를 열지 못하면 오류가 보이고, 열 수 있게 된 뒤 다시 시도하면 목록이 보인다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await addFavorites(page, 2)
+
+  const fixOpening = await breakOpening(page)
+  await page.reload()
+  await expectFailed(page)
+
+  await fixOpening()
+  await getRetryButton(page).click()
+  await expectOrders(page, [2, 1])
+  await expectCount(page, 2)
+  await expect(getFailedText(page)).toBeHidden()
+})
+
+test('저장소를 열지 못했어도 열 수 있게 된 뒤에는 새로고침하지 않고 찜할 수 있다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await addFavorites(page, 1)
+
+  const fixOpening = await breakOpening(page)
+  await openSearch(page)
+  // 찜한 책이 빈 하트로 보이면 저장소를 열지 못한 것이다.
+  await expectFavorite(getHeart(getBooks(page), 1), false)
+
+  await fixOpening()
+  await toggleHeart(page, 2, true)
+  // 저장한 뒤에 찜을 다시 읽어 전에 찜한 책도 채워진다.
+  await expectFavorite(getHeart(getBooks(page), 1), true)
+
+  const otherTab = await page.context().newPage()
+  await otherTab.goto('/favorites')
+  await expectOrders(otherTab, [2, 1])
 })
 
 test('FAV-01-4 찜을 읽지 못한 채 누른 하트를 저장하지 못한 뒤에 열어도 빈 상태가 아니라 오류가 보인다', async ({
