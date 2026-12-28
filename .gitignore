@@ -13,6 +13,7 @@ next-env.d.ts
 # 검사 결과
 coverage/
 playwright-report/
+lighthouse-report/
 test-results/
 storybook-static/
 review.diff
