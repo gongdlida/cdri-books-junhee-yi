@@ -50,7 +50,7 @@ test('찜하지 않은 책을 해제하면 목록이 그대로다', () => {
 })
 
 test('저장하지 못했을 때의 문구에 책 제목이 있고, 찜과 해제를 구분한다', () => {
-  expect(createSaveFailureMessage('책 제목', true)).toBe("'책 제목'을 찜하지 못했어요")
+  expect(createSaveFailureMessage('책 제목', true)).toBe("'책 제목' 책을 찜하지 못했어요")
   expect(createSaveFailureMessage('책 제목', false)).toBe(
     "'책 제목'의 찜을 해제하지 못했어요",
   )

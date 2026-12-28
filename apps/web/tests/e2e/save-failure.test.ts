@@ -53,7 +53,7 @@ test('COMMON-10-2 찜하지 못하면 빈 하트로 돌아가고 책 제목이 �
 
   await getHeart(page, 1).click()
   await expectFavorite(getHeart(page, 1), true)
-  await expect(getToast(page)).toContainText("'하루키 1권'을 찜하지 못했어요")
+  await expect(getToast(page)).toContainText("'하루키 1권' 책을 찜하지 못했어요")
   await expect(getToastRetry(page)).toBeVisible()
   await expectFavorite(getHeart(page, 1), false)
 })
@@ -115,7 +115,7 @@ test('COMMON-10-5 하트를 누른 뒤 다른 페이지로 이동해도 토스�
   await openFavorites(page)
   // 옮긴 뒤에 실패해야 이 조건을 확인할 수 있다.
   await expect(getToast(page)).toHaveCount(0)
-  await expect(getToast(page)).toContainText("'하루키 1권'을 찜하지 못했어요")
+  await expect(getToast(page)).toContainText("'하루키 1권' 책을 찜하지 못했어요")
   await expect(getFavoriteBooks(page)).toHaveCount(0)
 
   await getToastRetry(page).click()
@@ -172,10 +172,10 @@ test('COMMON-10-10 두 권의 찜을 잇달아 저장하지 못하면 토스트�
   await openBooks(page)
 
   await getHeart(page, 1).click()
-  await expect(getToast(page)).toContainText("'하루키 1권'을 찜하지 못했어요")
+  await expect(getToast(page)).toContainText("'하루키 1권' 책을 찜하지 못했어요")
   await page.clock.fastForward(4000)
   await getHeart(page, 2).click()
-  await expect(getToast(page)).toContainText("'하루키 2권'을 찜하지 못했어요")
+  await expect(getToast(page)).toContainText("'하루키 2권' 책을 찜하지 못했어요")
   await expect(getToast(page)).toHaveCount(1)
 
   // 바뀐 안내도 5초 동안 보이고, `다시 시도`는 나중에 실패한 책을 저장한다.
@@ -298,7 +298,7 @@ for (const width of [1440, 390, 320]) {
     expect((await readBox(getToastRetry(page))).height).toBeGreaterThanOrEqual(24)
 
     await getHeart(page, 1).click()
-    await expect(getToast(page)).toContainText("끝'을 찜하지 못했어요")
+    await expect(getToast(page)).toContainText("끝' 책을 찜하지 못했어요")
     const long = await expectPlaced()
     expect(long.width).toBe(Math.min(480, width - 32))
     expect(long.height).toBeGreaterThan(short.height)
