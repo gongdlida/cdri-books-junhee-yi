@@ -255,6 +255,22 @@ test('COMMON-10-11 표지를 불러오지 못한 책에도 하트가 보이고, 
   await expectFavorite(getHeart(page, 1), true)
 })
 
+test('펼친 책의 원본 그림 위에도 하트가 있어 누를 수 있다', async ({ page }) => {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="696"><rect width="100%" height="100%"/></svg>'
+  await mockBooks(page, [
+    { originalCover: `data:image/svg+xml,${encodeURIComponent(svg)}` },
+  ])
+  await openBooks(page)
+  const book = getBooks(page).first()
+  await book.getByRole('button', { name: '상세보기' }).click()
+  // 작은 그림과 그 위에 겹친 원본이다.
+  await expect(book.getByRole('presentation')).toHaveCount(2)
+
+  await getHeart(page, 1).click()
+  await expectFavorite(getHeart(page, 1), true)
+})
+
 test('COMMON-12-1 두 탭에서 서로 다른 책을 찜하면 새로고침한 뒤 두 권 모두 남아 있다', async ({
   page,
 }) => {
