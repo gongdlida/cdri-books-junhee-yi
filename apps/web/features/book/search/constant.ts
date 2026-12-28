@@ -5,6 +5,9 @@ import type { SearchFailure } from './type'
 /** 주소에 넣을 수 있는 페이지 번호의 최댓값 */
 export const MAX_PAGE = 50
 
+/** 불러오는 동안 보여줄 스켈레톤의 줄 수 (SEARCH-17-9) */
+export const SKELETON_ROW_COUNT = 10
+
 /** 다시 시도해도 해결되지 않는 오류 (D-26) */
 export const UNAVAILABLE_CODES = [
   'QUOTA_EXCEEDED',
