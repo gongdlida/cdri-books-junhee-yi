@@ -70,6 +70,7 @@ export const createBooks = ({ query, page, totalCount }: BooksOptions) => {
       title: `${query} ${start + index + 1}권`,
       thumbnail: '/empty-book.png',
       authors: ['무라카미 하루키', '양억관'],
+      contents: `${query} ${start + index + 1}권의 책 소개`,
       price: 16000,
       salePrice: 13300,
       url: `https://book.example/${start + index + 1}`,
