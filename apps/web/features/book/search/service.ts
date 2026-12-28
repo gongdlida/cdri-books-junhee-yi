@@ -9,7 +9,7 @@ export {
   addSearchKeyword,
   getSearchHistory,
   removeSearchKeyword,
-} from '@/database/searchHistoryStorage'
+} from '@/database/searchHistory/storage'
 
 // BFF가 Kakao를 3초까지 기다리므로, 시간 초과를 전달받을 수 있게 더 오래 기다린다.
 const bffClient = createHttpClient({ baseUrl: '/api', timeoutMs: 5000 })
