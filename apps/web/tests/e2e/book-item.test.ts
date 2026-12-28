@@ -144,19 +144,17 @@ for (const width of [1440, 768, 390, 320]) {
   })
 }
 
-test('COMMON-13-3 화면이 넓을 때 제목이 짧으면 긴 저자가 남는 자리까지 보인다', async ({
-  page,
-}) => {
-  const author = '이름이 아주 긴 저자 '.repeat(20).trim()
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await openBooks(page, { title: '짧은 제목', authors: [author] })
-  const book = getBooks(page).first()
-
-  const title = await readBox(getBook(page, '짧은 제목'))
-  const authorBox = await readBox(book.getByText(author))
-  const price = await readBox(book.getByText(/원$/))
-  expect(title.height).toBe(24)
-  expect(authorBox.x - (title.x + title.width)).toBeCloseTo(16, 0)
-  // 금액 앞의 간격만 남는다.
-  expect(price.x - (authorBox.x + authorBox.width)).toBeCloseTo(22, 0)
-})
+for (const width of [1440, 768, 767, 390, 320]) {
+  test(`COMMON-13-4 화면 폭 ${width}px에서 저자가 제목 아래에 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page)
+    const title = await readBox(getBook(page, '하루키 1권'))
+    const author = await readBox(
+      getBooks(page).first().getByText('무라카미 하루키, 양억관'),
+    )
+    expect(author.x).toBe(title.x)
+    expect(author.y).toBeGreaterThanOrEqual(title.y + title.height)
+  })
+}

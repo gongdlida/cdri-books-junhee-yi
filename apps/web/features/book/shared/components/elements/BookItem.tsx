@@ -17,13 +17,12 @@ export const BookItem = ({ book }: BookItemProps) => {
       <div className='flex min-w-0 items-start gap-16 md:flex-1 md:items-center md:gap-48'>
         <BookCover thumbnail={thumbnail} />
         <div className='flex min-w-0 flex-1 flex-col gap-8 md:flex-row md:items-center md:gap-22'>
-          <div className='flex min-w-0 flex-col gap-8 md:flex-1 md:flex-row md:items-center md:gap-16'>
-            {/* 자리를 2:1로 나누되 글자 폭까지만 차지해, 한쪽이 짧으면 다른 쪽이 남는 자리를 쓴다. (COMMON-13) */}
-            <h2 className='line-clamp-2 text-title-sm-bold leading-24 wrap-anywhere break-keep md:max-w-max md:flex-2'>
+          <div className='flex min-w-0 flex-col gap-8 md:flex-1'>
+            <h2 className='line-clamp-2 text-title-sm-bold leading-24 wrap-anywhere break-keep'>
               {title}
             </h2>
             {/* 세로까지 숨기는 truncate를 쓰면 쉼표와 g의 아래쪽이 잘린다. */}
-            <p className='min-w-0 overflow-x-clip text-body-sm-regular text-ellipsis whitespace-nowrap text-secondary md:max-w-max md:flex-1'>
+            <p className='overflow-x-clip text-body-sm-regular text-ellipsis whitespace-nowrap text-secondary'>
               {authors.join(', ')}
             </p>
           </div>

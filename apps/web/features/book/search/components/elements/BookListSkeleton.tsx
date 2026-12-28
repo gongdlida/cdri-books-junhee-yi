@@ -10,7 +10,7 @@ export const BookListSkeleton = () => {
       {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
         <li
           key={index}
-          className='flex min-h-169 flex-col gap-11 border-b border-default pt-19 pl-64 md:min-h-101 md:flex-row md:items-center md:gap-16 md:pt-0 md:pl-144'
+          className='flex min-h-169 flex-col gap-11 border-b border-default pt-19 pl-64 md:min-h-101 md:pt-30 md:pl-144'
         >
           <div className='h-18 w-3/5 animate-pulse rounded-lg bg-secondary motion-reduce:animate-none md:w-2/5' />
           <div className='h-14 w-2/5 animate-pulse rounded-lg bg-secondary motion-reduce:animate-none md:w-1/5' />
