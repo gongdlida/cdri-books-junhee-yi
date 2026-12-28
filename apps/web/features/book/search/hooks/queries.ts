@@ -1,13 +1,19 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { fetchBookList } from '@/features/book/search/service'
+import { MIN_SKELETON_MS } from '@/features/book/search/constant'
+import { fetchBookList, waitAtLeast } from '@/features/book/search/service'
 import { choosePage } from '@/features/book/search/transform'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
 const createBookListOptions = ({ query, page }: BookListRequest) =>
   queryOptions({
     queryKey: ['books', { query, page }] as const,
-    queryFn: ({ signal }) => fetchBookList({ query, page }, signal),
+    queryFn: ({ client, queryKey, signal }) => {
+      const request = fetchBookList({ query, page }, signal)
+      // 받아 둔 결과를 다시 불러올 때는 스켈레톤이 보이지 않아 기다리지 않는다. (SEARCH-17-13)
+      const isFirstLoad = client.getQueryState(queryKey)?.status === 'pending'
+      return isFirstLoad ? waitAtLeast(request, MIN_SKELETON_MS) : request
+    },
     // 받은 지 5초가 지나지 않은 결과는 다시 요청하지 않는다. (SEARCH-01)
     staleTime: 5000,
   })
