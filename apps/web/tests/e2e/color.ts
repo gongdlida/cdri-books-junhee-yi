@@ -7,3 +7,5 @@ const toRgb = (hex: string) => {
 // TODO: 팔레트(theme.css)의 값을 쓰도록 바꾼다.
 export const BLUE = toRgb('#4880ee')
 export const LIGHT_GREY = toRgb('#f2f4f6')
+export const FAVORITE_RED = toRgb('#e84118')
+export const FAVORITE_GREY = toRgb('#dadada')
