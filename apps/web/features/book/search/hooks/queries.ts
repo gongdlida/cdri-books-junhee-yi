@@ -1,22 +1,19 @@
-import {
-  keepPreviousData,
-  queryOptions,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { fetchBookList } from '@/features/book/search/service'
+import { MIN_SKELETON_MS } from '@/features/book/search/constant'
+import { fetchBookList, waitAtLeast } from '@/features/book/search/service'
 import { choosePage } from '@/features/book/search/transform'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
 const createBookListOptions = ({ query, page }: BookListRequest) =>
   queryOptions({
-    queryKey: ['books', { query, page }],
-    queryFn: async ({ signal }) => ({
-      ...(await fetchBookList({ query, page }, signal)),
-      // 직전 결과가 지금 검색어의 결과인지 알 수 있게 함께 둔다.
-      query,
-    }),
+    queryKey: ['books', { query, page }] as const,
+    queryFn: ({ client, queryKey, signal }) => {
+      const request = fetchBookList({ query, page }, signal)
+      // 받아 둔 결과를 다시 불러올 때는 스켈레톤이 보이지 않아 기다리지 않는다. (SEARCH-17-13)
+      const isFirstLoad = client.getQueryState(queryKey)?.status === 'pending'
+      return isFirstLoad ? waitAtLeast(request, MIN_SKELETON_MS) : request
+    },
     // 받은 지 5초가 지나지 않은 결과는 다시 요청하지 않는다. (SEARCH-01)
     staleTime: 5000,
   })
@@ -25,6 +22,7 @@ export const useBookListQuery = (condition: BookListRequest) => {
   const {
     data,
     error,
+    isPending,
     isFetching,
     isSuccess,
     isLoadingError,
@@ -34,31 +32,31 @@ export const useBookListQuery = (condition: BookListRequest) => {
     refetch,
   } = useQuery({
     ...createBookListOptions(condition),
-    placeholderData: keepPreviousData,
+    // 페이지를 옮기는 동안 총 건수와 페이지 번호를 남긴다. 검색어가 바뀌면 남기지 않는다. (SEARCH-17)
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1].query === condition.query ? previous : undefined,
   })
 
   // 다시 불러오다 실패해도 받아 둔 결과를 보여준다. (SEARCH-18-11)
   const isReceived = (isSuccess && !isPlaceholderData) || isRefetchError
   const page = isReceived ? choosePage(condition.page, data) : condition.page
   const isRedirecting = page !== condition.page
-  const isSearching = isFetching || isRedirecting
 
-  // 이 조건의 요청이 이미 끝났는데 결과가 없으면 실패한 것이다. 다시 시도하는 동안 직전 결과를 되살리지 않는다. (SEARCH-18-17)
+  // 이 조건의 요청이 이미 끝났는데 결과가 없으면 실패한 것이다. 다시 시도하는 동안 총 건수를 되살리지 않는다. (SEARCH-18-17)
   const isRetrying = isPlaceholderData && isFetchedAfterMount
-  const shownData = isRetrying ? undefined : data
-  const isCountKnown = shownData?.query === condition.query
 
   return {
-    /** 새 결과가 올 때까지는 직전 결과다 */
-    data: shownData,
-    /** 총 건수와 마지막 페이지를 알려주는 결과. 이전 검색어의 결과는 넘기지 않는다 */
-    summary: isCountKnown ? shownData : undefined,
+    /** 목록을 불러오는 중이면 보던 페이지의 결과라 총 건수와 마지막 페이지만 쓴다 */
+    data: isRetrying ? undefined : data,
     /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지다 */
     page,
     isReceived,
-    isSearching,
-    /** 현재 검색어의 총 건수를 불러오는 중인지. 페이지를 옮기는 동안에는 이미 알고 있어 false다 */
-    isCountLoading: isSearching && !isCountKnown,
+    /** 이미 본 결과를 다시 불러오는 중일 때도 true다 */
+    isSearching: isFetching || isRedirecting,
+    /** 총 건수를 모른 채 불러오는 중인지 */
+    isCountLoading: isPending || isRetrying,
+    /** 이 페이지의 책을 받지 못한 채 불러오는 중인지 */
+    isListLoading: isPending || isPlaceholderData || isRedirecting,
     isEmpty: isReceived && !isRedirecting && data.books.length === 0,
     /** 보여줄 결과 없이 실패했는지 */
     isFailed: isLoadingError,

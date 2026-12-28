@@ -2,17 +2,11 @@ import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookListProps {
   books: Book[]
-  /** 새 결과를 기다리는 동안 남겨 둔 목록인지 */
-  isStale: boolean
 }
 
-export const BookList = ({ books, isStale }: BookListProps) => {
+export const BookList = ({ books }: BookListProps) => {
   return (
-    <ul
-      aria-label='도서 검색 결과'
-      aria-busy={isStale}
-      className='mt-36 aria-busy:opacity-40'
-    >
+    <ul aria-label='도서 검색 결과' className='mt-36'>
       {books.map(({ id, title, authors }) => (
         <li
           key={id}
