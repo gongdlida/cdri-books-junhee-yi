@@ -2,6 +2,9 @@ import type { ErrorCode } from '@/server/common/contract'
 
 import type { SearchFailure } from './type'
 
+/** 로그인하지 않은 사용자의 데이터를 저장할 때 쓰는 이름 */
+export const GUEST_USER_ID = 'guest'
+
 /** 주소에 넣을 수 있는 페이지 번호의 최댓값 */
 export const MAX_PAGE = 50
 
