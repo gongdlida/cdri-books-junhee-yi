@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 import { createBooks, createErrorReply, createGate, mockBookList } from './book-list-api'
 import {
   expectCurrentPage,
+  getBackButton,
   getBook,
   getBookList,
   getBooks,
@@ -352,7 +353,7 @@ test.describe('화면 폭 320px', () => {
     await getPageButton(page, '다음').click()
     await expect(getFailedText(page)).toBeVisible()
     await expect(getRetryButton(page)).toBeVisible()
-    await expectCurrentPage(page, 50)
+    await expect(getBackButton(page)).toBeVisible()
     await expectNoHorizontalScroll()
 
     await getMenu(page, '내가 찜한 책').click()

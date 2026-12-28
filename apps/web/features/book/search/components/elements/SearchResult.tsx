@@ -30,14 +30,12 @@ export const SearchResult = ({
     isReceived,
     isSearching,
     isCountLoading,
-    isCountFailed,
+    isEmpty,
     isFailed,
     error,
     retry,
   } = useBookListQuery(condition)
   const hasBooks = data !== undefined && data.books.length > 0
-  const isEmpty = data !== undefined && data.books.length === 0
-  const isListMissing = !hasBooks && !isEmpty
   // 건수만 따로 꺼내야 페이지를 옮길 때 건수 자리를 다시 그리지 않는다.
   const totalCount = summary?.totalCount
   const isAddressWrong =
@@ -58,23 +56,16 @@ export const SearchResult = ({
     <div>
       <ResultCount
         isLoading={isCountLoading}
-        isFailed={isCountFailed}
+        isFailed={isFailed}
         totalCount={totalCount}
       />
-      {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. 실패해서 목록이 없으면 그 자리에 보여준다. (SEARCH-17) */}
-      <p
-        role='status'
-        className={
-          isSearching && summary && isListMissing
-            ? 'py-80 text-center text-body-md-regular text-secondary'
-            : 'sr-only'
-        }
-      >
+      {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. (SEARCH-17) */}
+      <p role='status' className='sr-only'>
         {isSearching && summary && '검색 중…'}
       </p>
       {isFailed && <SearchError error={error} onRetry={retry} />}
       {hasBooks && <BookList books={data.books} isStale={isSearching} />}
-      {summary && isEmpty && <EmptyResult />}
+      {isEmpty && <EmptyResult />}
       {summary && !isEmpty && summary.lastPage > 1 && (
         <Pagination
           page={page}

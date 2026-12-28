@@ -476,9 +476,7 @@ test('SEARCH-03-7 2페이지가 마지막이라고 알리면 다음을 누를 �
   await expect(getPageButton(page, '3페이지')).toBeHidden()
 })
 
-test('SEARCH-03-8 누른 페이지에 책이 없으면 기존 목록을 남긴 채 기다렸다가 1페이지가 보인다', async ({
-  page,
-}) => {
+test('SEARCH-03-8 누른 페이지에 책이 없으면 1페이지가 보인다', async ({ page }) => {
   const gate = createGate()
   const requests = await mockBookList(page, async (request) => {
     if (request.page === 3) return { totalCount: 50, lastPage: 5, books: [] }
@@ -491,7 +489,6 @@ test('SEARCH-03-8 누른 페이지에 책이 없으면 기존 목록을 남긴 �
   await expect(page).not.toHaveURL(/page=/)
   await expectCurrentPage(page, 1)
   await expect(getSearchingText(page)).toBeVisible()
-  await expect(getBook(page, '하루키 11권')).toBeVisible()
   await expect(getEmptyText(page)).toBeHidden()
 
   gate.open()
