@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { OriginalCover } from '@/features/book/shared/components/elements/OriginalCover'
 
-import { coverVariants, pictureVariants } from './bookCover.variants'
+import { coverVariants } from './bookCover.variants'
 
 interface BookCoverProps {
   thumbnail: string
@@ -35,7 +35,7 @@ export const BookCover = ({
           unoptimized
           loading='eager'
           onError={() => setIsBroken(true)}
-          className={pictureVariants({ isLarge })}
+          className='object-contain'
         />
       )}
       {isLarge && originalCover && <OriginalCover src={originalCover} />}
