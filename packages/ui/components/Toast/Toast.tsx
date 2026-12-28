@@ -37,7 +37,7 @@ const ToastList = () => {
     <Toast.Root
       key={toast.id}
       toast={toast}
-      // 밀어서 닫지 않는다.
+      // 기능정의서에 없는 동작이라 기본값인 밀어서 닫기를 끈다.
       swipeDirection={[]}
       className='flex items-center gap-16 rounded-lg bg-toast px-20 py-16 text-inverse'
     >
