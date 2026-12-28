@@ -4,9 +4,12 @@ import type { Locator, Page } from '@playwright/test'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 import { createBooks, mockBookList } from './book-list-api'
-import { getBook, getBooks } from './screen'
+import { getBook, getBooks, getPageButton, search } from './screen'
 
 const LIGHT_GREY = 'rgb(242, 244, 246)'
+
+/** 시계를 멈춰 둘 시각 */
+const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
 
 /** 첫 책의 값만 바꾼 검색 결과를 연다. */
 const openBooks = async (page: Page, changed: Partial<Book> = {}) => {
@@ -22,6 +25,16 @@ const openBooks = async (page: Page, changed: Partial<Book> = {}) => {
 }
 
 const getBuyLink = (book: Locator) => book.getByRole('link', { name: '구매하기' })
+
+const getDetailButton = (book: Locator) => book.getByRole('button', { name: '상세보기' })
+
+/** 첫 책의 책 소개다. */
+const getIntroduction = (page: Page) => page.getByText('하루키 1권의 책 소개')
+
+const expectNoHorizontalScroll = async (page: Page, width: number) =>
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(width)
 
 /** 표지는 옆의 제목이 뜻을 전하는 그림이라 이름이 없다. */
 const getCover = (book: Locator) => book.getByRole('presentation')
@@ -120,6 +133,53 @@ for (const { name, size, painted } of [
   })
 }
 
+for (const { name, size, painted } of [
+  { name: '가로로 긴', size: [200, 100], painted: { width: 210, height: 105 } },
+  { name: '세로로 긴', size: [100, 400], painted: { width: 70, height: 280 } },
+]) {
+  test(`COMMON-14-3 펼친 책의 ${name} 표지도 잘리지 않고 전체가 보인다`, async ({
+    page,
+  }) => {
+    const [width, height] = size
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%"/></svg>`
+    await openBooks(page, {
+      thumbnail: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    })
+    await getDetailButton(getBooks(page).first()).click()
+    const cover = await readPaintedCover(getCover(getBooks(page).first()))
+    expect(Math.abs(cover.width - painted.width)).toBeLessThanOrEqual(1)
+    expect(Math.abs(cover.height - painted.height)).toBeLessThanOrEqual(1)
+    expect(cover.corner).toBe('255,255,255')
+  })
+}
+
+test('COMMON-14-2 표지를 불러오지 못한 책을 펼쳐도 큰 표지와 같은 크기의 빈 칸이 보인다', async ({
+  page,
+}) => {
+  await openBooks(page, { thumbnail: '/no-such-cover.png' })
+  const [broken, loaded] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+  await getDetailButton(broken).click()
+  await getDetailButton(loaded).click()
+  await expect(getCover(broken)).toHaveCount(0)
+
+  const cover = await readBox(getCover(loaded))
+  expect(cover).toMatchObject({ width: 210, height: 280 })
+  // 빈 칸은 이름도 글자도 없어, 다른 책의 표지와 같은 자리의 색으로 찾는다.
+  const { y: top } = await readBox(loaded)
+  const corners = [1, 209].flatMap((x) =>
+    [1, 279].map((y) => ({ x: cover.x + x, y: cover.y - top + y })),
+  )
+  const colors = await broken.evaluate(
+    (item, points) =>
+      points.map(({ x, y }) => {
+        const found = document.elementFromPoint(x, item.getBoundingClientRect().y + y)
+        return found && getComputedStyle(found).backgroundColor
+      }),
+    corners,
+  )
+  expect(colors).toEqual(corners.map(() => LIGHT_GREY))
+})
+
 test('COMMON-14-2 표지를 불러오지 못하면 깨진 그림 없이 같은 크기의 빈 칸이 보인다', async ({
   page,
 }) => {
@@ -201,5 +261,240 @@ for (const width of [1440, 768, 767, 390, 320]) {
     )
     expect(author.x).toBe(title.x)
     expect(author.y).toBeGreaterThanOrEqual(title.y + title.height)
+  })
+}
+
+test('COMMON-03-1 상세보기를 누르면 책 소개와 원가가 보인다', async ({ page }) => {
+  await openBooks(page)
+  const book = getBooks(page).first()
+  await expect(getIntroduction(page)).toBeHidden()
+  await expect(book.getByText('원가')).toBeHidden()
+
+  await getDetailButton(book).click()
+  await expect(getIntroduction(page)).toBeVisible()
+  await expect(book.getByText('원가', { exact: true })).toBeVisible()
+  await expect(book.getByText('16,000원', { exact: true })).toBeVisible()
+})
+
+test('COMMON-04-1 펼친 책의 상세보기를 누르면 책 소개와 원가가 사라진다', async ({
+  page,
+}) => {
+  await openBooks(page)
+  const book = getBooks(page).first()
+  await getDetailButton(book).click()
+  await expect(getIntroduction(page)).toBeVisible()
+
+  await getDetailButton(book).click()
+  await expect(getIntroduction(page)).toBeHidden()
+  await expect(book.getByText('원가', { exact: true })).toBeHidden()
+  await expect(book.getByText(/원$/)).toHaveText('13,300원')
+})
+
+test('펼친 상태를 화면 낭독기에 알리고 화살표가 위아래로 바뀐다', async ({ page }) => {
+  await openBooks(page)
+  const button = getDetailButton(getBooks(page).first())
+  /** 그림이 위아래로 뒤집혔으면 음수다. */
+  const readArrow = () =>
+    button.evaluate(({ lastElementChild }) =>
+      lastElementChild instanceof SVGSVGElement
+        ? lastElementChild.getScreenCTM()?.d
+        : undefined,
+    )
+
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(await readArrow()).toBe(1)
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  expect(await readArrow()).toBe(-1)
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  expect(await readArrow()).toBe(1)
+})
+
+test('키보드로 펼치고 접어도 상세보기를 선택한 자리가 그대로다', async ({ page }) => {
+  await openBooks(page)
+  const button = getDetailButton(getBooks(page).first())
+  await getBuyLink(getBooks(page).first()).focus()
+  await page.keyboard.press('Tab')
+  await expect(button).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await expect(getIntroduction(page)).toBeVisible()
+  await expect(button).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(getIntroduction(page)).toBeHidden()
+  await expect(button).toBeFocused()
+})
+
+test('COMMON-05-1 한 권을 펼친 채 다른 책을 펼치면 두 권 모두 펼쳐져 있다', async ({
+  page,
+}) => {
+  await openBooks(page)
+  await getDetailButton(getBooks(page).nth(0)).click()
+  await getDetailButton(getBooks(page).nth(2)).click()
+  await expect(page.getByText('하루키 1권의 책 소개')).toBeVisible()
+  await expect(page.getByText('하루키 3권의 책 소개')).toBeVisible()
+  await expect(page.getByText(/의 책 소개$/)).toHaveCount(2)
+})
+
+test('COMMON-05-2 같은 검색어로 다시 검색해 자리가 바뀌어도 펼친 책은 펼쳐져 있다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request, attempt) => {
+    const { books, ...rest } = createBooks({ ...request, totalCount: 10 })
+    return { ...rest, books: attempt === 1 ? books : [...books].reverse() }
+  })
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/?query=하루키')
+  await getDetailButton(getBooks(page).first()).click()
+  await expect(getIntroduction(page)).toBeVisible()
+
+  // 5초가 지나지 않으면 다시 불러오지 않는다.
+  await search(page, '하루키')
+  await expect(page).toHaveURL(/page=1/)
+  await expect(getIntroduction(page)).toBeVisible()
+
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  await search(page, '하루키')
+  await expect(getBooks(page).last()).toContainText('하루키 1권')
+  await expect(getIntroduction(page)).toBeVisible()
+  await expect(page.getByText(/의 책 소개$/)).toHaveCount(1)
+})
+
+test('COMMON-05-3 새 검색어로 검색하면 결과에 같은 책이 있어도 모두 접혀 있다', async ({
+  page,
+}) => {
+  await mockBookList(page, ({ page: number }) =>
+    createBooks({ query: '하루키', page: number, totalCount: 10 }),
+  )
+  await page.goto('/?query=하루키')
+  await getDetailButton(getBooks(page).first()).click()
+  await expect(getIntroduction(page)).toBeVisible()
+
+  await search(page, '무라카미')
+  await expect(page).toHaveURL(/page=1/)
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getIntroduction(page)).toBeHidden()
+
+  // 받아 둔 결과로 바로 돌아가도 접혀 있다.
+  await getDetailButton(getBooks(page).first()).click()
+  await expect(getIntroduction(page)).toBeVisible()
+  await page.goBack()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getIntroduction(page)).toBeHidden()
+})
+
+test('SEARCH-03-9 책을 펼친 채 다른 페이지로 옮겼다가 돌아오면 접혀 있다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/?query=하루키')
+  await getDetailButton(getBooks(page).first()).click()
+  await expect(getIntroduction(page)).toBeVisible()
+
+  await getPageButton(page, '2페이지').click()
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await getPageButton(page, '1페이지').click()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getIntroduction(page)).toBeHidden()
+  await expect(getDetailButton(getBooks(page).first())).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+})
+
+test('COMMON-07-1 할인가가 없는 책을 펼치면 할인가라는 글자가 없고 원가에 취소선이 없다', async ({
+  page,
+}) => {
+  await openBooks(page, { price: 20000, salePrice: null })
+  const book = getBooks(page).first()
+  await getDetailButton(book).click()
+  await expect(book.getByText('원가', { exact: true })).toBeVisible()
+  await expect(book.getByText('할인가')).toHaveCount(0)
+  const price = book.getByText('20,000원', { exact: true })
+  await expect(price).toBeVisible()
+  await expect(price).toHaveCSS('text-decoration-line', 'none')
+})
+
+test('COMMON-07-3 할인가가 있는 책을 펼치면 원가에 취소선이 있고 그 아래에 할인가가 보인다', async ({
+  page,
+}) => {
+  await openBooks(page, { price: 20000, salePrice: 18000 })
+  const book = getBooks(page).first()
+  await getDetailButton(book).click()
+  const price = book.getByText('20,000원', { exact: true })
+  const salePrice = book.getByText('18,000원', { exact: true })
+  await expect(price).toHaveCSS('text-decoration-line', 'line-through')
+  await expect(book.getByText('할인가', { exact: true })).toBeVisible()
+  await expect(salePrice).toHaveCSS('text-decoration-line', 'none')
+
+  const priceBox = await readBox(price)
+  expect((await readBox(salePrice)).y).toBeGreaterThanOrEqual(
+    priceBox.y + priceBox.height,
+  )
+})
+
+for (const width of [1440, 768, 390, 320]) {
+  test(`COMMON-13-2 화면 폭 ${width}px에서 긴 제목과 저자도 펼치면 저자가 제목 아래에 전부 보인다`, async ({
+    page,
+  }) => {
+    const title = '아주 긴 책 제목 '.repeat(20).trim()
+    const author = '이름이 아주 긴 저자 '.repeat(20).trim()
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page, { title, authors: [author] })
+    const book = getBooks(page).first()
+    await getDetailButton(book).click()
+
+    for (const text of [getBook(page, title), book.getByText(author)]) {
+      expect((await readBox(text)).height).toBeGreaterThan(48)
+      // 글꼴이 행간보다 커서 몇 px은 넘친다. 가려진 줄이 있으면 한 줄(22px)보다 많이 넘친다.
+      const hidden = await text.evaluate((node) => ({
+        height: node.scrollHeight - node.clientHeight,
+        width: node.scrollWidth - node.clientWidth,
+      }))
+      expect(hidden.height).toBeLessThan(10)
+      expect(hidden.width).toBe(0)
+    }
+    // 글이 길어져도 표지는 늘어나지 않고 맨 위에 있다.
+    const coverBox = await readBox(getCover(book))
+    expect(coverBox).toMatchObject({ width: 210, height: 280 })
+    expect(coverBox.y - (await readBox(book)).y).toBe(24)
+
+    const titleBox = await readBox(getBook(page, title))
+    const authorBox = await readBox(book.getByText(author))
+    expect(authorBox.x).toBe(titleBox.x)
+    expect(authorBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height)
+    await expectNoHorizontalScroll(page, width)
+  })
+}
+
+for (const width of [1440, 768, 390, 320]) {
+  test(`화면 폭 ${width}px에서 접힌 항목의 두 버튼은 폭이 같고, 펼치면 정한 크기로 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page)
+    const book = getBooks(page).first()
+    const buyBox = await readBox(getBuyLink(book))
+    const detailBox = await readBox(getDetailButton(book))
+    expect(buyBox.width).toBeGreaterThanOrEqual(115)
+    expect(detailBox).toMatchObject({ width: buyBox.width, y: buyBox.y, height: 48 })
+    expect(detailBox.x).toBeCloseTo(buyBox.x + buyBox.width + 8)
+
+    await getDetailButton(book).click()
+    await expect(getIntroduction(page)).toBeVisible()
+    if (width >= 768) {
+      expect(await readBox(getBuyLink(book))).toMatchObject({ width: 240, height: 48 })
+      expect(await readBox(getDetailButton(book))).toMatchObject({
+        width: 115,
+        height: 48,
+      })
+    } else {
+      expect(await readBox(getBuyLink(book))).toMatchObject({
+        width: buyBox.width,
+        height: 48,
+      })
+    }
+    await expectNoHorizontalScroll(page, width)
   })
 }

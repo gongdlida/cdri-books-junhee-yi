@@ -3,13 +3,20 @@ import { useState } from 'react'
 
 interface BookCoverProps {
   thumbnail: string
+  isLarge: boolean
 }
 
-export const BookCover = ({ thumbnail }: BookCoverProps) => {
+export const BookCover = ({ thumbnail, isLarge }: BookCoverProps) => {
   const [isBroken, setIsBroken] = useState(false)
 
   return (
-    <div className='relative aspect-48/68 w-48 shrink-0'>
+    <div
+      className={
+        isLarge
+          ? 'relative aspect-3/4 w-full max-w-210 shrink-0'
+          : 'relative aspect-48/68 w-48 shrink-0'
+      }
+    >
       {isBroken ? (
         <div className='size-full bg-secondary' />
       ) : (
