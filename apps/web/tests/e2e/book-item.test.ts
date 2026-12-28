@@ -6,6 +6,8 @@ import type { Book } from '@/server/book/search/book-list/contract'
 import { createBooks, mockBookList } from './book-list-api'
 import { getBook, getBooks } from './screen'
 
+const LIGHT_GREY = 'rgb(242, 244, 246)'
+
 /** 첫 책의 값만 바꾼 검색 결과를 연다. */
 const openBooks = async (page: Page, changed: Partial<Book> = {}) => {
   await mockBookList(page, (request) => {
@@ -81,7 +83,21 @@ test('COMMON-14-2 표지를 불러오지 못하면 깨진 그림 없이 같은 �
   await expect(getCover(loaded)).toBeVisible()
   await expect(getCover(broken)).toHaveCount(0)
 
-  expect(await readBox(getCover(loaded))).toMatchObject({ width: 48, height: 68 })
+  const cover = await readBox(getCover(loaded))
+  expect(cover).toMatchObject({ width: 48, height: 68 })
+  // 빈 칸은 이름도 글자도 없어, 다른 책의 표지와 같은 자리의 색으로 찾는다.
+  const offset = cover.y - (await readBox(loaded)).y
+  const corners = [1, 67].map((y) => ({ x: cover.x + 1, y: offset + y }))
+  const colors = await broken.evaluate(
+    (item, points) =>
+      points.map(({ x, y }) => {
+        const found = document.elementFromPoint(x, item.getBoundingClientRect().y + y)
+        return found && getComputedStyle(found).backgroundColor
+      }),
+    corners,
+  )
+  expect(colors).toEqual([LIGHT_GREY, LIGHT_GREY])
+
   expect((await readBox(broken)).height).toBe((await readBox(loaded)).height)
   const title = await readBox(getBook(page, '하루키 1권'))
   expect(title.x).toBe((await readBox(getBook(page, '하루키 2권'))).x)
@@ -111,6 +127,9 @@ for (const width of [1440, 768, 390, 320]) {
       true,
     )
 
+    await expect(authorText).toHaveCSS('text-overflow', 'ellipsis')
+    // 제목이 길어도 저자가 보여야 한다.
+    expect((await readBox(authorText)).width).toBeGreaterThan(80)
     // 행간보다 긴 글자의 아래쪽이 잘리지 않아야 한다.
     await expect(authorText).toHaveCSS('overflow-y', 'visible')
     expect(await readBox(getCover(long))).toMatchObject({ width: 48, height: 68 })
@@ -124,3 +143,20 @@ for (const width of [1440, 768, 390, 320]) {
     ).toBeLessThanOrEqual(width)
   })
 }
+
+test('COMMON-13-3 화면이 넓을 때 제목이 짧으면 긴 저자가 남는 자리까지 보인다', async ({
+  page,
+}) => {
+  const author = '이름이 아주 긴 저자 '.repeat(20).trim()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openBooks(page, { title: '짧은 제목', authors: [author] })
+  const book = getBooks(page).first()
+
+  const title = await readBox(getBook(page, '짧은 제목'))
+  const authorBox = await readBox(book.getByText(author))
+  const price = await readBox(book.getByText(/원$/))
+  expect(title.height).toBe(24)
+  expect(authorBox.x - (title.x + title.width)).toBeCloseTo(16, 0)
+  // 금액 앞의 간격만 남는다.
+  expect(price.x - (authorBox.x + authorBox.width)).toBeCloseTo(22, 0)
+})

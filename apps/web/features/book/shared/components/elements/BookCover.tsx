@@ -9,7 +9,7 @@ export const BookCover = ({ thumbnail }: BookCoverProps) => {
   const [isBroken, setIsBroken] = useState(false)
 
   return (
-    <div className='relative aspect-48/68 w-48 shrink-0'>
+    <div className='relative aspect-48/68 w-48 shrink-0 bg-secondary'>
       {!isBroken && (
         <Image
           src={thumbnail}
