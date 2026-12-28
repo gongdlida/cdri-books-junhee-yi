@@ -1,12 +1,13 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { GUEST_USER_ID, MIN_SKELETON_MS } from '@/features/book/search/constant'
+import { MIN_SKELETON_MS } from '@/features/book/search/constant'
 import {
   fetchBookList,
   getSearchHistory,
   waitAtLeast,
 } from '@/features/book/search/service'
 import { choosePage } from '@/features/book/search/transform'
+import { GUEST_USER_ID } from '@/features/book/shared/constant'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
 const createBookListOptions = ({ query, page }: BookListRequest) =>
