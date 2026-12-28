@@ -106,13 +106,11 @@ export const BookItem = ({ book }: BookItemProps) => {
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded(!isExpanded)}
           className={
-            isExpanded
-              ? 'md:order-first md:mt-2 md:w-115 md:self-end md:pr-18'
-              : 'md:min-w-115'
+            isExpanded ? 'md:order-first md:mt-2 md:w-115 md:self-end' : 'md:min-w-115'
           }
         >
           상세보기
-          <ArrowIcon className={isExpanded ? 'rotate-180' : undefined} />
+          <ArrowIcon className={isExpanded ? 'shrink-0 rotate-180' : 'shrink-0'} />
         </Button>
       </div>
     </li>
