@@ -19,7 +19,10 @@ export const bookSchema = z.object({
 })
 
 /** 뺀 책의 기록에 받은 그대로 적으려고 형식을 확인하지 않는다. */
-export const isbnSchema = z.object({ isbn: z.unknown() })
+export const droppedBookSchema = z.object({
+  title: z.unknown().optional(),
+  isbn: z.unknown().optional(),
+})
 
 export const bookSearchSchema = z.object({
   meta: z.object({

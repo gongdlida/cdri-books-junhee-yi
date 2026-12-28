@@ -191,17 +191,44 @@ describe('뺀 책의 로그', () => {
       query: '하루키',
       dropped: [
         {
+          title: '책 2',
           isbn: '8972751002 9788972751002',
           issues: [
             { field: 'contents', value: '\n', reason },
             { field: 'price', value: 0, reason },
           ],
         },
-        { isbn: ' ', issues: [{ field: 'authors.1', value: 3, reason }] },
+        {
+          title: '책 3',
+          isbn: ' ',
+          issues: [{ field: 'authors.1', value: 3, reason }],
+        },
         { issues: [{ field: '', value: '책이 아닌 값', reason }] },
       ],
     })
     expect(log).not.toHaveBeenCalled()
+  })
+
+  test('COMMON-18-4 책이 빠지면 그 책의 제목을 남기고, 제목이 없거나 잘못된 책도 isbn을 남긴다', async () => {
+    mockKakao(
+      createKakaoBody({
+        documents: [
+          createDocument(1),
+          { ...createDocument(2), price: 0 },
+          { ...createDocument(3), title: undefined },
+          { ...createDocument(4), title: 3 },
+        ],
+      }),
+    )
+
+    await requestBookList()
+    const { dropped } = readDropped()
+    expect(dropped).toMatchObject([
+      { title: '책 2', isbn: '8972751002 9788972751002' },
+      { isbn: '8972751003 9788972751003' },
+      { title: 3, isbn: '8972751004 9788972751004' },
+    ])
+    expect(dropped[1]).not.toHaveProperty('title')
   })
 
   test('모두 빠지면 뺀 기록과 실패 로그를 함께 남기고, 실패 로그에는 검색어와 받은 값을 적지 않는다', async () => {

@@ -5,7 +5,7 @@ import { createHttpClient, HttpError, ParseError, TimeoutError } from '@repo/htt
 import { BffError } from '@/server/common/error'
 import { logDropped } from '@/server/common/log'
 
-import { bookSchema, bookSearchSchema, errorSchema, isbnSchema } from './schema'
+import { bookSchema, bookSearchSchema, droppedBookSchema, errorSchema } from './schema'
 import type { KakaoBook, KakaoBookSearch } from './schema'
 
 type BookSearchParams = {
@@ -55,7 +55,7 @@ const pickValidBooks = (documents: unknown[], query: string): KakaoBook[] => {
   const dropped = results.flatMap(({ error }, index) =>
     error
       ? {
-          isbn: isbnSchema.safeParse(documents[index]).data?.isbn,
+          ...droppedBookSchema.safeParse(documents[index]).data,
           issues: error.issues.map(({ path, input, message }) => ({
             field: path.join('.'),
             value: input,
