@@ -7,7 +7,9 @@
     "./button": "./components/Button/Button.tsx",
     "./icons/*": "./icons/*.tsx",
     "./input": "./components/Input/Input.tsx",
-    "./pagination": "./components/Pagination/Pagination.tsx"
+    "./pagination": "./components/Pagination/Pagination.tsx",
+    "./popover": "./components/Popover/Popover.tsx",
+    "./select": "./components/Select/Select.tsx"
   },
   "scripts": {
     "dev": "STORYBOOK_DISABLE_TELEMETRY=1 storybook dev --port 6006",
