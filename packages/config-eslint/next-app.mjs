@@ -108,7 +108,7 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
     },
     {
       target: './features',
-      from: './database/openDatabase.ts',
+      from: './database/shared',
       message: '저장 함수와 타입만 가져옵니다.',
     },
     {
