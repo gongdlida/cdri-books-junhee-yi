@@ -11,7 +11,7 @@
 | 찜의 조회 키는 `['favorites', userId]`로 한다 | 우리 결정 |
 | 같은 책의 찜은 `scope`로 묶어 누른 순서대로 저장한다 | 우리 결정(COMMON-10). [`scope`의 `id`가 같으면 차례로 실행한다](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes) |
 | 찜은 인터넷이 끊겨도 바로 읽고 저장한다. `packages/react-query`의 기본값인 `networkMode: 'always'`를 그대로 쓴다 | 우리 결정(COMMON-10). [React Query의 기본값 `online`은 인터넷이 끊기면 실행하지 않고 기다린다](https://tanstack.com/query/latest/docs/framework/react/guides/network-mode#network-mode-online) |
-| 찜을 저장하지 못하면 목록 전체가 아니라 그 책만 되돌린다 | 우리 결정(D-18). 전체를 되돌리면 그 사이에 찜한 다른 책이 화면에서 사라질 수 있다 |
+| 찜을 저장하지 못하면 목록 전체가 아니라 그 책만 되돌린다 | 우리 결정(D-18). 전체를 되돌리면 그 사이에 찜한 다른 책이 화면에서 사라질 수 있다. 되돌린 뒤의 동작은 기능정의서의 [찜을 저장하지 못했을 때](../../features/book/shared/spec.md#찜을-저장하지-못했을-때)를 따른다 |
 | 찜의 실패 토스트는 `useMutation`의 `onError`에서 띄우고, 토스트의 자리는 공통 레이아웃에 둔다 | 우리 결정(COMMON-10). 페이지를 옮겨도 실행된다. [`mutate`에 넘긴 콜백은 컴포넌트가 사라지면 실행되지 않는다](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-side-effects) |
 | 주소의 페이지 번호는 요청하기 전에 1부터 50까지로 맞춘다. 1보다 작거나 숫자가 아니면 1, 50보다 크면 50으로 한다 | 우리 결정(APP-08). 그대로 보내면 BFF가 400을 준다 |
 | 주소의 검색 조건이 `title`, `person`, `publisher`가 아니면 `target` 없이 요청한다 | 우리 결정(SEARCH-04) |
