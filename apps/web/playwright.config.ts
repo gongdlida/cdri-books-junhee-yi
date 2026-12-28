@@ -5,6 +5,8 @@ const baseURL = 'http://localhost:3100'
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // 켜지 않으면 CI에서 파일 단위로만 나뉘어 한 묶음에 몰린다.
+  fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
