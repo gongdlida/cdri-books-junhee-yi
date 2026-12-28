@@ -7,7 +7,7 @@ metadata:
 
 # Next.js
 
-App Router를 쓰는 규칙이다. 여기에 없는 API를 쓸 때만 설치된 Next.js의 문서(`node_modules/next/dist/docs`)에서 그 페이지를 읽는다.
+App Router를 쓰는 규칙이다. 여기에 없는 API를 쓸 때만 설치된 Next.js의 문서(앱 폴더의 `node_modules/next/dist/docs`)에서 그 페이지를 읽는다.
 
 ## 서버와 클라이언트
 
