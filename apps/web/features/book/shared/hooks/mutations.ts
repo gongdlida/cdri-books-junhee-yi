@@ -1,38 +1,60 @@
+import { showToast } from '@repo/ui/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { GUEST_USER_ID } from '@/features/book/shared/constant'
+import { GUEST_USER_ID, RETRY_FAILURE_MESSAGE } from '@/features/book/shared/constant'
 import { addFavorite, removeFavorite } from '@/features/book/shared/service'
 import type { Favorite } from '@/features/book/shared/service'
-import { replaceFavorite } from '@/features/book/shared/transform'
+import {
+  createSaveFailureMessage,
+  replaceFavorite,
+} from '@/features/book/shared/transform'
+import type { Book } from '@/server/book/search/book-list/contract'
 
 import { favoritesOptions } from './queries'
 
-/** 한 책의 찜을 저장한다. 찜하면 저장할 찜을, 해제하면 null을 넘긴다. */
-export const useSaveFavoriteMutation = (bookKey: string) => {
+interface SaveFavoriteVariables {
+  /** 찜하면 저장할 찜, 해제하면 null */
+  favorite: Favorite | null
+  /** 토스트의 `다시 시도`로 저장하는지 */
+  isRetry?: boolean
+}
+
+/** 한 책의 찜을 저장한다. 저장하지 못하면 되돌리고 토스트로 알린다. */
+export const useSaveFavoriteMutation = ({ id: bookKey, title }: Book) => {
   const queryClient = useQueryClient()
   const { queryKey } = favoritesOptions
   const mutationKey = [...queryKey, bookKey]
 
-  return useMutation({
+  const mutation = useMutation({
     mutationKey,
     // 같은 책은 누른 순서대로 저장한다. (COMMON-10)
     scope: { id: mutationKey.join() },
-    mutationFn: (favorite: Favorite | null) =>
+    mutationFn: ({ favorite }: SaveFavoriteVariables) =>
       favorite ? addFavorite(favorite) : removeFavorite(GUEST_USER_ID, bookKey),
-    onMutate: async (favorite) => {
+    onMutate: async ({ favorite }) => {
       await queryClient.cancelQueries({ queryKey })
       const favorites = queryClient.getQueryData(queryKey) ?? []
       queryClient.setQueryData(queryKey, replaceFavorite(favorites, bookKey, favorite))
       return favorites.find((previous) => previous.bookKey === bookKey) ?? null
     },
-    // TODO: 저장하지 못했음을 토스트로 알린다. (#91)
-    onError: (_error, _favorite, previous = null) => {
+    onError: (_error, { favorite, isRetry }, previous = null) => {
       // 같은 책을 또 눌렀으면 뒤에 누른 상태를 덮어쓰지 않는다. (COMMON-10)
       if (queryClient.isMutating({ mutationKey }) > 1) return
       // 오류 화면의 `다시 시도`가 캐시를 지웠으면 되돌릴 목록이 없다.
       queryClient.setQueryData(
         queryKey,
         (favorites) => favorites && replaceFavorite(favorites, bookKey, previous),
+      )
+      showToast(
+        isRetry
+          ? { message: RETRY_FAILURE_MESSAGE }
+          : {
+              message: createSaveFailureMessage(title, favorite !== null),
+              action: {
+                label: '다시 시도',
+                onClick: () => mutation.mutate({ favorite, isRetry: true }),
+              },
+            },
       )
     },
     onSettled: () => {
@@ -41,4 +63,6 @@ export const useSaveFavoriteMutation = (bookKey: string) => {
       void queryClient.invalidateQueries({ queryKey })
     },
   })
+
+  return mutation
 }
