@@ -12,7 +12,7 @@ const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   return meta.is_end && documents.length > 0 ? Math.min(page, lastPage) : lastPage
 }
 
-/** ISBN13, ISBN10, 도서 링크 순서로 있는 것을 쓴다. (D-17) */
+/** (D-17) */
 const createBookId = ({ isbn, url }: KakaoBook) => {
   const isbns = isbn.split(' ')
   return (
