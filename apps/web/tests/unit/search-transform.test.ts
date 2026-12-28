@@ -64,6 +64,7 @@ test('검색어와 검색 조건이 모두 같아야 같은 검색이다', () =>
 const book = {
   id: '1',
   thumbnail: 'https://example.com/1.jpg',
+  originalCover: null,
   title: '책',
   authors: ['저자'],
   contents: '책 소개',
