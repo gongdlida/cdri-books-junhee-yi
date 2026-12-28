@@ -30,6 +30,10 @@ export const openDatabase = () => {
     },
     // 닫지 않으면 다른 탭이 새 버전의 DB를 열지 못하고 기다린다.
     blocking: () => void connection?.then((database) => database.close()),
+  }).catch((error: unknown) => {
+    // 실패한 연결을 들고 있으면 새로고침할 때까지 다시 열지 못한다.
+    connection = undefined
+    throw error
   })
   return connection
 }
