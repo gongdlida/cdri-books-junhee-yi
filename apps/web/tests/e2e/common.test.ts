@@ -237,6 +237,39 @@ test('COMMON-02-4 검색한 적이 없으면 내가 찜한 책에서 로고를 �
   await expectInitialScreen(page)
 })
 
+test('페이지 번호가 없는 주소로 접속해도 도서 검색 메뉴와 로고는 보던 화면을 그대로 보여준다', async ({
+  page,
+}) => {
+  const requests = await mockBookList(page, (request) =>
+    createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/favorites')
+  await page.goto('/?query=하루키')
+  const address = page.url()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  for (const link of [getMenu(page, '도서 검색'), getLogo(page)]) {
+    await link.click()
+    await expect(page).toHaveURL(address)
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
+  }
+  expect(requests).toEqual([{ query: '하루키', page: 1 }])
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+  await page.goForward()
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  for (const link of [getMenu(page, '도서 검색'), getLogo(page)]) {
+    await getMenu(page, '내가 찜한 책').click()
+    await expect(getFavoritesTitle(page)).toBeVisible()
+    await link.click()
+    await expect(page).toHaveURL(address)
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
+    await expect(getSearchInput(page)).toHaveValue('하루키')
+  }
+})
+
 test('COMMON-15-1 두 페이지의 탭 제목이 서로 다르고 페이지 이름으로 시작한다', async ({
   page,
 }) => {

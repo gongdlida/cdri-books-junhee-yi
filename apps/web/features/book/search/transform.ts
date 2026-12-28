@@ -21,11 +21,8 @@ export const parseSearchCondition = (searchParams: URLSearchParams): BookListReq
   page: parsePage(searchParams.get('page')),
 })
 
-export const createSearchAddress = ({ query, page }: BookListRequest) => {
-  const params = new URLSearchParams({ query })
-  if (page > 1) params.set('page', String(page))
-  return `/?${params}`
-}
+export const createSearchAddress = ({ query, page }: BookListRequest) =>
+  `/?${new URLSearchParams({ query, page: String(page) })}`
 
 /** 요청한 페이지를 보여줄 수 없으면 대신 보여줄 페이지를 고른다. (APP-08, SEARCH-03) */
 export const choosePage = (page: number, { lastPage, books }: BookListResponse) => {
