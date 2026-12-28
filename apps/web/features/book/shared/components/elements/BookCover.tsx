@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority'
 import Image from 'next/image'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
 const coverVariants = cva('relative shrink-0', {
   variants: {
@@ -22,9 +23,11 @@ const pictureVariants = cva('object-contain', {
 interface BookCoverProps {
   thumbnail: string
   isLarge: boolean
+  /** 표지 위에 겹쳐 놓을 것 */
+  children: ReactNode
 }
 
-export const BookCover = ({ thumbnail, isLarge }: BookCoverProps) => {
+export const BookCover = ({ thumbnail, isLarge, children }: BookCoverProps) => {
   const [isBroken, setIsBroken] = useState(false)
 
   return (
@@ -43,6 +46,7 @@ export const BookCover = ({ thumbnail, isLarge }: BookCoverProps) => {
           className={pictureVariants({ isLarge })}
         />
       )}
+      {children}
     </div>
   )
 }

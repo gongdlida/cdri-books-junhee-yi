@@ -2,6 +2,7 @@ import { Button, buttonVariants } from '@repo/ui/button'
 import { ArrowIcon } from '@repo/ui/icons/arrowIcon'
 import { cva } from 'class-variance-authority'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
 import { formatPrice, getSalePrice } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
@@ -92,9 +93,11 @@ const arrowVariants = cva('shrink-0', {
 
 interface BookItemProps {
   book: Book
+  /** 표지 위에 겹쳐 놓을 것을 그린다. 큰 표지인지 받는다 */
+  renderOnCover: (isLarge: boolean) => ReactNode
 }
 
-export const BookItem = ({ book }: BookItemProps) => {
+export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const { thumbnail, title, authors, contents, price, url } = book
   const salePrice = getSalePrice(book)
@@ -102,7 +105,9 @@ export const BookItem = ({ book }: BookItemProps) => {
   return (
     <li className={bookItemVariants({ isExpanded })}>
       <div className={infoVariants({ isExpanded })}>
-        <BookCover thumbnail={thumbnail} isLarge={isExpanded} />
+        <BookCover thumbnail={thumbnail} isLarge={isExpanded}>
+          {renderOnCover(isExpanded)}
+        </BookCover>
         <div className={textVariants({ isExpanded })}>
           <div className={headingVariants({ isExpanded })}>
             <h2 className={titleVariants({ isExpanded })}>{title}</h2>
