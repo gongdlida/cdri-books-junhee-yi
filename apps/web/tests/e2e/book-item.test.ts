@@ -46,6 +46,12 @@ const readBox = async (locator: Locator) => {
   return box
 }
 
+/** 표지의 자리를 읽는다. 펼친 표지의 높이는 279.85px이고 화면에는 280줄로 칠해진다. */
+const readCoverBox = async (cover: Locator) => {
+  const box = await readBox(cover)
+  return { ...box, height: Math.round(box.height) }
+}
+
 test('COMMON-06-1 구매하기를 누르면 새 탭에 도서 링크가 열리고 기존 탭은 그대로다', async ({
   page,
 }) => {
@@ -166,7 +172,7 @@ const readCoverPixels = async (book: Locator, coverBox: Box) => {
     { png, area },
   )
   return (left: number, top: number) => {
-    const start = (top * width + left) * 4
+    const start = (Math.floor(top) * width + Math.floor(left)) * 4
     return `rgb(${pixels.slice(start, start + 3).join(', ')})`
   }
 }
@@ -243,7 +249,7 @@ for (const { name, size, painted } of [
 }
 
 for (const { name, size, painted } of [
-  { name: '가로로 긴', size: [200, 100], painted: { width: 210, height: 105 } },
+  { name: '가로로 긴', size: [200, 100], painted: { width: 193, height: 97 } },
   { name: '세로로 긴', size: [100, 400], painted: { width: 70, height: 280 } },
 ]) {
   test(`COMMON-14-3 펼친 책의 ${name} 표지도 잘리지 않고 전체가 보인다`, async ({
@@ -283,7 +289,7 @@ for (const { name, size } of [
     await getDetailButton(book).click()
     // 작은 그림 위에 원본이 보일 때까지 기다린다.
     await expect(getCover(book)).toHaveCount(2)
-    const read = await readCoverPixels(book, await readBox(getCover(book).first()))
+    const read = await readCoverPixels(book, await readCoverBox(getCover(book).first()))
     // 그림의 네 모서리에만 있는 색이라, 잘리면 보이지 않는다.
     expect([read(2, 2), read(190, 2), read(2, 277), read(190, 277)]).toEqual(corners)
   })
@@ -293,7 +299,7 @@ for (const width of [1440, 390]) {
   test(`화면 폭 ${width}px에서 펼친 표지는 왼쪽 끝부터 보이고, 좁은 화면에서는 글과 왼쪽 끝이 같다`, async ({
     page,
   }) => {
-    // Kakao의 표지와 같은 비율이라 3:4 칸보다 좁다.
+    // Kakao의 표지와 크기가 같다.
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="174"><rect width="100%" height="100%"/></svg>'
     await page.setViewportSize({ width, height: 900 })
@@ -321,11 +327,11 @@ test('COMMON-14-2 표지를 불러오지 못한 책을 펼쳐도 큰 표지와 �
   await getDetailButton(loaded).click()
   await expect(getCover(broken)).toHaveCount(0)
 
-  const cover = await readBox(getCover(loaded))
-  expect(cover).toMatchObject({ width: 210, height: 280 })
+  const cover = await readCoverBox(getCover(loaded))
+  expect(cover).toMatchObject({ width: 193, height: 280 })
   // 빈 칸은 이름도 글자도 없어, 다른 책의 표지와 같은 자리의 색으로 찾는다.
   const { y: top } = await readBox(loaded)
-  const corners = [1, 209].flatMap((x) =>
+  const corners = [1, 192].flatMap((x) =>
     [1, 279].map((y) => ({ x: cover.x + x, y: cover.y - top + y })),
   )
   const colors = await broken.evaluate(
@@ -370,13 +376,13 @@ test('COMMON-14-2 표지를 불러오지 못하면 깨진 그림 없이 같은 �
 /** 첫 책의 표지 자리에 한 색만 보일 때까지 기다린다. */
 const expectCover = async (page: Page, color: string, size: Partial<Box>) => {
   const book = getBooks(page).first()
-  const box = await readBox(getCover(book).first())
+  const box = await readCoverBox(getCover(book).first())
   expect(box).toMatchObject(size)
   await expect.poll(() => readCoverColors(book, box)).toEqual([color])
 }
 
 const SMALL_SIZE = { width: 48, height: 68 }
-const LARGE_SIZE = { width: 210, height: 280 }
+const LARGE_SIZE = { width: 193, height: 280 }
 
 test('COMMON-14-4 책을 펼치면 표지가 원본으로 보이고, 접으면 작은 그림으로 보인다', async ({
   page,
@@ -431,7 +437,7 @@ test('COMMON-14-6 원본과 작은 그림을 모두 불러오지 못한 책을 �
   await expect(getCover(broken)).toHaveCount(0)
 
   // 빈 칸은 이름도 글자도 없어, 다른 책의 표지와 같은 자리의 색으로 찾는다.
-  const cover = await readBox(getCover(loaded))
+  const cover = await readCoverBox(getCover(loaded))
   expect(cover).toMatchObject(LARGE_SIZE)
   const top = cover.y - (await readBox(loaded)).y + (await readBox(broken)).y
   expect(await readCoverColors(broken, { ...cover, y: top })).toEqual([LIGHT_GREY])
@@ -489,7 +495,7 @@ for (const { name, size } of [
       const book = getBooks(page).first()
       await getDetailButton(book).click()
       await expectCover(page, SMALL, LARGE_SIZE)
-      const box = await readBox(getCover(book).first())
+      const box = await readCoverBox(getCover(book).first())
       const before = await readPaintedArea(book, box, SMALL)
       expect(before).toEqual({ left: 0, top: 0, width: 193, height: 280 })
 
@@ -748,8 +754,8 @@ for (const width of [1440, 768, 390, 320]) {
       expect(hidden.width).toBe(0)
     }
     // 글이 길어져도 표지는 늘어나지 않고 맨 위에 있다.
-    const coverBox = await readBox(getCover(book))
-    expect(coverBox).toMatchObject({ width: 210, height: 280 })
+    const coverBox = await readCoverBox(getCover(book))
+    expect(coverBox).toMatchObject({ width: 193, height: 280 })
     expect(coverBox.y - (await readBox(book)).y).toBe(24)
 
     const titleBox = await readBox(getBook(page, title))

@@ -1,33 +1,25 @@
-import { cva } from 'class-variance-authority'
 import Image from 'next/image'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
-import { OriginalCover } from './OriginalCover'
+import { OriginalCover } from '@/features/book/shared/components/elements/OriginalCover'
 
-const coverVariants = cva('relative shrink-0', {
-  variants: {
-    isLarge: {
-      true: 'aspect-3/4 w-full max-w-210',
-      false: 'aspect-48/68 w-48',
-    },
-  },
-})
-
-const pictureVariants = cva('object-contain', {
-  variants: {
-    isLarge: {
-      true: 'object-left',
-    },
-  },
-})
+import { coverVariants } from './bookCover.variants'
 
 interface BookCoverProps {
   thumbnail: string
   originalCover: string | null
   isLarge: boolean
+  /** 표지 위에 겹쳐 놓을 것 */
+  children: ReactNode
 }
 
-export const BookCover = ({ thumbnail, originalCover, isLarge }: BookCoverProps) => {
+export const BookCover = ({
+  thumbnail,
+  originalCover,
+  isLarge,
+  children,
+}: BookCoverProps) => {
   const [isBroken, setIsBroken] = useState(false)
 
   return (
@@ -43,10 +35,11 @@ export const BookCover = ({ thumbnail, originalCover, isLarge }: BookCoverProps)
           unoptimized
           loading='eager'
           onError={() => setIsBroken(true)}
-          className={pictureVariants({ isLarge })}
+          className='object-contain'
         />
       )}
       {isLarge && originalCover && <OriginalCover src={originalCover} />}
+      {children}
     </div>
   )
 }
