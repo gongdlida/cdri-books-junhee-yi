@@ -32,7 +32,6 @@ export const getFavorites = async (userId: string) => {
   )
 }
 
-// idb의 한 번에 하는 함수는 트랜잭션이 끝날 때까지 기다린다.
 export const addFavorite = async (favorite: Favorite) => {
   const database = await openDatabase()
   await database.put('favorites', favorite)
