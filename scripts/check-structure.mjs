@@ -17,11 +17,11 @@ const files = listFiles('apps/web/features', 'apps/web/server', 'apps/web/app/ap
   (path) => path.replace('apps/web/', ''),
 )
 
-/** 컴포넌트를 폴더로 만들면 컴포넌트 파일과 variants 파일만 둔다. */
+/** 컴포넌트를 폴더로 만들면 index.tsx와 variants 파일만 둔다. */
 const findComponentFolderProblems = (folder) => {
   const name = folder.split('/').at(-1)
   const expected = [
-    `${folder}/${name}.tsx`,
+    `${folder}/index.tsx`,
     `${folder}/${name[0].toLowerCase()}${name.slice(1)}.variants.ts`,
   ]
   const actual = files.filter((path) => path.startsWith(`${folder}/`))

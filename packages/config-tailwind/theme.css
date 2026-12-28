@@ -6,7 +6,6 @@
   --grey-500: #6d7582;
   --grey-400: #8d94a0;
   --grey-300: #d2d6da;
-  --grey-200: #dadada;
   --grey-100: #f2f4f6;
   --blue: #4880ee;
   --red: #e84118;
@@ -33,7 +32,7 @@
   --text-color-inverse: var(--white);
   --text-color-accent: var(--blue);
   --text-color-favorite: var(--red);
-  --text-color-favorite-empty: var(--grey-200);
+  --text-color-favorite-empty: var(--black);
 
   /* 배경색 */
   --background-color-page: var(--white);
@@ -45,6 +44,9 @@
   --border-color-default: var(--grey-300);
   --border-color-secondary: var(--grey-400);
   --border-color-primary: var(--blue);
+
+  /* 그림의 선 */
+  --stroke-favorite: var(--white);
 
   /* 키보드로 선택한 표시 */
   --outline-color-focus: var(--blue);
