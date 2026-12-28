@@ -8,6 +8,7 @@ import {
   createGate,
   mockBookList,
 } from './book-list-api'
+import { BLUE } from './color'
 import {
   expectCurrentPage,
   getBackButton,
@@ -22,8 +23,6 @@ import {
   getSearchInput,
   search,
 } from './screen'
-
-const BLUE = 'rgb(72, 128, 238)'
 
 const getMenu = (page: Page, name: string) =>
   page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })

@@ -4,9 +4,8 @@ import type { Locator, Page } from '@playwright/test'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 import { createBooks, mockBookList } from './book-list-api'
+import { LIGHT_GREY } from './color'
 import { getBook, getBooks, getPageButton, search } from './screen'
-
-const LIGHT_GREY = 'rgb(242, 244, 246)'
 
 /** 시계를 멈춰 둘 시각 */
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
