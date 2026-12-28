@@ -15,7 +15,7 @@
 | 규칙 | 근거 |
 | --- | --- |
 | 색은 CSS의 `:root`에, 쓰임과 글자와 그림자와 간격은 `@theme inline`에 둔다 | 우리 결정. [다른 변수를 가리키는 토큰](https://tailwindcss.com/docs/theme#referencing-other-variables) |
-| 토큰 이름은 짧게 짓고, 이 문서의 표에 Figma 이름과 쓰는 곳을 함께 적는다 | 우리 결정 |
+| 토큰마다 이 문서의 표에 Figma 이름과 쓰는 곳을 함께 적는다 | 우리 결정 |
 | 색과 쓰임을 나눈다. 색 이름은 색만 가리키고, 컴포넌트에서는 쓰임 이름만 쓴다 | 우리 결정 |
 | Tailwind의 기본 색을 끈다. `@theme`에 `--color-*: initial`을 둔다 | 우리 결정. [기본 색 끄기](https://tailwindcss.com/docs/colors) |
 | 색, 글자, 그림자는 토큰에 있는 것만 쓴다. 모서리는 Tailwind 기본 단위를 쓰고, 간격은 [배치](#배치)를 따른다 | 우리 결정 |
@@ -91,7 +91,7 @@
 | `text-body-sm-regular` | 14px | 14px | 500 | Body2 | 저자, 출판사, `상세검색`, 팝업 |
 | `text-body-xs-regular` | 10px | 10px | 500 | Small | 책 소개, `원가` 이름표 |
 
-- 종류는 `title`과 `body`, 크기는 `lg`, `md`, `sm`, `xs`다. 표에 없는 조합은 필요할 때 같은 규격으로 추가한다.
+- 종류는 `title`과 `body`, 크기는 `lg`, `md`, `sm`, `xs`다. 표에 없는 조합을 쓰려면 먼저 이 표에 추가한다.
 - `regular`는 CSS에서 흔히 쓰는 400이 아니라 시안의 본문 굵기인 500이다.
 - 행간과 굵기는 글자 토큰에 [딸린 변수](https://tailwindcss.com/docs/font-size)로 준다. 예) `--text-title-sm-bold--line-height`, `--text-title-sm-bold--font-weight`
 - 글꼴은 `--font-sans`에 Noto Sans KR로 둔다. 350을 표현할 수 있도록 가변 글꼴로 불러온다. 자간은 모두 0%다.
@@ -198,8 +198,6 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 | `--spacing-control-sm` | 36px | `상세검색`, `검색하기`의 최소 높이. `min-h-control-sm` |
 | `--spacing-control-md` | 48px | `구매하기`, `상세보기`의 최소 높이. `min-h-control-md` |
 | `--spacing-control-lg` | 50px | 검색창의 최소 높이. `min-h-control-lg` |
-
-- 간격은 0, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 56을 먼저 쓴다. 다른 숫자도 쓸 수 있다.
 
 ### 요소별 배치
 
