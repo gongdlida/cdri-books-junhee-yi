@@ -1,4 +1,5 @@
 import { QueryProvider } from '@repo/react-query'
+import { ToastRegion } from '@repo/ui/toast'
 import type { Metadata } from 'next'
 import { Noto_Sans_KR } from 'next/font/google'
 import type { ReactNode } from 'react'
@@ -36,6 +37,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
             </main>
           </QueryProvider>
         </div>
+        <ToastRegion />
       </body>
     </html>
   )

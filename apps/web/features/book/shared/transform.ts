@@ -32,3 +32,7 @@ export const replaceFavorite = (
   const others = favorites.filter((other) => other.bookKey !== bookKey)
   return favorite ? [...others, favorite] : others
 }
+
+/** 찜하거나 해제한 것을 저장하지 못했을 때 토스트에 보여줄 문구 */
+export const createSaveFailureMessage = (title: string, isAdding: boolean) =>
+  isAdding ? `'${title}' 책을 찜하지 못했어요` : `'${title}'의 찜을 해제하지 못했어요`
