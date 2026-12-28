@@ -28,7 +28,7 @@ export const BookCover = ({ thumbnail, isLarge }: BookCoverProps) => {
           unoptimized
           loading='eager'
           onError={() => setIsBroken(true)}
-          className='object-contain'
+          className={isLarge ? 'object-contain object-left' : 'object-contain'}
         />
       )}
     </div>

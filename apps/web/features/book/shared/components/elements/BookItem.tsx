@@ -81,16 +81,16 @@ export const BookItem = ({ book }: BookItemProps) => {
           )}
         </div>
       </div>
-      {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 자리에 두고 순서만 바꾼다. */}
+      {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 순서로 두고 보이는 줄만 바꾼다. */}
       <div
         className={
           isExpanded
-            ? 'grid grid-cols-2 gap-x-8 gap-y-24 md:flex md:w-240 md:flex-col md:gap-32'
+            ? 'grid grid-cols-2 gap-x-8 gap-y-24 md:w-240 md:grid-cols-1 md:grid-rows-1 md:gap-y-32'
             : 'grid grid-cols-2 gap-8'
         }
       >
         {isExpanded && (
-          <div className='col-span-2 md:mt-auto'>
+          <div className='col-span-full'>
             <BookPrices price={price} salePrice={salePrice} />
           </div>
         )}
@@ -106,7 +106,9 @@ export const BookItem = ({ book }: BookItemProps) => {
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded(!isExpanded)}
           className={
-            isExpanded ? 'md:order-first md:mt-2 md:w-115 md:self-end' : 'md:min-w-115'
+            isExpanded
+              ? 'md:row-start-1 md:mt-2 md:w-115 md:self-start md:justify-self-end'
+              : 'md:min-w-115'
           }
         >
           상세보기

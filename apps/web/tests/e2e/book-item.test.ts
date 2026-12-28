@@ -87,7 +87,7 @@ for (const salePrice of [0, -1, 20000, 20001]) {
   })
 }
 
-/** 보이는 표지를 그림으로 찍어, 가운데 줄에 칠해진 폭과 높이, 왼쪽 위 모서리의 색을 읽는다. */
+/** 보이는 표지를 그림으로 찍어, 칠해진 폭과 높이, 왼쪽의 빈 폭, 오른쪽 아래 모서리의 색을 읽는다. */
 const readPaintedCover = async (cover: Locator) => {
   const data = (await cover.screenshot()).toString('base64')
   return cover.evaluate(async (_, png) => {
@@ -105,10 +105,14 @@ const readPaintedCover = async (cover: Locator) => {
       context.getImageData(x, y, 1, 1).data.slice(0, 3).join()
     const countBlack = (colors: string[]) =>
       colors.filter((color) => color === '0,0,0').length
+    const row = Array.from({ length: width }, (_, x) => read(x, height / 2))
+    const [left, paintedWidth] = [row.indexOf('0,0,0'), countBlack(row)]
+    const center = left + paintedWidth / 2
     return {
-      width: countBlack(Array.from({ length: width }, (_, x) => read(x, height / 2))),
-      height: countBlack(Array.from({ length: height }, (_, y) => read(width / 2, y))),
-      corner: read(0, 0),
+      left,
+      width: paintedWidth,
+      height: countBlack(Array.from({ length: height }, (_, y) => read(center, y))),
+      corner: read(width - 1, height - 1),
     }
   }, data)
 }
@@ -149,6 +153,29 @@ for (const { name, size, painted } of [
     expect(Math.abs(cover.width - painted.width)).toBeLessThanOrEqual(1)
     expect(Math.abs(cover.height - painted.height)).toBeLessThanOrEqual(1)
     expect(cover.corner).toBe('255,255,255')
+  })
+}
+
+for (const width of [1440, 390]) {
+  test(`화면 폭 ${width}px에서 펼친 표지는 왼쪽 끝부터 보이고, 좁은 화면에서는 글과 왼쪽 끝이 같다`, async ({
+    page,
+  }) => {
+    // Kakao의 표지와 같은 비율이라 3:4 칸보다 좁다.
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="174"><rect width="100%" height="100%"/></svg>'
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page, {
+      thumbnail: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    })
+    const cover = getCover(getBooks(page).first())
+    await getDetailButton(getBooks(page).first()).click()
+    // 가장자리의 한 줄은 색이 섞일 수 있다.
+    expect([0, 1]).toContain((await readPaintedCover(cover)).left)
+    if (width < 768) {
+      expect((await readBox(cover)).x).toBe(
+        (await readBox(getBook(page, '하루키 1권'))).x,
+      )
+    }
   })
 }
 
@@ -488,6 +515,19 @@ for (const width of [1440, 768, 390, 320]) {
         width: 115,
         height: 48,
       })
+      // 상세보기는 맨 위에, 금액과 구매하기는 맨 아래에 있다.
+      const [item, detail, price, buy] = await Promise.all(
+        [
+          book,
+          getDetailButton(book),
+          book.getByText('원가', { exact: true }),
+          getBuyLink(book),
+        ].map(readBox),
+      )
+      expect(detail.y - item.y).toBe(26)
+      expect(price.y).toBeGreaterThan(detail.y + detail.height)
+      expect(buy.y).toBeGreaterThan(price.y + price.height)
+      expect(item.y + item.height - (buy.y + buy.height)).toBe(41)
     } else {
       expect(await readBox(getBuyLink(book))).toMatchObject({
         width: buyBox.width,
