@@ -36,6 +36,7 @@ test.each([1, 3])(
 const book = {
   id: '1',
   thumbnail: 'https://example.com/1.jpg',
+  originalCover: null,
   title: '책',
   authors: ['저자'],
   contents: '책 소개',
