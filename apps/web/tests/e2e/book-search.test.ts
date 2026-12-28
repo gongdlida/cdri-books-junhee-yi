@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { createBooks, createErrorReply, createGate, mockBookList } from './book-list-api'
+import {
+  createBooks,
+  createErrorReply,
+  createGate,
+  createPendingReply,
+  mockBookList,
+} from './book-list-api'
 import {
   expectAtTop,
   expectClearBooks,
@@ -104,7 +110,7 @@ test('SEARCH-01-3 결과가 없으면 안내가 보이고 검색어는 남아 �
   await expect(getSearchInput(page)).toHaveValue('없는 책')
 })
 
-test('SEARCH-01-4 잘못된 책이 빠져 9권만 와도 9권과 총 건수가 그대로 보인다', async ({
+test('SEARCH-01-9 값이 없는 책이 빠져 9권만 와도 9권과 총 건수가 그대로 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => {
@@ -356,7 +362,7 @@ test('SEARCH-17-2 SEARCH-17-7 첫 검색 중에는 검색 중과 스켈레톤이
 test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목과 저자 자리에 회색 막대가 보인다', async ({
   page,
 }) => {
-  await mockBookList(page, () => createGate().opened)
+  await mockBookList(page, () => createPendingReply())
   await page.goto('/?query=하루키')
   await expectSkeleton(page)
 
@@ -372,8 +378,30 @@ test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목과 저자 자리�
   expect(rows).toEqual(Array.from({ length: 10 }, () => [bar, bar]))
 })
 
+for (const width of [1440, 390]) {
+  test(`화면 폭 ${width}px에서 제목이 한 줄인 책으로 바뀌어도 페이지 번호가 움직이지 않는다`, async ({
+    page,
+  }) => {
+    const gate = createGate()
+    await mockBookList(page, async (request) => {
+      if (request.page === 2) await gate.opened
+      return createBooks({ ...request, totalCount: 21 })
+    })
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/?query=하루키')
+    await getPageButton(page, '2페이지').click()
+    await expectSkeleton(page)
+    await expectAtTop(page)
+    const waiting = await getPagination(page).boundingBox()
+
+    gate.open()
+    await expect(getBook(page, '하루키 11권')).toBeVisible()
+    expect(await getPagination(page).boundingBox()).toEqual(waiting)
+  })
+}
+
 test('SEARCH-17-10 움직임 줄이기를 켜면 스켈레톤이 움직이지 않는다', async ({ page }) => {
-  await mockBookList(page, () => createGate().opened)
+  await mockBookList(page, () => createPendingReply())
   const countMoving = () =>
     page.evaluate(
       () =>

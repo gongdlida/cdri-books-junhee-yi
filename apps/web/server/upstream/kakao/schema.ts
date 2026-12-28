@@ -2,11 +2,26 @@ import 'server-only'
 
 import { z } from 'zod'
 
+const linkSchema = z.url({ protocol: /^https?$/ })
+const textSchema = z.string().regex(/\S/)
+
+/** 통과하지 못한 책은 목록에서 뺀다. (COMMON-18) */
 export const bookSchema = z.object({
-  title: z.string().min(1),
-  authors: z.array(z.string()),
-  // 목록에 보이지 않는 값이라, 없거나 잘못돼도 책을 빼지 않는다.
-  url: z.string().min(1).optional().catch(undefined),
+  thumbnail: linkSchema,
+  title: textSchema,
+  authors: z.array(z.string()).refine((names) => names.some((name) => name.trim())),
+  contents: textSchema,
+  price: z.number().positive(),
+  url: linkSchema,
+  // 없거나 잘못돼도 책을 빼지 않는 값이다.
+  sale_price: z.number().nullable().catch(null),
+  isbn: z.string().catch(''),
+})
+
+/** 뺀 책의 기록에 받은 그대로 적으려고 형식을 확인하지 않는다. */
+export const droppedBookSchema = z.object({
+  title: z.unknown().optional(),
+  isbn: z.unknown().optional(),
 })
 
 export const bookSearchSchema = z.object({

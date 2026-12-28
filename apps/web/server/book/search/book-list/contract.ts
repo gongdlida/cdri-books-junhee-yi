@@ -6,10 +6,16 @@ export type BookListRequest = {
 }
 
 export type Book = {
-  /** 받은 목록 안에서만 책을 구분한다. 링크가 없는 책은 순서로 만들어 다시 받으면 바뀔 수 있다 */
+  /** 같은 책이면 다시 받아도 같다 (D-17) */
   id: string
+  thumbnail: string
   title: string
   authors: string[]
+  /** 정가 */
+  price: number
+  /** API가 준 값 그대로라 0 이하이거나 정가 이상일 수 있다 */
+  salePrice: number | null
+  url: string
 }
 
 export type BookListResponse = {

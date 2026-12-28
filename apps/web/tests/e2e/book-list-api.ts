@@ -1,9 +1,10 @@
 import type { Page, Route } from '@playwright/test'
 
-type BookListRequest = {
-  query: string
-  page: number
-}
+import type {
+  BookListRequest,
+  BookListResponse,
+} from '@/server/book/search/book-list/contract'
+import type { ErrorCode, ErrorResponse } from '@/server/common/contract'
 
 class FailureReply {
   readonly options: Parameters<Route['fulfill']>[0]
@@ -13,18 +14,24 @@ class FailureReply {
   }
 }
 
-export const createErrorReply = (status: number, code: string) =>
-  new FailureReply({ status, json: { code, message: '' } })
+export const createErrorReply = (status: number, code: ErrorCode) =>
+  new FailureReply({ status, json: { code, message: '' } satisfies ErrorResponse })
 
 /** 와이파이 로그인 페이지처럼 다른 곳이 대신 보낸 응답이다. */
 export const createHtmlReply = () =>
   new FailureReply({ contentType: 'text/html', body: '<html>와이파이 로그인</html>' })
 
+/** 약속한 모양이 아닌 응답이다. 화면을 그리다 예상하지 못한 오류가 난다. */
+export const createBrokenReply = () =>
+  new FailureReply({ json: { totalCount: 1, lastPage: 1 } })
+
+type Reply = BookListResponse | FailureReply
+
 /** BFF의 응답을 정해 둔 값으로 바꾸고, 받은 요청을 순서대로 기록한다. */
 export const mockBookList = async (
   page: Page,
   /** attempt는 같은 검색어와 페이지로 몇 번째 요청인지다. 1부터 센다 */
-  createReply: (request: BookListRequest, attempt: number) => unknown,
+  createReply: (request: BookListRequest, attempt: number) => Reply | Promise<Reply>,
 ) => {
   const requests: BookListRequest[] = []
 
@@ -61,10 +68,17 @@ export const createBooks = ({ query, page, totalCount }: BooksOptions) => {
     books: Array.from({ length: count }, (_, index) => ({
       id: `${query}-${start + index + 1}`,
       title: `${query} ${start + index + 1}권`,
+      thumbnail: '/empty-book.png',
       authors: ['무라카미 하루키', '양억관'],
+      price: 16000,
+      salePrice: 13300,
+      url: `https://book.example/${start + index + 1}`,
     })),
-  }
+  } satisfies BookListResponse
 }
+
+/** 끝나지 않는 응답이다. */
+export const createPendingReply = () => new Promise<never>(() => {})
 
 /** 밖에서 원할 때 끝낼 수 있는 응답을 만든다. */
 export const createGate = () => {

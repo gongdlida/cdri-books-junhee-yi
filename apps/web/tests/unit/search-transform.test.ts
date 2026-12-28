@@ -33,7 +33,15 @@ test.each([1, 3])(
   },
 )
 
-const book = { id: '1', title: '책', authors: [] }
+const book = {
+  id: '1',
+  thumbnail: 'https://example.com/1.jpg',
+  title: '책',
+  authors: ['저자'],
+  price: 10000,
+  salePrice: null,
+  url: 'https://example.com/1',
+}
 
 test.each([
   { page: 2, lastPage: 4, books: [book], expected: 2 },

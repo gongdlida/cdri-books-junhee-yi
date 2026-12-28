@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { createBooks, createErrorReply, createGate, mockBookList } from './book-list-api'
+import {
+  createBooks,
+  createBrokenReply,
+  createErrorReply,
+  createGate,
+  mockBookList,
+} from './book-list-api'
 import {
   expectCurrentPage,
   getBackButton,
@@ -41,9 +47,6 @@ const expectInitialScreen = async (page: Page) => {
   await expect(page.getByText('총 0건')).toBeVisible()
   await expect(getEmptyText(page)).toBeVisible()
 }
-
-/** 약속한 모양이 아닌 응답이다. 화면을 그리다 예상하지 못한 오류가 난다. */
-const BROKEN_REPLY = { totalCount: 1, lastPage: 1 }
 
 test('COMMON-01-1 현재 페이지의 메뉴에만 밑줄이 보인다', async ({ page }) => {
   const expectUnderlined = async (current: string, other: string) => {
@@ -289,7 +292,7 @@ test('COMMON-16-1 없는 주소로 접속하면 안내가 보이고, 버튼을 �
 test('COMMON-17-1 예상하지 못한 오류가 나면 안내와 다시 시도가 보인다', async ({
   page,
 }) => {
-  await mockBookList(page, () => BROKEN_REPLY)
+  await mockBookList(page, () => createBrokenReply())
   await page.goto('/?query=하루키')
   await expect(getUnexpectedErrorText(page)).toBeVisible()
   await expect(getRetryButton(page)).toBeVisible()
@@ -300,7 +303,7 @@ test('예상하지 못한 오류에서 다시 시도를 누르면 결과를 새�
 }) => {
   const gate = createGate()
   const requests = await mockBookList(page, async (request, attempt) => {
-    if (attempt === 1) return BROKEN_REPLY
+    if (attempt === 1) return createBrokenReply()
     await gate.opened
     return createBooks({ ...request, totalCount: 21 })
   })
@@ -320,7 +323,9 @@ test('예상하지 못한 오류에서 뒤로 가거나 다른 메뉴를 누르�
   page,
 }) => {
   await mockBookList(page, (request) =>
-    request.query === '오류' ? BROKEN_REPLY : createBooks({ ...request, totalCount: 21 }),
+    request.query === '오류'
+      ? createBrokenReply()
+      : createBooks({ ...request, totalCount: 21 }),
   )
 
   await page.goto('/')
@@ -357,7 +362,7 @@ test.describe('화면 폭 320px', () => {
       ).toBeLessThanOrEqual(320)
 
     await mockBookList(page, (request) => {
-      if (request.query === '오류') return BROKEN_REPLY
+      if (request.query === '오류') return createBrokenReply()
       if (request.page === 50) return createErrorReply(502, 'UPSTREAM_FAILED')
       const { books, ...rest } = createBooks({ ...request, totalCount: 12345 })
       const longTitle = 'Pneumonoultramicroscopicsilicovolcanoconiosis'
