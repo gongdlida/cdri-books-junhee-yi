@@ -49,7 +49,8 @@ export const titleVariants = cva(
   },
 )
 
-export const authorVariants = cva('text-body-sm-regular text-secondary', {
+/** 저자와 출판사가 함께 쓴다. */
+export const creditVariants = cva('text-body-sm-regular text-secondary', {
   variants: {
     isExpanded: {
       true: 'leading-22 wrap-anywhere break-keep',

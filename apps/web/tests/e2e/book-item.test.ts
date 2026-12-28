@@ -507,13 +507,14 @@ for (const { name, size } of [
 }
 
 for (const width of [1440, 768, 390, 320]) {
-  test(`COMMON-13-1 화면 폭 ${width}px에서 긴 제목은 두 줄, 긴 저자는 한 줄 말줄임으로 보이고 버튼은 밀려나지 않는다`, async ({
+  test(`COMMON-13-1 화면 폭 ${width}px에서 긴 제목은 두 줄, 긴 저자와 출판사는 각각 한 줄 말줄임으로 보이고 버튼은 밀려나지 않는다`, async ({
     page,
   }) => {
     const title = '아주 긴 책 제목 '.repeat(20).trim()
     const author = '이름이 아주 긴 저자 '.repeat(20).trim()
+    const publisher = '이름이 아주 긴 출판사 '.repeat(20).trim()
     await page.setViewportSize({ width, height: 900 })
-    await openBooks(page, { title, authors: [author] })
+    await openBooks(page, { title, authors: [author], publisher })
     const [long, short] = [getBooks(page).nth(0), getBooks(page).nth(1)]
 
     const heading = getBook(page, title)
@@ -521,20 +522,21 @@ for (const width of [1440, 768, 390, 320]) {
     expect(await heading.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(
       true,
     )
-    const authorText = long.getByText(author)
-    const shortAuthorText = short.getByText('무라카미 하루키, 양억관')
-    expect((await readBox(authorText)).height).toBe(
-      (await readBox(shortAuthorText)).height,
-    )
-    expect(await authorText.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
-      true,
-    )
+    for (const [longText, shortText] of [
+      [long.getByText(author), short.getByText('무라카미 하루키, 양억관')],
+      [long.getByText(publisher), short.getByText('민음사')],
+    ] as const) {
+      expect((await readBox(longText)).height).toBe((await readBox(shortText)).height)
+      expect(await longText.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
+        true,
+      )
 
-    await expect(authorText).toHaveCSS('text-overflow', 'ellipsis')
-    // 제목이 길어도 저자가 보여야 한다.
-    expect((await readBox(authorText)).width).toBeGreaterThan(80)
-    // 행간보다 긴 글자의 아래쪽이 잘리지 않아야 한다.
-    await expect(authorText).toHaveCSS('overflow-y', 'visible')
+      await expect(longText).toHaveCSS('text-overflow', 'ellipsis')
+      // 제목이 길어도 저자와 출판사가 보여야 한다.
+      expect((await readBox(longText)).width).toBeGreaterThan(80)
+      // 행간보다 긴 글자의 아래쪽이 잘리지 않아야 한다.
+      await expect(longText).toHaveCSS('overflow-y', 'visible')
+    }
     expect(await readBox(getCover(long))).toMatchObject({ width: 48, height: 68 })
 
     const longLink = await readBox(getBuyLink(long))
@@ -548,17 +550,44 @@ for (const width of [1440, 768, 390, 320]) {
 }
 
 for (const width of [1440, 768, 767, 390, 320]) {
-  test(`COMMON-13-4 화면 폭 ${width}px에서 저자가 제목 아래에 보인다`, async ({
+  test(`COMMON-13-4 화면 폭 ${width}px에서 저자가 제목 아래에, 출판사가 저자 아래에 보이고 펼쳐도 같다`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await openBooks(page)
-    const title = await readBox(getBook(page, '하루키 1권'))
-    const author = await readBox(
-      getBooks(page).first().getByText('무라카미 하루키, 양억관'),
-    )
-    expect(author.x).toBe(title.x)
-    expect(author.y).toBeGreaterThanOrEqual(title.y + title.height)
+    const book = getBooks(page).first()
+    const expectOrder = async () => {
+      const title = await readBox(getBook(page, '하루키 1권'))
+      const author = await readBox(book.getByText('무라카미 하루키, 양억관'))
+      const publisher = await readBox(book.getByText('민음사'))
+      expect(author.x).toBe(title.x)
+      expect(author.y).toBeGreaterThanOrEqual(title.y + title.height)
+      expect(publisher.x).toBe(title.x)
+      expect(publisher.y).toBeGreaterThanOrEqual(author.y + author.height)
+    }
+
+    await expectOrder()
+    await getDetailButton(book).click()
+    await expect(getIntroduction(page)).toBeVisible()
+    await expectOrder()
+  })
+}
+
+for (const width of [1440, 390, 320]) {
+  test(`COMMON-13-5 화면 폭 ${width}px에서 저자가 많아 말줄임으로 보이는 책도 접힌 채로 출판사가 전부 보인다`, async ({
+    page,
+  }) => {
+    const authors = Array.from({ length: 30 }, (_, index) => `저자 ${index + 1}`)
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page, { authors })
+    const book = getBooks(page).first()
+    const isCut = (text: Locator) =>
+      text.evaluate((node) => node.scrollWidth > node.clientWidth)
+
+    expect(await isCut(book.getByText(authors.join(', ')))).toBe(true)
+    const publisher = book.getByText('민음사')
+    await expect(publisher).toBeInViewport({ ratio: 1 })
+    expect(await isCut(publisher)).toBe(false)
   })
 }
 
@@ -733,17 +762,22 @@ test('COMMON-07-3 할인가가 있는 책을 펼치면 원가에 취소선이 �
 })
 
 for (const width of [1440, 768, 390, 320]) {
-  test(`COMMON-13-2 화면 폭 ${width}px에서 긴 제목과 저자도 펼치면 저자가 제목 아래에 전부 보인다`, async ({
+  test(`COMMON-13-2 화면 폭 ${width}px에서 긴 제목과 저자, 출판사도 펼치면 위에서부터 차례로 전부 보인다`, async ({
     page,
   }) => {
     const title = '아주 긴 책 제목 '.repeat(20).trim()
     const author = '이름이 아주 긴 저자 '.repeat(20).trim()
+    const publisher = '이름이 아주 긴 출판사 '.repeat(20).trim()
     await page.setViewportSize({ width, height: 900 })
-    await openBooks(page, { title, authors: [author] })
+    await openBooks(page, { title, authors: [author], publisher })
     const book = getBooks(page).first()
     await getDetailButton(book).click()
 
-    for (const text of [getBook(page, title), book.getByText(author)]) {
+    for (const text of [
+      getBook(page, title),
+      book.getByText(author),
+      book.getByText(publisher),
+    ]) {
       expect((await readBox(text)).height).toBeGreaterThan(48)
       // 글꼴이 행간보다 커서 몇 px은 넘친다. 가려진 줄이 있으면 한 줄(22px)보다 많이 넘친다.
       const hidden = await text.evaluate((node) => ({
@@ -762,6 +796,9 @@ for (const width of [1440, 768, 390, 320]) {
     const authorBox = await readBox(book.getByText(author))
     expect(authorBox.x).toBe(titleBox.x)
     expect(authorBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height)
+    const publisherBox = await readBox(book.getByText(publisher))
+    expect(publisherBox.x).toBe(titleBox.x)
+    expect(publisherBox.y).toBeGreaterThanOrEqual(authorBox.y + authorBox.height)
     await expectNoHorizontalScroll(page, width)
   })
 }

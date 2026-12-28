@@ -11,8 +11,8 @@ import type { Book } from '@/server/book/search/book-list/contract'
 import {
   actionVariants,
   arrowVariants,
-  authorVariants,
   bookItemVariants,
+  creditVariants,
   detailButtonVariants,
   headingVariants,
   infoVariants,
@@ -28,7 +28,8 @@ interface BookItemProps {
 
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
-  const { thumbnail, originalCover, title, authors, contents, price, url } = book
+  const { thumbnail, originalCover, title, authors, publisher, contents, price, url } =
+    book
   const salePrice = getSalePrice(book)
 
   return (
@@ -45,7 +46,8 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           <div className={headingVariants({ isExpanded })}>
             <h2 className={titleVariants({ isExpanded })}>{title}</h2>
             {/* 세로까지 숨기는 truncate를 쓰면 쉼표와 g의 아래쪽이 잘린다. */}
-            <p className={authorVariants({ isExpanded })}>{authors.join(', ')}</p>
+            <p className={creditVariants({ isExpanded })}>{authors.join(', ')}</p>
+            <p className={creditVariants({ isExpanded })}>{publisher}</p>
           </div>
           {isExpanded ? (
             <div className='flex flex-col gap-18'>
