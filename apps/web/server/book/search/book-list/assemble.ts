@@ -36,6 +36,7 @@ const createBook = (book: KakaoBook): Book => ({
   originalCover: findOriginalCover(book),
   title: book.title,
   authors: book.authors,
+  publisher: book.publisher,
   contents: book.contents,
   price: book.price,
   salePrice: book.sale_price,

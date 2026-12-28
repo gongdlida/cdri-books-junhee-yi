@@ -8,6 +8,7 @@ const book = {
   originalCover: 'https://example.com/original/1.jpg',
   title: '책',
   authors: ['저자'],
+  publisher: '출판사',
   contents: '책 소개',
   price: 10000,
   salePrice: 9000,

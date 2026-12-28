@@ -14,6 +14,7 @@ const createFavorites = (count: number) =>
         originalCover: null,
         title: `책 ${id}`,
         authors: ['저자'],
+        publisher: '출판사',
         contents: '책 소개',
         price: 10000,
         salePrice: null,

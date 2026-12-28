@@ -9,6 +9,7 @@ type FavoriteBook = {
   originalCover: string | null
   title: string
   authors: string[]
+  publisher: string
   contents: string
   price: number
   salePrice: number | null

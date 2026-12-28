@@ -18,6 +18,7 @@ export type Book = {
   originalCover: string | null
   title: string
   authors: string[]
+  publisher: string
   /** 책 소개 */
   contents: string
   /** 정가 */
