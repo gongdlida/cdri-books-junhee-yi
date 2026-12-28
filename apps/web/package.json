@@ -9,7 +9,8 @@
     "check:lint": "eslint .",
     "check:types": "next typegen && tsc --noEmit",
     "check:unit": "vitest run",
-    "check:e2e": "next build && playwright test"
+    "check:e2e": "next build && playwright test",
+    "lighthouse": "next build && node scripts/lighthouse/index.mts"
   },
   "dependencies": {
     "@repo/http": "workspace:*",
@@ -34,6 +35,8 @@
     "@types/react-dom": "^19.3.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9.39.5",
+    "lighthouse": "^13.9.1",
+    "puppeteer-core": "^26.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
