@@ -5,7 +5,7 @@ import { listFiles } from './list-files.mjs'
 
 const ALLOWED = [
   // features/{도메인}/{화면 또는 shared}와 features/common, features/shell은 같은 구조다.
-  /^features\/(?:common|shell|(?!common\/|shell\/)[^/]+\/[^/]+)\/(?:components\/index\.tsx|components\/elements\/[^/]+\.tsx|hooks\/(?:queries|mutations|use[^/]*)\.ts|(?:service|transform|constant|type)\.ts|spec\.md)$/,
+  /^features\/(?:common|shell|(?!common\/|shell\/)[^/]+\/[^/]+)\/(?:components\/index\.tsx|components\/elements\/(?:[^/]+\.tsx|[^/]+\/[^/]+)|hooks\/(?:queries|mutations|use[^/]*)\.ts|(?:service|transform|constant|type)\.ts|spec\.md)$/,
   /^server\/common\/[^/]+\.ts$/,
   /^server\/upstream\/[^/]+\/(?:call|schema)\.ts$/,
   /^server\/(?!common\/|upstream\/)[^/]+\/shared\/[^/]+\.ts$/,
@@ -17,12 +17,32 @@ const files = listFiles('apps/web/features', 'apps/web/server', 'apps/web/app/ap
   (path) => path.replace('apps/web/', ''),
 )
 
+/** 컴포넌트를 폴더로 만들면 컴포넌트 파일과 variants 파일만 둔다. */
+const findComponentFolderProblems = (folder) => {
+  const name = folder.split('/').at(-1)
+  const expected = [
+    `${folder}/${name}.tsx`,
+    `${folder}/${name[0].toLowerCase()}${name.slice(1)}.variants.ts`,
+  ]
+  const actual = files.filter((path) => path.startsWith(`${folder}/`))
+  return [
+    ...expected
+      .filter((path) => !actual.includes(path))
+      .map((path) => `apps/web/${path}: 컴포넌트 폴더에 있어야 하는 파일이 없습니다.`),
+    ...actual
+      .filter((path) => !expected.includes(path))
+      .map((path) => `apps/web/${path}: 컴포넌트 폴더에 둘 수 없는 파일입니다.`),
+  ]
+}
+
 const readTasks = (pattern) =>
   new Set(files.flatMap((path) => pattern.exec(path)?.[1] ?? []))
 const served = readTasks(
   /^server\/((?!common\/|upstream\/)[^/]+\/(?!shared\/)[^/]+\/[^/]+)\/[^/]+$/,
 )
 const routed = readTasks(/^app\/api\/([^/]+\/[^/]+\/[^/]+)\/route\.ts$/)
+
+const componentFolders = readTasks(/^(features\/.+\/components\/elements\/[^/]+)\/[^/]+$/)
 
 const blank = (text) => text.replace(/[^\n]/g, ' ')
 const COMMENT = /\/\*[\s\S]*?\*\/|\/\/.*/g
@@ -46,6 +66,7 @@ const problems = [
   ...files
     .filter((path) => !ALLOWED.some((pattern) => pattern.test(path)))
     .map((path) => `apps/web/${path}: 정한 위치나 이름이 아닙니다.`),
+  ...[...componentFolders].flatMap(findComponentFolderProblems),
   ...[...served]
     .filter((task) => !routed.has(task))
     .map((task) => `apps/web/server/${task}: 이름이 같은 주소가 app/api에 없습니다.`),
