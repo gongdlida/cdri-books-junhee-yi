@@ -55,7 +55,7 @@
 | `text-favorite-empty` | `--text-color-favorite-empty` | `grey-200` | 빈 하트 |
 | `bg-page` | `--background-color-page` | `white` | 화면, 팝업 |
 | `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `검색하기` |
-| `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 스켈레톤 |
+| `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 스켈레톤, 표지를 불러오지 못한 빈 칸 |
 | `bg-toast` | `--background-color-toast` | `black` | 토스트 |
 | `border-default` | `--border-color-default` | `grey-300` | 목록 구분선 |
 | `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
@@ -187,12 +187,14 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 
 간격은 2026-12-26에 Figma에서 쟀다.
 
+접힌 항목의 저자의 자리는 시안과 다르다. 요청자가 "정보의 표기 위치가 예측 가능하도록" 정했다.
+
 | 요소 | 폭과 높이 | 간격 |
 | --- | --- | --- |
 | 검색창 | 남는 폭을 채운다. 최대 480px | `상세검색`과 16px |
 | 접힌 항목의 `구매하기`, `상세보기` | 두 버튼의 폭을 같게 한다. 최소 115px | 양옆 안쪽 여백 20px, 버튼 사이 8px |
 | 펼친 항목의 `구매하기`, `상세보기` | `구매하기`는 폭 240px, `상세보기`는 폭 115px. 높이는 둘 다 48px | - |
-| 접힌 항목 | 제목과 저자가 남는 폭을 채운다. 높이는 내용에 따른다 | 위아래 안쪽 여백 16px, 표지와 글 사이 48px, 제목과 저자 사이 16px |
+| 접힌 항목 | 제목과 저자가 남는 폭을 채운다. 저자는 화면 폭과 상관없이 제목 아래에 둔다. 높이는 내용에 따른다 | 위아래 안쪽 여백 16px, 표지와 글 사이 48px, 제목과 저자 사이 8px |
 | 펼친 항목 | 책 소개가 남는 폭을 채운다. 높이는 책 소개 길이에 따른다 | 위 안쪽 여백 24px, 아래 40px, 표지와 글 사이 32px |
 | 표지 | 접힘은 최대 48px에 비율 48:68, 펼침은 최대 210px에 비율 3:4 | 하트는 오른쪽 위에 겹친다. 그림은 접힘 16px, 펼침 24px |
 | 상세 검색 팝업 | 최대 360px. 높이는 내용에 따른다 | 안쪽 여백 24px. `상세검색` 아래에 겹친다 |
