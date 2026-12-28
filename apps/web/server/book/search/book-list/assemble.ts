@@ -27,6 +27,7 @@ const createBook = (book: KakaoBook): Book => ({
   thumbnail: book.thumbnail,
   title: book.title,
   authors: book.authors,
+  contents: book.contents,
   price: book.price,
   salePrice: book.sale_price,
   url: book.url,

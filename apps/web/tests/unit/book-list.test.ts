@@ -73,6 +73,7 @@ describe('책 목록', () => {
             thumbnail: 'https://example.com/1.jpg',
             title: '책 1',
             authors: ['저자'],
+            contents: '책 소개',
             price: 16000,
             salePrice: 14400,
             url: 'https://example.com/1',

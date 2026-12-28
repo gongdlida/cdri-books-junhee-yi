@@ -11,6 +11,8 @@ export type Book = {
   thumbnail: string
   title: string
   authors: string[]
+  /** 책 소개 */
+  contents: string
   /** 정가 */
   price: number
   /** API가 준 값 그대로라 0 이하이거나 정가 이상일 수 있다 */

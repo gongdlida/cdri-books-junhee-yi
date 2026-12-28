@@ -38,6 +38,7 @@ const book = {
   thumbnail: 'https://example.com/1.jpg',
   title: '책',
   authors: ['저자'],
+  contents: '책 소개',
   price: 10000,
   salePrice: null,
   url: 'https://example.com/1',
