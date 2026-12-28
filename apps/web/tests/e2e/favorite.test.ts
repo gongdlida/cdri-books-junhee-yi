@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 import { createBooks, createBrokenReply, mockBookList } from './book-list-api'
-import { FAVORITE_GREY, FAVORITE_RED } from './color'
+import { FAVORITE_EMPTY, FAVORITE_RED, WHITE } from './color'
 import {
   expectHistory,
   getBook,
@@ -472,22 +472,35 @@ const readBox = async (locator: Locator) => {
   return box
 }
 
-/** 하트 그림의 크기와 색, 표지의 위와 오른쪽 끝에서 떨어진 거리를 읽는다. */
+/** 흰 바탕에 칠했을 때 보이는 색을 읽는다. 투명도가 있으면 브라우저가 다른 모양으로 적어 글자로는 비교할 수 없다. */
+const paintOnWhite = (page: Page, color: string) =>
+  page.evaluate((painted) => {
+    const context = document.createElement('canvas').getContext('2d')
+    if (!context) throw new Error('색을 읽을 수 없습니다.')
+    for (const layer of ['white', painted]) {
+      context.fillStyle = layer
+      context.fillRect(0, 0, 1, 1)
+    }
+    return [...context.getImageData(0, 0, 1, 1).data].join()
+  }, color)
+
+/** 하트 그림의 크기, 안쪽과 테두리의 색, 표지의 위와 오른쪽 끝에서 떨어진 거리를 읽는다. */
 const readHeart = async (page: Page) => {
   const cover = await readBox(getBooks(page).first().getByRole('presentation'))
-  const { color, x, y, width, height } = await getHeart(page, 1).evaluate(
-    ({ firstElementChild }) => {
-      if (!firstElementChild) throw new Error('하트 그림이 없습니다.')
-      const { x, y, width, height } = firstElementChild.getBoundingClientRect()
-      const { color } = getComputedStyle(firstElementChild)
-      return { color, x, y: y + window.scrollY, width, height }
+  const { fill, stroke, x, y, width, height } = await getHeart(page, 1).evaluate(
+    ({ firstElementChild: picture }) => {
+      const shape = picture?.firstElementChild
+      if (!picture || !shape) throw new Error('하트 그림이 없습니다.')
+      const { x, y, width, height } = picture.getBoundingClientRect()
+      const { fill, stroke } = getComputedStyle(shape)
+      return { fill, stroke, x, y, width, height }
     },
   )
-  const scrollY = await page.evaluate(() => window.scrollY)
   return {
-    color,
+    fill: await paintOnWhite(page, fill),
+    stroke,
     size: [width, height],
-    top: y - (cover.y + scrollY),
+    top: y - cover.y,
     right: cover.x + cover.width - (x + width),
   }
 }
@@ -499,23 +512,25 @@ for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 })
     await mockBooks(page)
     await openBooks(page)
-    const small = { size: [16, 16], top: 0, right: 0 }
-    const large = { size: [24, 24], top: 8, right: 8 }
+    const empty = await paintOnWhite(page, FAVORITE_EMPTY)
+    const filled = await paintOnWhite(page, FAVORITE_RED)
+    const small = { size: [18, 18], top: 2, right: 2, stroke: WHITE }
+    const large = { size: [24, 24], top: 8, right: 8, stroke: WHITE }
 
-    expect(await readHeart(page)).toEqual({ ...small, color: FAVORITE_GREY })
+    expect(await readHeart(page)).toEqual({ ...small, fill: empty })
     expect(await readBox(getHeart(page, 1))).toMatchObject({ width: 24, height: 24 })
     await getHeart(page, 1).click()
     await expectFavorite(getHeart(page, 1), true)
     // 마우스를 올린 동안에는 투명도만 바뀌고 색은 같다.
-    expect(await readHeart(page)).toEqual({ ...small, color: FAVORITE_RED })
+    expect(await readHeart(page)).toEqual({ ...small, fill: filled })
 
     await getBooks(page).first().getByRole('button', { name: '상세보기' }).click()
     await expect(page.getByText('하루키 1권의 책 소개')).toBeVisible()
-    expect(await readHeart(page)).toEqual({ ...large, color: FAVORITE_RED })
+    expect(await readHeart(page)).toEqual({ ...large, fill: filled })
     expect(await readBox(getHeart(page, 1))).toMatchObject({ width: 24, height: 24 })
     await getHeart(page, 1).click()
     await expectFavorite(getHeart(page, 1), false)
-    expect(await readHeart(page)).toEqual({ ...large, color: FAVORITE_GREY })
+    expect(await readHeart(page)).toEqual({ ...large, fill: empty })
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

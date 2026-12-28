@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
-/** 채워진 하트. 뜻은 버튼의 이름과 상태가 전하므로 화면 낭독기는 읽지 않는다. */
-export const FilledHeartIcon = (props: ComponentProps<'svg'>) => {
+/** 하트. 안쪽은 글자색으로, 테두리는 `stroke`로 칠한다. 뜻은 버튼의 이름과 상태가 전하므로 화면 낭독기는 읽지 않는다. */
+export const HeartIcon = (props: ComponentProps<'svg'>) => {
   return (
     <svg width={24} height={24} viewBox='0 0 24 24' fill='none' aria-hidden {...props}>
       <path
@@ -10,7 +10,6 @@ export const FilledHeartIcon = (props: ComponentProps<'svg'>) => {
         strokeWidth={2}
         strokeLinecap='round'
         strokeLinejoin='round'
-        stroke='currentColor'
       />
     </svg>
   )

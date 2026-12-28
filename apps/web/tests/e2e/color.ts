@@ -8,4 +8,5 @@ const toRgb = (hex: string) => {
 export const BLUE = toRgb('#4880ee')
 export const LIGHT_GREY = toRgb('#f2f4f6')
 export const FAVORITE_RED = toRgb('#e84118')
-export const FAVORITE_GREY = toRgb('#dadada')
+export const FAVORITE_EMPTY = 'rgb(34 34 34 / 45%)'
+export const WHITE = toRgb('#ffffff')

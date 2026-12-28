@@ -1,6 +1,5 @@
 import { Button } from '@repo/ui/button'
-import { EmptyHeartIcon } from '@repo/ui/icons/emptyHeartIcon'
-import { FilledHeartIcon } from '@repo/ui/icons/filledHeartIcon'
+import { HeartIcon } from '@repo/ui/icons/heartIcon'
 
 import { useSaveFavoriteMutation } from '@/features/book/shared/hooks/mutations'
 import { useIsFavoriteQuery } from '@/features/book/shared/hooks/queries'
@@ -20,8 +19,6 @@ export const FavoriteButton = ({ book, isLarge }: FavoriteButtonProps) => {
   const { mutate: saveFavorite } = useSaveFavoriteMutation(book.id)
 
   if (isPending) return null
-
-  const HeartIcon = isFavorite ? FilledHeartIcon : EmptyHeartIcon
 
   return (
     <Button
