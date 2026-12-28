@@ -7,7 +7,7 @@ metadata:
 
 # Next.js
 
-App Router를 쓰는 규칙이다. 여기에 없는 API를 쓸 때만 설치된 Next.js의 문서(`node_modules/next/dist/docs`)에서 그 페이지를 읽는다.
+App Router를 쓰는 규칙이다. 여기에 없는 API를 쓸 때만 설치된 Next.js의 문서(앱 폴더의 `node_modules/next/dist/docs`)에서 그 페이지를 읽는다.
 
 ## 서버와 클라이언트
 
@@ -26,7 +26,7 @@ App Router를 쓰는 규칙이다. 여기에 없는 API를 쓸 때만 설치된 
 
 ## 이미지, 링크, 글꼴
 
-- 외부 이미지는 주소를 `remotePatterns`에 등록하고, 크기나 `fill`을 준다.
+- 외부 이미지에는 크기나 `fill`을 준다.
 - 첫 화면에 보이는 이미지에는 `preload` 대신 `loading="eager"`를 쓴다. `priority`는 폐기 예정이다.
 - 페이지 이동은 `next/link`, 외부 주소와 파일은 `<a>`를 쓴다.
 - 웹 글꼴은 `next/font`로 불러온다.

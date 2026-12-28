@@ -21,7 +21,7 @@
 | `spec.md`, `docs/**` | | [문서 규칙](docs/README.md) |
 
 - 고른 스킬과 이름이 같은 파일이 `apps/web/docs/rules`에 있으면 함께 읽는다. 이 서비스에만 해당하는 규칙이다.
-- 스킬에 없는 API를 쓸 때만 공식 문서에서 해당하는 페이지를 읽는다. Next.js 문서는 `apps/web/node_modules/next/dist/docs`에 있다.
+- 스킬에 없는 API를 쓸 때만 공식 문서에서 해당하는 페이지를 읽는다.
 
 서로 다르면 `spec.md`, `apps/web/docs/rules`와 `DESIGN.md`, 스킬, 기존 코드 순서로 따른다. 다른 곳은 PR의 `개발자가 확인할 것`에 적는다.
 
@@ -47,7 +47,7 @@ pnpm check
 - CI가 건너뛰는 화면 테스트까지 모두 실행한다. PR을 올리기 전에 통과시킨다.
 - 화면 테스트에 쓰는 브라우저는 처음 한 번 `pnpm --filter web exec playwright install chromium`으로 받는다.
 - 통과하지 못하면 검사를 고치거나 끄지 않는다. 멈춰서 무엇이 막혔는지 알린다.
-- `--no-verify`로 커밋 검사를 건너뛰지 않는다.
+- `--no-verify`로 커밋 검사를 건너뛰지 않는다. API 키 검사까지 건너뛰기 때문이다.
 - [기술 결정](docs/decisions.md)에 없는 라이브러리를 추가하지 않는다.
 
 ## 주석
