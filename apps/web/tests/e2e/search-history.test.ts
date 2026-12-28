@@ -244,6 +244,30 @@ test('SEARCH-07-5 검색 결과가 있을 때 기록 목록을 열어도 건수�
   expect(history.y + history.height).toBeGreaterThan(count.y + count.height)
 })
 
+test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮기면 목록이 닫힌다. 기록을 지운 뒤에도 같다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await page.goto('/')
+  await searchAll(page, ['하루키', '김영하'])
+  const buyLink = getBooks(page).first().getByRole('link', { name: '구매하기' })
+
+  await expectHistory(page, ['김영하', '하루키'])
+  await getHistoryButton(page, '하루키 삭제').focus()
+  await expect(getHistory(page)).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(buyLink).toBeFocused()
+  await expect(getHistory(page)).toBeHidden()
+
+  // 지운 뒤에는 포커스가 목록 안에 없는 채로 바깥으로 옮겨 간다.
+  await expectHistory(page, ['김영하', '하루키'])
+  await getHistoryButton(page, '하루키 삭제').press('Enter')
+  await expect(getHistory(page).getByRole('listitem')).toHaveText(['김영하'])
+  await page.keyboard.press('Tab')
+  await expect(buyLink).toBeFocused()
+  await expect(getHistory(page)).toBeHidden()
+})
+
 test('SEARCH-08-1 기록의 검색어를 누르면 그 검색어의 결과가 보인다', async ({ page }) => {
   await mockBooks(page)
   await page.goto('/')
