@@ -9,7 +9,8 @@
     "./input": "./components/Input/Input.tsx",
     "./pagination": "./components/Pagination/Pagination.tsx",
     "./popover": "./components/Popover/Popover.tsx",
-    "./select": "./components/Select/Select.tsx"
+    "./select": "./components/Select/Select.tsx",
+    "./toast": "./components/Toast/Toast.tsx"
   },
   "scripts": {
     "dev": "STORYBOOK_DISABLE_TELEMETRY=1 storybook dev --port 6006",
