@@ -6,7 +6,6 @@
 
 | 대상 | 위치나 값 |
 | --- | --- |
-| DB를 여는 코드, 버전, 저장소와 인덱스 | `database/openDatabase.ts` |
 | 검색 기록을 저장하고 읽는 함수 | `database/searchHistoryStorage.ts`의 `getSearchHistory(userId)`, `addSearchKeyword(userId, keyword)`, `removeSearchKeyword(userId, keyword)`. 모두 `Promise`를 돌려준다 |
 | 검색 기록의 저장소 | 이름은 `searchHistory`, 키는 `[userId, keyword]` |
 | 최근순 정렬에 쓰는 인덱스 | `[userId, searchedAt]` |
