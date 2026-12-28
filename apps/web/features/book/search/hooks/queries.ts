@@ -1,7 +1,11 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { MIN_SKELETON_MS } from '@/features/book/search/constant'
-import { fetchBookList, waitAtLeast } from '@/features/book/search/service'
+import { GUEST_USER_ID, MIN_SKELETON_MS } from '@/features/book/search/constant'
+import {
+  fetchBookList,
+  getSearchHistory,
+  waitAtLeast,
+} from '@/features/book/search/service'
 import { choosePage } from '@/features/book/search/transform'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
 
@@ -73,4 +77,15 @@ export const useRefreshBookListQuery = () => {
     // refetch와 달리 staleTime이 지났을 때만 요청한다. 실패는 useBookListQuery의 상태로 알 수 있다.
     queryClient.query(createBookListOptions(condition)).catch(() => {})
   }
+}
+
+export const searchHistoryOptions = queryOptions({
+  queryKey: ['searchHistory', GUEST_USER_ID] as const,
+  queryFn: () => getSearchHistory(GUEST_USER_ID),
+})
+
+/** 최근에 검색한 것부터 준다. 읽지 못하면 기록이 없는 것과 같다. (SEARCH-07) */
+export const useSearchHistoryQuery = () => {
+  const { data, isSuccess } = useQuery(searchHistoryOptions)
+  return { keywords: isSuccess ? data : [] }
 }
