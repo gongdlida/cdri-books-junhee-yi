@@ -75,6 +75,51 @@ for (const salePrice of [0, -1, 20000, 20001]) {
   })
 }
 
+/** 보이는 표지를 그림으로 찍어, 가운데 줄에 칠해진 폭과 높이, 왼쪽 위 모서리의 색을 읽는다. */
+const readPaintedCover = async (cover: Locator) => {
+  const data = (await cover.screenshot()).toString('base64')
+  return cover.evaluate(async (_, png) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${png}`
+    await image.decode()
+    const { width, height } = image
+    const context = Object.assign(document.createElement('canvas'), {
+      width,
+      height,
+    }).getContext('2d')
+    if (!context) throw new Error('그림을 읽을 수 없습니다.')
+    context.drawImage(image, 0, 0)
+    const read = (x: number, y: number) =>
+      context.getImageData(x, y, 1, 1).data.slice(0, 3).join()
+    const countBlack = (colors: string[]) =>
+      colors.filter((color) => color === '0,0,0').length
+    return {
+      width: countBlack(Array.from({ length: width }, (_, x) => read(x, height / 2))),
+      height: countBlack(Array.from({ length: height }, (_, y) => read(width / 2, y))),
+      corner: read(0, 0),
+    }
+  }, data)
+}
+
+for (const { name, size, painted } of [
+  { name: '가로로 긴', size: [200, 100], painted: { width: 48, height: 24 } },
+  { name: '세로로 긴', size: [100, 400], painted: { width: 17, height: 68 } },
+]) {
+  test(`COMMON-14-3 ${name} 표지도 잘리지 않고 전체가 보인다`, async ({ page }) => {
+    const [width, height] = size
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%"/></svg>`
+    await openBooks(page, {
+      thumbnail: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    })
+    const cover = await readPaintedCover(getCover(getBooks(page).first()))
+    // 가장자리의 한 줄은 색이 섞일 수 있다.
+    expect(Math.abs(cover.width - painted.width)).toBeLessThanOrEqual(1)
+    expect(Math.abs(cover.height - painted.height)).toBeLessThanOrEqual(1)
+    // 남는 자리는 불러오지 못한 표지와 달리 회색이 아니다.
+    expect(cover.corner).toBe('255,255,255')
+  })
+}
+
 test('COMMON-14-2 표지를 불러오지 못하면 깨진 그림 없이 같은 크기의 빈 칸이 보인다', async ({
   page,
 }) => {

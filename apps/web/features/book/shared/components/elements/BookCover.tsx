@@ -9,8 +9,10 @@ export const BookCover = ({ thumbnail }: BookCoverProps) => {
   const [isBroken, setIsBroken] = useState(false)
 
   return (
-    <div className='relative aspect-48/68 w-48 shrink-0 bg-secondary'>
-      {!isBroken && (
+    <div className='relative aspect-48/68 w-48 shrink-0'>
+      {isBroken ? (
+        <div className='size-full bg-secondary' />
+      ) : (
         <Image
           src={thumbnail}
           alt=''
@@ -19,7 +21,7 @@ export const BookCover = ({ thumbnail }: BookCoverProps) => {
           unoptimized
           loading='eager'
           onError={() => setIsBroken(true)}
-          className='object-cover'
+          className='object-contain'
         />
       )}
     </div>
