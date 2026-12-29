@@ -144,3 +144,9 @@ export const expectHistory = async (page: Page, keywords: string[]) => {
 /** 하트가 찜한 상태인지 확인한다. */
 export const expectFavorite = (heart: Locator, expected: boolean) =>
   expect(heart).toHaveAttribute('aria-pressed', String(expected))
+
+/** 펼치거나 접는 움직임이 끝날 때까지 기다린다. */
+export const waitForMotion = (book: Locator) =>
+  book.evaluate((item) =>
+    Promise.all(item.getAnimations().map(({ finished }) => finished)),
+  )

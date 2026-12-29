@@ -11,7 +11,13 @@ import {
   readCoverPixels,
 } from '@/tests/e2e/cover'
 import type { Box } from '@/tests/e2e/cover'
-import { getBook, getBooks, getPageButton, search } from '@/tests/e2e/screen'
+import {
+  getBook,
+  getBooks,
+  getPageButton,
+  search,
+  waitForMotion,
+} from '@/tests/e2e/screen'
 
 /** 시계를 멈춰 둘 시각 */
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
@@ -38,12 +44,6 @@ const getSellerLink = (book: Locator) => book.getByRole('link', { name: '판매�
 const NO_PRICE = { price: null, salePrice: -1 }
 
 const getDetailButton = (book: Locator) => book.getByRole('button', { name: '상세보기' })
-
-/** 펼치거나 접는 움직임이 끝날 때까지 기다린다. */
-const waitForMotion = (book: Locator) =>
-  book.evaluate((item) =>
-    Promise.all(item.getAnimations().map(({ finished }) => finished)),
-  )
 
 /** 첫 책의 책 소개다. */
 const getIntroduction = (page: Page) => page.getByText('하루키 1권의 책 소개')
