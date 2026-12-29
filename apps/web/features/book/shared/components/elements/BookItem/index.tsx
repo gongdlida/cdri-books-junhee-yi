@@ -1,24 +1,25 @@
 import { Button, buttonVariants } from '@repo/ui/button'
 import { ArrowIcon } from '@repo/ui/icons/arrowIcon'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { BookCover } from '@/features/book/shared/components/elements/BookCover'
-import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
-import { formatPrice, getSalePrice } from '@/features/book/shared/transform'
-import type { Book } from '@/server/book/search/book-list/contract'
-
 import {
   actionVariants,
   arrowVariants,
   bookItemVariants,
+  buyLinkVariants,
   creditVariants,
   detailButtonVariants,
   headingVariants,
   infoVariants,
   textVariants,
   titleVariants,
-} from './bookItem.variants'
+} from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
+import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
+import { formatPrice, getSalePrice } from '@/features/book/shared/transform'
+import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookItemProps {
   book: Book
@@ -26,14 +27,52 @@ interface BookItemProps {
   renderOnCover: (isLarge: boolean) => ReactNode
 }
 
+/** 버튼이 화면 아래에 붙어 있는 동안 표시해 둔다. 토스트가 이 표시를 보고 버튼 위로 올라간다. (COMMON-10) */
+const markStuck = (actions: HTMLDivElement) => {
+  const observer = new IntersectionObserver(
+    ([entry]) => actions.toggleAttribute('data-stuck', entry?.isIntersecting),
+    // 화면의 맨 아래 1%에 닿아 있는지만 본다.
+    { rootMargin: '-99% 0px 0px' },
+  )
+  observer.observe(actions)
+  return () => {
+    observer.disconnect()
+    actions.removeAttribute('data-stuck')
+  }
+}
+
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
+  const itemRef = useRef<HTMLLIElement>(null)
   const { thumbnail, originalCover, title, authors, publisher, contents, price, url } =
     book
   const salePrice = getSalePrice(book)
 
+  const handleToggle = () => {
+    const item = itemRef.current
+    if (!item) return
+    const { top, bottom } = item.getBoundingClientRect()
+    // 접을 때 책의 위쪽이 화면 밖에 있으면 화면의 맨 위로 옮긴다. (COMMON-04)
+    const nextTop = isExpanded ? Math.max(top, 0) : top
+
+    // 움직이는 중에 다시 누르면 앞의 움직임이 높이를 재는 데 섞인다.
+    item.getAnimations().forEach((animation) => animation.cancel())
+    flushSync(() => setIsExpanded(!isExpanded))
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      item.animate(
+        {
+          height: [`${bottom - nextTop}px`, `${item.getBoundingClientRect().height}px`],
+          overflowY: ['clip', 'clip'],
+        },
+        { duration: 200, easing: 'ease-out' },
+      )
+    }
+    // 높이를 재는 동안 페이지가 짧아져 브라우저가 스크롤을 옮겼으면 되돌리는 일도 한다.
+    window.scrollBy(0, item.getBoundingClientRect().top - nextTop)
+  }
+
   return (
-    <li className={bookItemVariants({ isExpanded })}>
+    <li ref={itemRef} className={bookItemVariants({ isExpanded })}>
       <div className={infoVariants({ isExpanded })}>
         <BookCover
           thumbnail={thumbnail}
@@ -63,24 +102,24 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           )}
         </div>
       </div>
-      {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 순서로 두고 보이는 줄만 바꾼다. */}
-      <div className={actionVariants({ isExpanded })}>
-        {isExpanded && (
-          <div className='col-span-full'>
-            <BookPrices price={price} salePrice={salePrice} />
-          </div>
-        )}
+      {isExpanded && (
+        <div className='md:col-start-2 md:row-start-2'>
+          <BookPrices price={price} salePrice={salePrice} />
+        </div>
+      )}
+      {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 요소를 두고 자리만 바꾼다. */}
+      <div ref={isExpanded ? markStuck : null} className={actionVariants({ isExpanded })}>
         <a
           href={url}
           target='_blank'
-          className={buttonVariants({ className: 'md:min-w-115' })}
+          className={buttonVariants({ className: buyLinkVariants({ isExpanded }) })}
         >
           구매하기
         </a>
         <Button
           variant='secondary'
           aria-expanded={isExpanded}
-          onClick={() => setIsExpanded(!isExpanded)}
+          onClick={handleToggle}
           className={detailButtonVariants({ isExpanded })}
         >
           상세보기

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 
 import { Header } from '@/features/shell/components/elements/Header'
 
-import './globals.css'
+import '@/app/globals.css'
 
 // 원가에 쓰는 굵기 350을 표현하려고 가변 글꼴로 불러온다.
 const notoSansKr = Noto_Sans_KR({
@@ -26,7 +26,7 @@ type RootLayoutProps = {
 const RootLayout = ({ children }: RootLayoutProps) => {
   return (
     <html lang='ko' className={notoSansKr.variable}>
-      <body>
+      <body className='group'>
         {/* 팝업이 z-index와 상관없이 화면 위에 놓이게 한다. */}
         <div className='isolate'>
           <QueryProvider>
@@ -37,7 +37,8 @@ const RootLayout = ({ children }: RootLayoutProps) => {
             </main>
           </QueryProvider>
         </div>
-        <ToastRegion />
+        {/* 화면 아래에 붙은 버튼이 있으면 그 버튼에서 16px 위에 띄운다. */}
+        <ToastRegion className='group-has-data-stuck:bottom-80' />
       </body>
     </html>
   )
