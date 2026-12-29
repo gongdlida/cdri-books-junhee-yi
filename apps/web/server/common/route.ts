@@ -1,7 +1,7 @@
 import 'server-only'
 
-import { logFailure } from './log'
-import { createErrorResponse } from './response'
+import { logFailure } from '@/server/common/log'
+import { createErrorResponse } from '@/server/common/response'
 
 export const createRoute =
   (handler: (request: Request) => Promise<unknown>) => async (request: Request) => {

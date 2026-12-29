@@ -2,10 +2,9 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page, Route } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { createBooks, createGate, mockBookList } from './book-list-api'
-import { LIGHT_GREY } from './color'
-import { getBook, getBooks, getPageButton, search } from './screen'
+import { createBooks, createGate, mockBookList } from '@/tests/e2e/book-list-api'
+import { LIGHT_GREY } from '@/tests/e2e/color'
+import { getBook, getBooks, getPageButton, search } from '@/tests/e2e/screen'
 
 /** 시계를 멈춰 둘 시각 */
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()

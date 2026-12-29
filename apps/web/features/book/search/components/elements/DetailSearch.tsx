@@ -2,9 +2,8 @@ import { Button } from '@repo/ui/button'
 import { Popover } from '@repo/ui/popover'
 import { useRef, useState } from 'react'
 
+import { DetailSearchForm } from '@/features/book/search/components/elements/DetailSearchForm'
 import type { SearchTarget } from '@/server/book/search/book-list/contract'
-
-import { DetailSearchForm } from './DetailSearchForm'
 
 interface DetailSearchProps {
   /** 지금 결과에 적용된 상세 검색어. 전체 검색이면 비어 있다 */

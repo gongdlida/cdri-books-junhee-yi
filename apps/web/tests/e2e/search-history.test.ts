@@ -1,8 +1,8 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { createBooks, createErrorReply, mockBookList } from './book-list-api'
-import { BLUE, HISTORY_HOVER, paintOnWhite } from './color'
+import { createBooks, createErrorReply, mockBookList } from '@/tests/e2e/book-list-api'
+import { BLUE, HISTORY_HOVER, paintOnWhite } from '@/tests/e2e/color'
 import {
   expectAtTop,
   expectHistory,
@@ -17,7 +17,7 @@ import {
   getSearchInput,
   search,
   searchDetail,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 const LONG_KEYWORD = '아주 긴 검색어 '.repeat(20).trim()
 

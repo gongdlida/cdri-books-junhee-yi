@@ -4,10 +4,6 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { BookCover } from '@/features/book/shared/components/elements/BookCover'
-import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
-import { formatPrice, getSalePrice } from '@/features/book/shared/transform'
-import type { Book } from '@/server/book/search/book-list/contract'
-
 import {
   actionVariants,
   arrowVariants,
@@ -18,7 +14,10 @@ import {
   infoVariants,
   textVariants,
   titleVariants,
-} from './bookItem.variants'
+} from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
+import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
+import { formatPrice, getSalePrice } from '@/features/book/shared/transform'
+import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookItemProps {
   book: Book

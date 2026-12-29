@@ -2,10 +2,13 @@ import 'server-only'
 
 import { z } from 'zod'
 
+import {
+  MAX_PAGE,
+  PAGE_SIZE,
+  SEARCH_TARGETS,
+} from '@/server/book/search/book-list/constant'
+import type { BookListRequest } from '@/server/book/search/book-list/contract'
 import { BffError } from '@/server/common/error'
-
-import { MAX_PAGE, PAGE_SIZE, SEARCH_TARGETS } from './constant'
-import type { BookListRequest } from './contract'
 
 const requestSchema = z.object({
   query: z.string().trim().min(1),
