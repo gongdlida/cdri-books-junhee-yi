@@ -10,19 +10,22 @@ export type BookListRequest = {
   page: number
 }
 
+/** 없는 값은 null이나 빈 배열로 준다. 기준은 기능정의서의 `값이 없는 책`이다 (COMMON-18) */
 export type Book = {
   /** 같은 책이면 다시 받아도 같다 (D-17) */
   id: string
-  thumbnail: string
+  /** 작은 표지의 주소. 없으면 null이다 */
+  thumbnail: string | null
   /** 원본 표지의 주소. 알 수 없으면 null이다 (COMMON-14) */
   originalCover: string | null
   title: string
+  /** 없으면 빈 배열이다 */
   authors: string[]
   publisher: string
-  /** 책 소개 */
-  contents: string
-  /** 정가 */
-  price: number
+  /** 책 소개. 없으면 null이다 */
+  contents: string | null
+  /** 정가. 없으면 null이다 */
+  price: number | null
   /** API가 준 값 그대로라 0 이하이거나 정가 이상일 수 있다 */
   salePrice: number | null
   url: string

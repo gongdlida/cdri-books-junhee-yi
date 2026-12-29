@@ -9,9 +9,11 @@ import { PATHS } from '@/features/shell/constant'
 interface LogoProps {
   /** 초기화할 검색이 있는지 */
   hasSearch: boolean
+  /** 기억하는 검색의 주소. 메뉴의 `도서 검색`과 같다 */
+  searchHref: string
 }
 
-export const Logo = ({ hasSearch }: LogoProps) => {
+export const Logo = ({ hasSearch, searchHref }: LogoProps) => {
   const pathname = usePathname()
   const router = useRouter()
   const linkRef = useRef<HTMLAnchorElement>(null)
@@ -28,6 +30,11 @@ export const Logo = ({ hasSearch }: LogoProps) => {
     }
   }
 
+  const handleKeep = () => {
+    // 검색 결과를 보고 있으면 옮기지 않는다. 옮기면 방문 기록이 늘어난다. (COMMON-02)
+    if (pathname !== PATHS.search) router.push(searchHref)
+  }
+
   const handleConfirm = () => {
     // 같은 페이지에서는 서버를 거치지 않는다. 인터넷이 끊겨도 브라우저의 오류 페이지로 바뀌지 않는다.
     if (pathname === PATHS.search) window.history.pushState(null, '', PATHS.search)
@@ -40,7 +47,7 @@ export const Logo = ({ hasSearch }: LogoProps) => {
         ref={linkRef}
         href={PATHS.search}
         onNavigate={handleNavigate}
-        className='text-title-lg-bold text-heading md:justify-self-start'
+        className='text-title-lg-bold text-heading'
       >
         CERTICOS BOOKS
       </Link>
@@ -48,6 +55,8 @@ export const Logo = ({ hasSearch }: LogoProps) => {
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         message='검색을 초기화할까요?'
+        cancelLabel='유지'
+        onCancel={handleKeep}
         confirmLabel='초기화'
         onConfirm={handleConfirm}
       />

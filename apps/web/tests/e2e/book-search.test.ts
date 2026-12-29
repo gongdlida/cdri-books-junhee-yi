@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
+import type { Book } from '@/server/book/search/book-list/contract'
 import {
   createBooks,
   createErrorReply,
@@ -114,7 +115,39 @@ test('SEARCH-01-3 결과가 없으면 안내가 보이고 검색어는 남아 �
   await expect(getSearchInput(page)).toHaveValue('없는 책')
 })
 
-test('SEARCH-01-9 값이 없는 책이 빠져 9권만 와도 9권과 총 건수가 그대로 보인다', async ({
+test('APP-01-2 표지, 저자, 책 소개, 가격이 없는 책이 섞여 있어도 마지막이 아닌 페이지에 10권이 모두 보인다', async ({
+  page,
+}) => {
+  const missing: Partial<Book>[] = [
+    { thumbnail: null },
+    { authors: [] },
+    { contents: null },
+    { price: null, salePrice: -1 },
+    { thumbnail: null, authors: [], contents: null, price: null, salePrice: -1 },
+  ]
+  await mockBookList(page, (request) => {
+    const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
+    return {
+      ...rest,
+      books: books.map((book, index) => ({ ...book, ...missing[index] })),
+    }
+  })
+  await page.goto('/')
+  await search(page, '하루키')
+
+  await expect(getBooks(page).getByRole('heading', { level: 2 })).toHaveText(
+    Array.from({ length: 10 }, (_, index) => `하루키 ${index + 1}권`),
+  )
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expectCurrentPage(page, 1)
+  await expect(getPageButton(page, '3페이지')).toBeVisible()
+  await expect(getBooks(page).nth(1)).toContainText('저자 정보 없음')
+  await expect(getBooks(page).nth(3)).toContainText('가격 정보 없음')
+  await expect(getBooks(page).nth(4)).toContainText('저자 정보 없음')
+  await expect(getBooks(page).nth(4)).toContainText('가격 정보 없음')
+})
+
+test('SEARCH-01-10 제목이나 출판사, 구매 링크가 없는 책이 빠져 9권만 와도 9권과 총 건수가 그대로 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => {
@@ -678,27 +711,23 @@ test('SEARCH-18-11 다시 불러오다 실패한 결과로 돌아와도 책, 총
   await expect(getPagination(page)).toBeVisible()
 })
 
-test('768px보다 좁으면 검색창이 상세검색 버튼을 뺀 목록의 폭을 채우고, 768px부터는 480px이다', async ({
-  page,
-}) => {
-  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
-  await page.goto('/?query=하루키')
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
+for (const width of [767, 768, 1440]) {
+  test(`화면 폭 ${width}px에서 검색창이 상세검색 버튼을 뺀 목록의 폭을 채운다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키')
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
 
-  const readWidths = async () => ({
-    searchBar: (await page.getByRole('search').boundingBox())?.width,
-    detailButton: (await getDetailButton(page).boundingBox())?.width ?? 0,
-    bookList: (await getBookList(page).boundingBox())?.width,
+    const readWidth = async (locator: Locator) =>
+      (await locator.boundingBox())?.width ?? 0
+    const searchBar = await readWidth(page.getByRole('search'))
+    const detailButton = await readWidth(getDetailButton(page))
+    // 검색창과 버튼 사이는 16px이다.
+    expect(searchBar + 16 + detailButton).toBe(await readWidth(getBookList(page)))
   })
-
-  await page.setViewportSize({ width: 767, height: 800 })
-  const narrow = await readWidths()
-  // 검색창과 버튼 사이는 16px이다.
-  expect((narrow.searchBar ?? 0) + 16 + narrow.detailButton).toBe(narrow.bookList)
-
-  await page.setViewportSize({ width: 768, height: 800 })
-  expect((await readWidths()).searchBar).toBe(480)
-})
+}
 
 test('SEARCH-03-1 2페이지를 누르면 11번째 책부터 보이고 맨 위로 올라간다', async ({
   page,

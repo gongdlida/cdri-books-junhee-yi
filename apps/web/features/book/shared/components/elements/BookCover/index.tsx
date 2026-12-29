@@ -3,10 +3,12 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { coverVariants } from '@/features/book/shared/components/elements/BookCover/bookCover.variants'
+import { DefaultCover } from '@/features/book/shared/components/elements/DefaultCover'
 import { OriginalCover } from '@/features/book/shared/components/elements/OriginalCover'
 
 interface BookCoverProps {
-  thumbnail: string
+  /** 표지가 없는 책이면 null이다 */
+  thumbnail: string | null
   originalCover: string | null
   isLarge: boolean
   /** 표지 위에 겹쳐 놓을 것 */
@@ -23,8 +25,9 @@ export const BookCover = ({
 
   return (
     <div className={coverVariants({ isLarge })}>
-      {isBroken ? (
-        <div className='size-full bg-secondary' />
+      {/* next/image는 주소가 없으면 오류를 낸다. */}
+      {thumbnail === null || isBroken ? (
+        <DefaultCover />
       ) : (
         <Image
           src={thumbnail}

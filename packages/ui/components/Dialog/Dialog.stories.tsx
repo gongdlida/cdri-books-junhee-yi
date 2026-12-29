@@ -34,3 +34,8 @@ type Story = StoryObj<typeof meta>
 export const Closed: Story = { name: '닫힘' }
 
 export const Open: Story = { name: '열림', args: { open: true } }
+
+export const CancelLabel: Story = {
+  name: '왼쪽 버튼의 이름',
+  args: { open: true, cancelLabel: '유지' },
+}

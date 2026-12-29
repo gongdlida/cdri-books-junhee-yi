@@ -18,7 +18,7 @@ import {
   titleVariants,
 } from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
 import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
-import { formatPrice, getSalePrice } from '@/features/book/shared/transform'
+import { getPrices } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookItemProps {
@@ -44,9 +44,9 @@ const markStuck = (actions: HTMLDivElement) => {
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const itemRef = useRef<HTMLLIElement>(null)
-  const { thumbnail, originalCover, title, authors, publisher, contents, price, url } =
-    book
-  const salePrice = getSalePrice(book)
+  const { thumbnail, originalCover, title, authors, publisher, contents, url } = book
+  // 가격이 없는 책인지는 여기서만 판단한다. 금액과 버튼의 이름이 함께 따른다. (COMMON-18)
+  const prices = getPrices(book)
 
   const handleToggle = () => {
     const item = itemRef.current
@@ -85,26 +85,26 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           <div className={headingVariants({ isExpanded })}>
             <h2 className={titleVariants({ isExpanded })}>{title}</h2>
             {/* 세로까지 숨기는 truncate를 쓰면 쉼표와 g의 아래쪽이 잘린다. */}
-            <p className={creditVariants({ isExpanded })}>{authors.join(', ')}</p>
+            <p className={creditVariants({ isExpanded })}>
+              {authors.length > 0 ? authors.join(', ') : '저자 정보 없음'}
+            </p>
             <p className={creditVariants({ isExpanded })}>{publisher}</p>
           </div>
           {isExpanded ? (
             <div className='flex flex-col gap-18'>
               <h3 className='text-body-sm-bold'>책 소개</h3>
               <p className='text-body-xs-regular leading-16 wrap-anywhere break-keep'>
-                {contents}
+                {contents ?? '책 소개가 없습니다.'}
               </p>
             </div>
           ) : (
-            <p className='text-title-sm-bold whitespace-nowrap'>
-              {formatPrice(salePrice ?? price)}
-            </p>
+            <BookPrices prices={prices} isExpanded={false} />
           )}
         </div>
       </div>
       {isExpanded && (
-        <div className='md:col-start-2 md:row-start-2'>
-          <BookPrices price={price} salePrice={salePrice} />
+        <div className='flex justify-end md:col-start-2 md:row-start-2'>
+          <BookPrices prices={prices} isExpanded />
         </div>
       )}
       {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 요소를 두고 자리만 바꾼다. */}
@@ -114,7 +114,7 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           target='_blank'
           className={buttonVariants({ className: buyLinkVariants({ isExpanded }) })}
         >
-          구매하기
+          {prices ? '구매하기' : '판매처 확인'}
         </a>
         <Button
           variant='secondary'

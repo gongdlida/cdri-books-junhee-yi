@@ -7,7 +7,7 @@ import { Button } from '../Button/Button'
 
 interface PopoverProps extends Pick<
   ComponentProps<typeof BasePopover.Positioner>,
-  'sideOffset' | 'collisionPadding'
+  'align' | 'sideOffset' | 'collisionPadding'
 > {
   /** 화면에 보이지 않고 화면 낭독기만 읽는 팝업의 이름 */
   'aria-label': string
@@ -29,6 +29,7 @@ export const Popover = ({
   onOpenChange,
   trigger,
   initialFocus,
+  align,
   sideOffset,
   collisionPadding,
   className,
@@ -39,6 +40,7 @@ export const Popover = ({
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner
+          align={align}
           sideOffset={sideOffset}
           collisionPadding={collisionPadding}
           // 화면이 낮아도 버튼 위로 올라가지 않는다. 넘친 부분은 스크롤해서 본다.

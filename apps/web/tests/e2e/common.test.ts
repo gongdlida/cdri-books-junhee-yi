@@ -19,6 +19,7 @@ import {
   getBook,
   getBookList,
   getBooks,
+  getDetailButton,
   getEmptyText,
   getFailedText,
   getPageButton,
@@ -39,7 +40,7 @@ const getLogo = (page: Page) => page.getByRole('link', { name: 'CERTICOS BOOKS' 
 const getResetDialog = (page: Page) =>
   page.getByRole('dialog', { name: '검색을 초기화할까요?' })
 
-const getDialogButton = (page: Page, name: '취소' | '초기화') =>
+const getDialogButton = (page: Page, name: '유지' | '초기화') =>
   getResetDialog(page).getByRole('button', { name })
 
 /** 로고를 누르고, 묻는 다이얼로그에서 초기화를 누른다. */
@@ -310,34 +311,90 @@ test('COMMON-02-7 검색한 뒤 내가 찜한 책에서 로고를 누르고 초�
   await expect(getFavoritesTitle(page)).toBeVisible()
 })
 
-for (const { name, cancel } of [
-  { name: '취소', cancel: (page: Page) => getDialogButton(page, '취소').click() },
-  { name: 'Esc', cancel: (page: Page) => page.keyboard.press('Escape') },
-  { name: '다이얼로그의 바깥', cancel: (page: Page) => page.mouse.click(5, 5) },
+/** 검색 결과의 2페이지에서 로고를 누르고 다이얼로그를 닫으면, 화면과 방문 기록이 그대로이고 다시 검색하지 않는지 확인한다. */
+const expectSearchResultKept = async (
+  page: Page,
+  closeDialog: (page: Page) => Promise<void>,
+) => {
+  const requests = await mockBookList(page, (request) =>
+    createBooks({ ...request, totalCount: 21 }),
+  )
+  await page.goto('/favorites')
+  await page.goto('/?query=하루키&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  const address = page.url()
+
+  await getLogo(page).click()
+  await expect(getResetDialog(page)).toBeVisible()
+  await closeDialog(page)
+  await expect(getResetDialog(page)).toBeHidden()
+  await expect(getLogo(page)).toBeFocused()
+  await expect(page).toHaveURL(address)
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+  expect(requests).toEqual([{ query: '하루키', page: 2 }])
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+}
+
+test('COMMON-02-11 2페이지에서 내가 찜한 책에 갔다가 로고를 누르고 유지를 누르면 2페이지가 보이고, 뒤로 가면 내가 찜한 책이 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/?query=하루키&page=2')
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  const address = page.url()
+  await getMenu(page, '내가 찜한 책').click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+
+  await getLogo(page).click()
+  await getDialogButton(page, '유지').click()
+  await expect(getResetDialog(page)).toBeHidden()
+  await expect(page).toHaveURL(address)
+  await expect(getBook(page, '하루키 11권')).toBeVisible()
+  await expect(getSearchInput(page)).toHaveValue('하루키')
+  await expectCurrentPage(page, 2)
+
+  await page.goBack()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+})
+
+test('COMMON-02-12 검색 결과에서 로고를 누르고 유지를 누르면 보던 화면이 그대로 보이고, 뒤로 한 번이면 이전 화면이 보인다', async ({
+  page,
+}) => {
+  await expectSearchResultKept(page, () => getDialogButton(page, '유지').click())
+})
+
+for (const { name, close } of [
+  { name: 'Esc', close: (page: Page) => page.keyboard.press('Escape') },
+  { name: '다이얼로그의 바깥', close: (page: Page) => page.mouse.click(5, 5) },
 ]) {
-  test(`COMMON-02-8 ${name}을(를) 누르면 보던 화면이 그대로 보이고 키보드 위치가 로고로 돌아간다`, async ({
+  test(`COMMON-02-13 검색 결과에서 ${name}을(를) 눌러 닫으면 보던 화면이 그대로 보이고 키보드 위치가 로고로 돌아간다`, async ({
     page,
   }) => {
-    const requests = await mockBookList(page, (request) =>
-      createBooks({ ...request, totalCount: 21 }),
-    )
-    await page.goto('/favorites')
+    await expectSearchResultKept(page, close)
+  })
+
+  test(`COMMON-02-13 내가 찜한 책에서 ${name}을(를) 눌러 닫으면 보던 화면이 그대로 보이고 키보드 위치가 로고로 돌아간다`, async ({
+    page,
+  }) => {
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
     await page.goto('/?query=하루키&page=2')
     await expect(getBook(page, '하루키 11권')).toBeVisible()
-    const address = page.url()
+    await getMenu(page, '내가 찜한 책').click()
+    await expect(getFavoritesTitle(page)).toBeVisible()
 
     await getLogo(page).click()
     await expect(getResetDialog(page)).toBeVisible()
-    await cancel(page)
+    await close(page)
     await expect(getResetDialog(page)).toBeHidden()
     await expect(getLogo(page)).toBeFocused()
-    await expect(page).toHaveURL(address)
-    await expect(getBook(page, '하루키 11권')).toBeVisible()
-    await expect(getSearchInput(page)).toHaveValue('하루키')
-    expect(requests).toEqual([{ query: '하루키', page: 2 }])
+    await expect(page).toHaveURL('/favorites')
+    await expect(getFavoritesTitle(page)).toBeVisible()
 
     await page.goBack()
-    await expect(getFavoritesTitle(page)).toBeVisible()
+    await expect(getBook(page, '하루키 11권')).toBeVisible()
   })
 }
 
@@ -417,6 +474,21 @@ test('COMMON-15-1 두 페이지의 탭 제목이 서로 다르고 페이지 이�
   await expect(page).toHaveTitle('도서 검색 | CERTICOS BOOKS')
   await getMenu(page, '내가 찜한 책').click()
   await expect(page).toHaveTitle('내가 찜한 책 | CERTICOS BOOKS')
+})
+
+// 탭 아이콘은 화면에 없어 역할이나 글자로 찾을 수 없다. 처음 받은 HTML에서 읽는다.
+test('COMMON-15-2 두 페이지의 탭에 아이콘이 있고, 아이콘을 불러올 때 오류가 나지 않는다', async ({
+  request,
+}) => {
+  for (const address of ['/', '/favorites']) {
+    const html = await (await request.get(address)).text()
+    const iconAddress = /<link rel="icon" href="([^"]+)"/.exec(html)?.[1]
+    if (!iconAddress) throw new Error('탭 아이콘이 없습니다.')
+
+    const icon = await request.get(iconAddress)
+    expect(icon.ok()).toBe(true)
+    expect(icon.headers()['content-type']).toMatch(/^image\//)
+  }
 })
 
 test('COMMON-16-1 없는 주소로 접속하면 안내가 보이고, 버튼을 누르면 도서 검색으로 이동한다', async ({
@@ -541,7 +613,7 @@ test('APP-07-1 마우스 없이 검색, 상세보기, 찜하기, 구매하기, �
   await expect(getBook(page, '하루키 11권')).toBeVisible()
 })
 
-test('APP-07-1 마우스 없이 로고로 검색을 초기화하거나 취소할 수 있다', async ({
+test('APP-07-1 마우스 없이 로고로 검색을 초기화하거나 유지할 수 있다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
@@ -550,14 +622,14 @@ test('APP-07-1 마우스 없이 로고로 검색을 초기화하거나 취소할
 
   await tabTo(page, getLogo(page))
   await page.keyboard.press('Enter')
-  await expect(getDialogButton(page, '취소')).toBeFocused()
+  await expect(getDialogButton(page, '유지')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(getResetDialog(page)).toBeHidden()
   await expect(getLogo(page)).toBeFocused()
   await expect(getBook(page, '하루키 1권')).toBeVisible()
 
   await page.keyboard.press('Enter')
-  await expect(getDialogButton(page, '취소')).toBeFocused()
+  await expect(getDialogButton(page, '유지')).toBeFocused()
   await tabTo(page, getDialogButton(page, '초기화'))
   await page.keyboard.press('Enter')
   await expectInitialScreen(page)
@@ -628,24 +700,46 @@ test.describe('화면 폭 320px', () => {
   })
 })
 
-test.describe('화면 폭 1920px', () => {
-  test.use({ viewport: { width: 1920, height: 1080 } })
-
-  test('APP-05-2 헤더는 1200px, 검색창과 목록은 960px을 넘지 않는다', async ({
+for (const width of [1440, 1920]) {
+  test(`APP-05-3 화면 폭 ${width}px에서 검색창과 목록은 960px을 넘지 않고, 로고와 메뉴는 목록의 양 끝에 맞는다`, async ({
     page,
   }) => {
+    const expectHeaderAligned = async (list: Locator) => {
+      const { x: left, width: listWidth } = await readBox(list)
+      expect(listWidth).toBe(960)
+      expect((await readBox(getLogo(page))).x).toBeCloseTo(left, 0)
+      const menu = await readBox(getMenu(page, '내가 찜한 책'))
+      expect(menu.x + menu.width).toBeCloseTo(left + listWidth, 0)
+    }
+
+    await page.setViewportSize({ width, height: 1080 })
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키')
+    await expect(getBooks(page)).toHaveCount(10)
+    expect((await readBox(page.getByRole('search'))).width).toBeLessThanOrEqual(960)
+    await expectHeaderAligned(getBookList(page))
+
+    const heart = getBooks(page).first().getByRole('button', { name: '찜하기' })
+    await heart.click()
+    await expectFavorite(heart, true)
+    await getMenu(page, '내가 찜한 책').click()
+    await expect(getFavoritesTitle(page)).toBeVisible()
+    await expectHeaderAligned(page.getByRole('list', { name: '찜한 책' }))
+  })
+
+  test(`APP-05-4 화면 폭 ${width}px에서 상세검색의 오른쪽 끝이 목록의 오른쪽 끝과 같다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1080 })
     await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
     await page.goto('/?query=하루키')
     await expect(getBooks(page)).toHaveCount(10)
 
-    expect((await readBox(page.getByRole('banner'))).width).toBe(1200)
-    const menu = await readBox(page.getByRole('navigation', { name: '메뉴' }))
-    expect(menu.x + menu.width / 2).toBeCloseTo(1920 / 2, 0)
-
-    expect((await readBox(page.getByRole('search'))).width).toBeLessThanOrEqual(960)
-    expect((await readBox(getBookList(page))).width).toBe(960)
+    const button = await readBox(getDetailButton(page))
+    const list = await readBox(getBookList(page))
+    expect(button.x + button.width).toBeCloseTo(list.x + list.width, 0)
   })
-})
+}
 
 test('APP-06-1 767px이면 모바일 배치로, 768px이면 데스크톱 배치로 보인다', async ({
   page,
@@ -661,4 +755,8 @@ test('APP-06-1 767px이면 모바일 배치로, 768px이면 데스크톱 배치�
   expect(await isMenuBelowLogo()).toBe(true)
   await page.setViewportSize({ width: 768, height: 800 })
   expect(await isMenuBelowLogo()).toBe(false)
+
+  const logo = await readBox(getLogo(page))
+  const menu = await readBox(getMenu(page, '도서 검색'))
+  expect(menu.x).toBeGreaterThan(logo.x + logo.width)
 })

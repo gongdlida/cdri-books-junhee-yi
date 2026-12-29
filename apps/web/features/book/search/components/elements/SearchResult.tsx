@@ -1,5 +1,6 @@
 import { BookListSkeleton } from '@/features/book/search/components/elements/BookListSkeleton'
 import { SearchError } from '@/features/book/search/components/elements/SearchError'
+import { SearchLabel } from '@/features/book/search/components/elements/SearchLabel'
 import { EMPTY_MESSAGE, RESULT_LABEL } from '@/features/book/search/constant'
 import { useBookListQuery } from '@/features/book/search/hooks/queries'
 import { BookCount } from '@/features/book/shared/components/elements/BookCount'
@@ -45,10 +46,11 @@ export const SearchResult = ({
     onPageCorrect,
   })
 
+  // 감싸는 요소를 두면 안의 빈 화면과 안내가 본문의 남은 영역을 채우지 못한다. (APP-09)
   return (
-    <div>
+    <>
       <BookCount
-        label={RESULT_LABEL}
+        label={<SearchLabel query={condition.query} target={condition.target} />}
         loadingText={isCountLoading ? '검색 중…' : undefined}
         isFailed={isFailed}
         totalCount={totalCount}
@@ -75,6 +77,6 @@ export const SearchResult = ({
           onPageChange={onPageChange}
         />
       )}
-    </div>
+    </>
   )
 }

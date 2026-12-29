@@ -3,9 +3,12 @@ import type { Favorite } from '@/features/book/shared/service'
 import { formatNumber } from '@/features/common/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
 
-/** 할인가가 없는 책이면 null이다. (D-02) */
-export const getSalePrice = ({ price, salePrice }: Pick<Book, 'price' | 'salePrice'>) =>
-  salePrice !== null && salePrice > 0 && salePrice < price ? salePrice : null
+/** 가격이 없는 책이면 null을 준다. 할인가가 없으면 그 안의 salePrice가 null이다. (COMMON-18, D-02) */
+export const getPrices = ({ price, salePrice }: Pick<Book, 'price' | 'salePrice'>) => {
+  if (price === null) return null
+  const hasSalePrice = salePrice !== null && salePrice > 0 && salePrice < price
+  return { price, salePrice: hasSalePrice ? salePrice : null }
+}
 
 export const formatPrice = (price: number) => `${formatNumber(price)}원`
 
