@@ -394,7 +394,8 @@ test('SEARCH-14-6 화면 폭 320px에서 긴 검색어로 상세 검색하면 �
   ]) {
     const box = await readBox(piece)
     expect(box).toMatchObject({ y, height: 16 })
-    expect(box.x).toBeGreaterThanOrEqual(right)
+    // 브라우저에 따라 1px보다 작은 차이가 난다.
+    expect(box.x).toBeGreaterThan(right - 1)
     right = box.x + box.width
     expect(await piece.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
       piece === query,

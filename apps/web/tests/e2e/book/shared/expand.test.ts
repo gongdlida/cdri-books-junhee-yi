@@ -154,7 +154,8 @@ for (const width of [390, 320]) {
     )
     await expectButtonsAtBottom(second)
     const [item, button] = [await readBox(first), await readBox(getExpandButton(first))]
-    expect(item.y + item.height).toBeCloseTo(300, 0)
+    // 브라우저에 따라 스크롤한 자리가 1px보다 작게 다르다.
+    expect(Math.abs(item.y + item.height - 300)).toBeLessThan(1)
     expect(button.y + button.height).toBeLessThan(300)
 
     // 둘째 책도 지나면 아무 버튼도 따라오지 않는다.
