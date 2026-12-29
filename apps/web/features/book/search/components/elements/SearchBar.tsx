@@ -3,10 +3,11 @@ import { Input } from '@repo/ui/input'
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps, RefObject } from 'react'
 
-import { SearchHistory } from '@/features/book/search/components/elements/SearchHistory'
 import { useRemoveSearchKeywordMutation } from '@/features/book/search/hooks/mutations'
 import { useSearchHistoryQuery } from '@/features/book/search/hooks/queries'
 import { useDismiss } from '@/features/book/search/hooks/useDismiss'
+
+import { SearchHistory } from './SearchHistory'
 
 interface SearchBarProps {
   inputRef: RefObject<HTMLInputElement | null>

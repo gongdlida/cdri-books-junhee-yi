@@ -3,9 +3,6 @@
 import { useRef } from 'react'
 import type { ComponentProps } from 'react'
 
-import { DetailSearch } from '@/features/book/search/components/elements/DetailSearch'
-import { SearchBar } from '@/features/book/search/components/elements/SearchBar'
-import { SearchResult } from '@/features/book/search/components/elements/SearchResult'
 import { EMPTY_MESSAGE, RESULT_LABEL } from '@/features/book/search/constant'
 import { useAddSearchKeywordMutation } from '@/features/book/search/hooks/mutations'
 import { useRefreshBookListQuery } from '@/features/book/search/hooks/queries'
@@ -17,6 +14,10 @@ import type {
   BookListRequest,
   SearchTarget,
 } from '@/server/book/search/book-list/contract'
+
+import { DetailSearch } from './DetailSearch'
+import { SearchBar } from './SearchBar'
+import { SearchResult } from './SearchResult'
 
 export const SearchContent = () => {
   const searchInputRef = useRef<HTMLInputElement>(null)
