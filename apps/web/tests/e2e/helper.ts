@@ -26,7 +26,6 @@ export const watchText = async (page: Page, text: string) => {
   return async () => (await missed.jsonValue()).value
 }
 
-/** 요소의 자리와 크기를 읽는다. */
 export const readBox = async (locator: Locator) => {
   const box = await locator.boundingBox()
   if (!box) throw new Error('화면에 보이지 않습니다.')
