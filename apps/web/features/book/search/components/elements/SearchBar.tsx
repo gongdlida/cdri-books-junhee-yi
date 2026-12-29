@@ -6,16 +6,21 @@ import type { ComponentProps, RefObject } from 'react'
 import { useRemoveSearchKeywordMutation } from '@/features/book/search/hooks/mutations'
 import { useSearchHistoryQuery } from '@/features/book/search/hooks/queries'
 import { useDismiss } from '@/features/book/search/hooks/useDismiss'
+import type { SearchTarget } from '@/server/book/search/book-list/contract'
 
 import { SearchHistory } from './SearchHistory'
 
 interface SearchBarProps {
   inputRef: RefObject<HTMLInputElement | null>
+  /** 지금 결과의 검색어. 검색 전에는 비어 있다 */
   query: string
+  /** 상세 검색이면 있다 */
+  target?: SearchTarget
+  /** 빈 검색어도 알린다 */
   onSearch: (query: string) => void
 }
 
-export const SearchBar = ({ inputRef, query, onSearch }: SearchBarProps) => {
+export const SearchBar = ({ inputRef, query, target, onSearch }: SearchBarProps) => {
   const formRef = useRef<HTMLFormElement>(null)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const { keywords } = useSearchHistoryQuery()
@@ -25,8 +30,8 @@ export const SearchBar = ({ inputRef, query, onSearch }: SearchBarProps) => {
 
   // key로 새로 만들면 검색할 때마다 입력창의 포커스가 풀린다. 주소가 바뀌면 글자만 맞춘다.
   useEffect(() => {
-    if (inputRef.current) inputRef.current.value = query
-  }, [inputRef, query])
+    if (inputRef.current) inputRef.current.value = target ? '' : query
+  }, [inputRef, query, target])
 
   const search = (nextQuery: string) => {
     setIsHistoryOpen(false)
@@ -36,7 +41,9 @@ export const SearchBar = ({ inputRef, query, onSearch }: SearchBarProps) => {
   const handleSubmit: ComponentProps<'form'>['onSubmit'] = (event) => {
     event.preventDefault()
     const nextQuery = inputRef.current?.value.trim() ?? ''
-    if (nextQuery !== '') search(nextQuery)
+    // 검색 전 화면에서는 열린 기록까지 그대로 둔다. (SEARCH-02)
+    if (nextQuery === '' && query === '') return
+    search(nextQuery)
   }
 
   const handleSelect = (keyword: string) => {
@@ -56,7 +63,7 @@ export const SearchBar = ({ inputRef, query, onSearch }: SearchBarProps) => {
         ref={inputRef}
         aria-label='검색어'
         placeholder='검색어를 입력하세요'
-        defaultValue={query}
+        defaultValue={target ? '' : query}
         // 검색하고 나면 입력창에 머문 채 목록만 닫힌다. 다시 누르면 열리게 두 이벤트를 모두 듣는다.
         onFocus={() => setIsHistoryOpen(true)}
         onClick={() => setIsHistoryOpen(true)}
