@@ -381,7 +381,6 @@ const readBookBoxes = async (page: Page) => {
   )
 }
 
-/** 스켈레톤의 줄마다 막대의 색과 자리를 읽는다. */
 const readSkeletonBars = (page: Page) =>
   getSkeletonRows(page).evaluateAll((rows) =>
     rows.map((row) =>
