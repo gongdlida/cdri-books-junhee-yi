@@ -1,11 +1,21 @@
 import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-import { createBooks, mockBookList } from '@/tests/e2e/book-list-api'
-import { TOAST_BLACK, WHITE } from '@/tests/e2e/color'
-import { slowDownSaving } from '@/tests/e2e/favorite-storage'
-import { expectFavorite, getBooks, getToast } from '@/tests/e2e/screen'
+import {
+  createBooks,
+  expectFavorite,
+  getBooks,
+  getHeart,
+  mockBookList,
+  slowDownSaving,
+} from '@/tests/e2e/book/helper'
+import { readBox, toRgb, WHITE } from '@/tests/e2e/helper'
+
+const getToast = (page: Page) =>
+  page.getByRole('region', { name: '알림' }).getByRole('dialog')
+
+const TOAST_BLACK = toRgb('#222222')
 
 const RETRY_FAILED = '지금은 찜을 저장할 수 없어요'
 
@@ -22,11 +32,6 @@ const openBooks = async (page: Page, first: Partial<Book> = {}) => {
   await expect(getBooks(page)).toHaveCount(10)
 }
 
-const getHeart = (page: Page, order: number) =>
-  getBooks(page)
-    .nth(order - 1)
-    .getByRole('button', { name: '찜하기' })
-
 const openFavorites = async (page: Page) => {
   await page.getByRole('link', { name: '내가 찜한 책' }).click()
   await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
@@ -37,12 +42,6 @@ const getFavoriteBooks = (page: Page) =>
 
 const getToastRetry = (page: Page) =>
   getToast(page).getByRole('button', { name: '다시 시도' })
-
-const readBox = async (locator: Locator) => {
-  const box = await locator.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
 
 test('COMMON-10-2 찜하지 못하면 빈 하트로 돌아가고 책 제목이 있는 토스트가 보인다', async ({
   page,

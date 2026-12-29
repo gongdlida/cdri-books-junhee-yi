@@ -2,22 +2,26 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-import { createBooks, createBrokenReply, mockBookList } from '@/tests/e2e/book-list-api'
-import { FAVORITE_EMPTY, FAVORITE_RED, paintOnWhite, WHITE } from '@/tests/e2e/color'
 import {
   breakReading,
-  slowDownOpening,
-  slowDownSaving,
-} from '@/tests/e2e/favorite-storage'
-import {
+  createBooks,
+  createBrokenReply,
   expectFavorite,
   expectHistory,
   getBook,
   getBooks,
+  getHeart,
   getPageButton,
-  getRetryButton,
+  mockBookList,
+  openSearch,
   search,
-} from '@/tests/e2e/screen'
+  slowDownOpening,
+  slowDownSaving,
+} from '@/tests/e2e/book/helper'
+import { getRetryButton, paintOnWhite, readBox, toRgb, WHITE } from '@/tests/e2e/helper'
+
+const FAVORITE_RED = toRgb('#e84118')
+const FAVORITE_EMPTY = 'rgb(34 34 34 / 45%)'
 
 /** 앞에서부터 책의 값을 바꾼 검색 결과를 준비한다. 책의 id는 `하루키-1`부터다. */
 const mockBooks = (page: Page, changed: Partial<Book>[] = []) =>
@@ -28,16 +32,6 @@ const mockBooks = (page: Page, changed: Partial<Book>[] = []) =>
       books: books.map((book, index) => ({ ...book, ...changed[index] })),
     }
   })
-
-const openBooks = async (page: Page) => {
-  await page.goto('/?query=하루키')
-  await expect(getBooks(page)).toHaveCount(10)
-}
-
-const getHeart = (page: Page, order: number) =>
-  getBooks(page)
-    .nth(order - 1)
-    .getByRole('button', { name: '찜하기' })
 
 const getHearts = (page: Page) => getBooks(page).getByRole('button', { name: '찜하기' })
 
@@ -65,7 +59,7 @@ const waitForSaves = (page: Page, count: number) => page.waitForTimeout(300 * co
 
 test('하트를 누르면 찜하고 다시 누르면 해제한다. 새로고침해도 같다', async ({ page }) => {
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   await expectFavorites(page, [])
 
   await getHeart(page, 1).click()
@@ -96,7 +90,7 @@ for (const { count, expected } of [
   }) => {
     await slowDownSaving(page)
     await mockBooks(page)
-    await openBooks(page)
+    await openSearch(page)
     const heart = getHeart(page, 1)
     const readStates = await watchHeart(heart)
 
@@ -119,7 +113,7 @@ test('먼저 누른 것만 저장하지 못하면 뒤에 누른 상태가 그대
 }) => {
   await slowDownSaving(page, [{ method: 'put', bookKey: '하루키-1' }])
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   const heart = getHeart(page, 1)
   const readStates = await watchHeart(heart)
 
@@ -139,7 +133,7 @@ test('찜하지 못하면 그 책만 빈 하트로 돌아가고, 그 사이에 �
 }) => {
   await slowDownSaving(page, [{ method: 'put', bookKey: '하루키-1' }])
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   const readFailed = await watchHeart(getHeart(page, 1))
   const readSaved = await watchHeart(getHeart(page, 2))
 
@@ -157,7 +151,7 @@ test('찜하지 못하면 그 책만 빈 하트로 돌아가고, 그 사이에 �
 test('찜을 해제하지 못하면 채워진 하트로 돌아간다', async ({ page }) => {
   await slowDownSaving(page, [{ method: 'delete', bookKey: '하루키-1' }])
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   await getHeart(page, 1).click()
   await waitForSaves(page, 1)
 
@@ -179,7 +173,7 @@ test('COMMON-10-9 ISBN이 없는 책도 찜할 수 있고, 다른 책의 하트�
     page,
     urls.map((url) => ({ id: url, url })),
   )
-  await openBooks(page)
+  await openSearch(page)
 
   await getHeart(page, 1).click()
   await expectFavorites(page, [1])
@@ -191,7 +185,7 @@ test('COMMON-10-11 표지를 불러오지 못한 책에도 하트가 보이고, 
   page,
 }) => {
   await mockBooks(page, [{ thumbnail: '/no-such-cover.png' }])
-  await openBooks(page)
+  await openSearch(page)
   const book = getBooks(page).first()
   await expect(book.getByRole('presentation')).toHaveCount(0)
   await expect(getHeart(page, 1)).toBeVisible()
@@ -209,7 +203,7 @@ test('펼친 책의 원본 그림 위에도 하트가 있어 누를 수 있다',
   await mockBooks(page, [
     { originalCover: `data:image/svg+xml,${encodeURIComponent(svg)}` },
   ])
-  await openBooks(page)
+  await openSearch(page)
   const book = getBooks(page).first()
   await book.getByRole('button', { name: '상세보기' }).click()
   // 작은 그림과 그 위에 겹친 원본이다.
@@ -226,7 +220,7 @@ test('COMMON-12-1 두 탭에서 서로 다른 책을 찜하면 새로고침한 �
   const tabs = [page, other]
   for (const tab of tabs) {
     await mockBooks(tab)
-    await openBooks(tab)
+    await openSearch(tab)
     await expectFavorites(tab, [])
   }
 
@@ -245,7 +239,7 @@ test('COMMON-12-2 찜한 책인지 읽기 전에는 하트가 없고, 찜한 책
   page,
 }) => {
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   await getHeart(page, 1).click()
   await expectFavorite(getHeart(page, 1), true)
 
@@ -278,7 +272,7 @@ test('COMMON-12-3 저장소를 열지 못해 찜한 책인지 읽지 못해도 �
     }
   })
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   await expectFavorites(page, [])
 
   await getHeart(page, 1).click()
@@ -292,7 +286,7 @@ test('찜을 읽지 못한 채 하트를 눌러 저장하지 못하면 빈 하�
   await breakReading(page, Number.MAX_SAFE_INTEGER)
   await slowDownSaving(page, [{ method: 'put', bookKey: '하루키-1' }])
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   await expectFavorites(page, [])
 
   const readStates = await watchHeart(getHeart(page, 1))
@@ -306,7 +300,7 @@ test('찜을 읽지 못했어도 하트를 눌러 저장되면 전에 찜한 책
   page,
 }) => {
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   await getHeart(page, 2).click()
   await expectFavorites(page, [2])
 
@@ -364,7 +358,7 @@ test('예상하지 못한 오류 화면에서 다시 시도해도 찜한 책은 
       ? createBrokenReply()
       : createBooks({ query: '하루키', page: request.page, totalCount: 10 }),
   )
-  await openBooks(page)
+  await openSearch(page)
   await getHeart(page, 1).click()
   await expectFavorites(page, [1])
 
@@ -379,7 +373,7 @@ test('키보드로 찜하고 해제할 수 있고, 하트를 선택한 자리가
   page,
 }) => {
   await mockBooks(page)
-  await openBooks(page)
+  await openSearch(page)
   const heart = getHeart(page, 1)
   await heart.focus()
 
@@ -390,12 +384,6 @@ test('키보드로 찜하고 해제할 수 있고, 하트를 선택한 자리가
   await expectFavorite(heart, false)
   await expect(heart).toBeFocused()
 })
-
-const readBox = async (locator: Locator) => {
-  const box = await locator.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
 
 /** 하트 그림의 크기, 안쪽과 테두리의 색, 표지의 위와 오른쪽 끝에서 떨어진 거리를 읽는다. */
 const readHeart = async (page: Page) => {
@@ -424,7 +412,7 @@ for (const width of [1440, 390, 320]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await mockBooks(page)
-    await openBooks(page)
+    await openSearch(page)
     const empty = await paintOnWhite(page, FAVORITE_EMPTY)
     const filled = await paintOnWhite(page, FAVORITE_RED)
     const small = { size: [18, 18], top: 2, right: 2, stroke: WHITE }

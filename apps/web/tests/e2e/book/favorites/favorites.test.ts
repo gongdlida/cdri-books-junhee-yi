@@ -2,25 +2,24 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-import { createBooks, mockBookList } from '@/tests/e2e/book-list-api'
-import { expectDefaultCover } from '@/tests/e2e/cover'
 import {
   breakReading,
-  slowDownOpening,
-  slowDownSaving,
-} from '@/tests/e2e/favorite-storage'
-import {
-  expectAtTop,
+  createBooks,
   expectCurrentPage,
+  expectDefaultCover,
   expectFavorite,
-  getBackButton,
   getBook,
   getBooks,
   getPageButton,
   getPagination,
-  getRetryButton,
+  mockBookList,
+  openSearch,
+  slowDownOpening,
+  slowDownSaving,
   waitForMotion,
-} from '@/tests/e2e/screen'
+} from '@/tests/e2e/book/helper'
+import { expectAtTop, getBackButton, getRetryButton } from '@/tests/e2e/helper'
+import { getMenu } from '@/tests/e2e/shell/helper'
 
 /** 검색 결과는 21권이고, 책의 id는 `하루키-1`부터다. changed로 모든 책의 값을 바꾼다. */
 const mockBooks = (page: Page, readChanged: () => Partial<Book> = () => ({})) =>
@@ -29,20 +28,12 @@ const mockBooks = (page: Page, readChanged: () => Partial<Book> = () => ({})) =>
     return { ...rest, books: books.map((book) => ({ ...book, ...readChanged() })) }
   })
 
-const openSearch = async (page: Page) => {
-  await page.goto('/?query=하루키')
-  await expect(getBooks(page)).toHaveCount(10)
-}
-
 const getFavoriteList = (page: Page) => page.getByRole('list', { name: '찜한 책' })
 
 const getFavorites = (page: Page) => getFavoriteList(page).getByRole('listitem')
 
 const getFavorite = (page: Page, order: number) =>
   getFavorites(page).filter({ has: getBook(page, `하루키 ${order}권`) })
-
-const getMenu = (page: Page, name: string) =>
-  page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })
 
 const openFavorites = async (page: Page) => {
   await getMenu(page, '내가 찜한 책').click()
