@@ -39,6 +39,8 @@
   --background-color-primary: var(--blue);
   --background-color-secondary: var(--grey-100);
   --background-color-toast: var(--black);
+  --background-color-hover: var(--white);
+  --background-color-overlay: var(--black);
 
   /* 테두리색 */
   --border-color-default: var(--grey-300);
