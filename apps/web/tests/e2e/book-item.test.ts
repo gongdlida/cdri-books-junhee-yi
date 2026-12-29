@@ -104,6 +104,37 @@ test('COMMON-06-2 가격이 없는 책은 접었을 때와 펼쳤을 때 모두 
   await expect(getSellerLink(getBooks(page).nth(1))).toHaveCount(0)
 })
 
+for (const width of [1440, 768]) {
+  test(`COMMON-06-3 화면 폭 ${width}px에서 판매처 확인이 있는 책과 구매하기가 있는 책의 접힌 버튼 자리와 폭이 같다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page, NO_PRICE)
+    const [missing, priced] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+
+    const seller = await readBox(getSellerLink(missing))
+    const buy = await readBox(getBuyLink(priced))
+    expect([seller.x, seller.width]).toEqual([buy.x, buy.width])
+    expect(seller.width).toBeGreaterThanOrEqual(120)
+    const [missingDetail, pricedDetail] = [
+      await readBox(getDetailButton(missing)),
+      await readBox(getDetailButton(priced)),
+    ]
+    expect([missingDetail.x, missingDetail.width]).toEqual([
+      pricedDetail.x,
+      pricedDetail.width,
+    ])
+    expect(missingDetail.width).toBe(seller.width)
+    // 이름이 잘리지 않고 한 줄에 모두 보인다.
+    expect(seller.height).toBe(buy.height)
+    expect(
+      await getSellerLink(missing).evaluate(
+        (link) => link.scrollWidth <= link.clientWidth,
+      ),
+    ).toBe(true)
+  })
+}
+
 test('APP-04-1 금액에 천 단위 쉼표와 원을 붙인다', async ({ page }) => {
   await openBooks(page, { price: 12000, salePrice: null })
   await expect(
@@ -571,7 +602,7 @@ for (const width of [1440, 768, 390, 320]) {
     const longLink = await readBox(getBuyLink(long))
     const shortLink = await readBox(getBuyLink(short))
     expect([longLink.x, longLink.width]).toEqual([shortLink.x, shortLink.width])
-    expect(longLink.width).toBeGreaterThanOrEqual(115)
+    expect(longLink.width).toBeGreaterThanOrEqual(120)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width)
@@ -1066,7 +1097,7 @@ for (const width of [1440, 768, 390, 320]) {
     const book = getBooks(page).first()
     const buyBox = await readBox(getBuyLink(book))
     const detailBox = await readBox(getDetailButton(book))
-    expect(buyBox.width).toBeGreaterThanOrEqual(115)
+    expect(buyBox.width).toBeGreaterThanOrEqual(120)
     expect(detailBox).toMatchObject({ width: buyBox.width, y: buyBox.y, height: 48 })
     expect(detailBox.x).toBeCloseTo(buyBox.x + buyBox.width + 8)
 
