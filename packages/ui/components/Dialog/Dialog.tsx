@@ -9,6 +9,10 @@ interface DialogProps {
   onOpenChange: (open: boolean) => void
   /** 계속할지 묻는 문장 */
   message: string
+  /** 왼쪽 버튼의 이름 */
+  cancelLabel?: string
+  /** 왼쪽 버튼을 누르면 할 일. 바깥 누르기와 Esc에는 불리지 않는다. 다이얼로그는 스스로 닫힌다 */
+  onCancel?: () => void
   /** 계속하는 버튼의 이름 */
   confirmLabel: string
   /** 계속하는 버튼을 누르면 할 일. 다이얼로그는 스스로 닫힌다 */
@@ -17,11 +21,13 @@ interface DialogProps {
   className?: string
 }
 
-/** `취소`, 바깥 누르기, Esc로 닫힌다. 닫히면 열기 전에 선택한 자리로 돌아간다. */
+/** 두 버튼, 바깥 누르기, Esc로 닫힌다. 닫히면 열기 전에 선택한 자리로 돌아간다. */
 export const Dialog = ({
   open,
   onOpenChange,
   message,
+  cancelLabel = '취소',
+  onCancel,
   confirmLabel,
   onConfirm,
   className,
@@ -47,9 +53,10 @@ export const Dialog = ({
             <BaseDialog.Close
               ref={cancelRef}
               render={<Button variant='secondary' />}
+              onClick={onCancel}
               className='flex-1'
             >
-              취소
+              {cancelLabel}
             </BaseDialog.Close>
             <BaseDialog.Close render={<Button />} onClick={onConfirm} className='flex-1'>
               {confirmLabel}
