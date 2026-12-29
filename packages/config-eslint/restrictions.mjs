@@ -11,11 +11,11 @@ export const imports = {
       },
     ],
   },
-  parentPath: {
+  relativePath: {
     patterns: [
       {
-        regex: '^\\.\\.(/|$)',
-        message: '상위 폴더의 파일은 @/로 가져옵니다.',
+        regex: '^\\.\\.?(/|$)',
+        message: '상대경로 대신 @/로 가져옵니다.',
       },
     ],
   },
