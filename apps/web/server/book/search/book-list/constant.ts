@@ -1,6 +1,6 @@
 import 'server-only'
 
-import type { SearchTarget } from './contract'
+import type { SearchTarget } from '@/server/book/search/book-list/contract'
 
 export const PAGE_SIZE = 10
 

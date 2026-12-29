@@ -1,3 +1,5 @@
+import { BookListSkeleton } from '@/features/book/search/components/elements/BookListSkeleton'
+import { SearchError } from '@/features/book/search/components/elements/SearchError'
 import { EMPTY_MESSAGE, RESULT_LABEL } from '@/features/book/search/constant'
 import { useBookListQuery } from '@/features/book/search/hooks/queries'
 import { BookCount } from '@/features/book/shared/components/elements/BookCount'
@@ -6,9 +8,6 @@ import { BookPagination } from '@/features/book/shared/components/elements/BookP
 import { EmptyBooks } from '@/features/book/shared/components/elements/EmptyBooks'
 import { usePageCorrection } from '@/features/book/shared/hooks/usePageCorrection'
 import type { BookListRequest } from '@/server/book/search/book-list/contract'
-
-import { BookListSkeleton } from './BookListSkeleton'
-import { SearchError } from './SearchError'
 
 interface SearchResultProps {
   condition: BookListRequest

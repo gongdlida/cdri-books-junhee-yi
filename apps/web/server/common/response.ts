@@ -1,7 +1,7 @@
 import 'server-only'
 
-import type { ErrorCode, ErrorResponse } from './contract'
-import { convertToBffError } from './error'
+import type { ErrorCode, ErrorResponse } from '@/server/common/contract'
+import { convertToBffError } from '@/server/common/error'
 
 const MESSAGES: Record<ErrorCode, string> = {
   INVALID_REQUEST: '요청 값이 올바르지 않습니다.',

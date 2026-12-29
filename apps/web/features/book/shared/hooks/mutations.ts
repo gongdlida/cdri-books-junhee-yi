@@ -2,6 +2,7 @@ import { showToast } from '@repo/ui/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { GUEST_USER_ID, RETRY_FAILURE_MESSAGE } from '@/features/book/shared/constant'
+import { favoritesOptions } from '@/features/book/shared/hooks/queries'
 import { addFavorite, removeFavorite } from '@/features/book/shared/service'
 import type { Favorite } from '@/features/book/shared/service'
 import {
@@ -9,8 +10,6 @@ import {
   replaceFavorite,
 } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { favoritesOptions } from './queries'
 
 interface SaveFavoriteVariables {
   /** 찜하면 저장할 찜, 해제하면 null */

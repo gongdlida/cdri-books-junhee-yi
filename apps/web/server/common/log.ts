@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { convertToBffError } from './error'
+import { convertToBffError } from '@/server/common/error'
 
 /** 메시지를 먼저 뺀다. 여러 줄이면 메시지에도 `at`으로 시작하는 줄이 있을 수 있다. */
 const getCodeLocations = ({ stack = '', message }: Error) => {

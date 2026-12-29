@@ -4,9 +4,13 @@ import { createHttpClient, HttpError, ParseError, TimeoutError } from '@repo/htt
 
 import { BffError } from '@/server/common/error'
 import { logDropped } from '@/server/common/log'
-
-import { bookSchema, bookSearchSchema, droppedBookSchema, errorSchema } from './schema'
-import type { KakaoBook, KakaoBookSearch } from './schema'
+import {
+  bookSchema,
+  bookSearchSchema,
+  droppedBookSchema,
+  errorSchema,
+} from '@/server/upstream/kakao/schema'
+import type { KakaoBook, KakaoBookSearch } from '@/server/upstream/kakao/schema'
 
 type BookSearchParams = {
   query: string

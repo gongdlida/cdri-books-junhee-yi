@@ -1,4 +1,4 @@
-import { HeaderLinks } from './HeaderLinks'
+import { HeaderLinks } from '@/features/shell/components/elements/HeaderLinks'
 
 export const Header = () => {
   // 본문과 달리 양옆 여백을 포함한 폭이 최대 1200px이다. (D-16)

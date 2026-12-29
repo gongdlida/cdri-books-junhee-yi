@@ -7,7 +7,7 @@ import {
   createGate,
   createHtmlReply,
   mockBookList,
-} from './book-list-api'
+} from '@/tests/e2e/book-list-api'
 import {
   expectCurrentPage,
   expectSearchingOnScreen,
@@ -24,7 +24,7 @@ import {
   getSearchInput,
   search,
   watchText,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
 

@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
+import { searchHistoryOptions } from '@/features/book/search/hooks/queries'
 import { addSearchKeyword, removeSearchKeyword } from '@/features/book/search/service'
 import { GUEST_USER_ID } from '@/features/book/shared/constant'
-
-import { searchHistoryOptions } from './queries'
 
 export const useAddSearchKeywordMutation = () => {
   const queryClient = useQueryClient()

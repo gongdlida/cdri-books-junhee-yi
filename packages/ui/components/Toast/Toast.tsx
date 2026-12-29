@@ -2,6 +2,7 @@
 
 import { Toast } from '@base-ui/react/toast'
 
+import { cn } from '../../lib/cn'
 import { Button } from '../Button/Button'
 
 /** 늘 같은 id를 써서, 토스트가 있으면 하나 더 띄우지 않고 내용을 바꾼다. */
@@ -53,13 +54,17 @@ const ToastList = () => {
   ))
 }
 
+interface ToastRegionProps {
+  className?: string
+}
+
 /** 토스트가 뜨는 자리. 앱에 한 번만 둔다. */
-export const ToastRegion = () => {
+export const ToastRegion = ({ className }: ToastRegionProps) => {
   return (
     <Toast.Provider toastManager={toastManager}>
       <Toast.Viewport
         aria-label='알림'
-        className='fixed inset-x-16 bottom-24 mx-auto w-fit max-w-480'
+        className={cn('fixed inset-x-16 bottom-24 mx-auto w-fit max-w-480', className)}
       >
         <ToastList />
       </Toast.Viewport>

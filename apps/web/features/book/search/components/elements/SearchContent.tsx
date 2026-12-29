@@ -3,6 +3,9 @@
 import { useRef } from 'react'
 import type { ComponentProps } from 'react'
 
+import { DetailSearch } from '@/features/book/search/components/elements/DetailSearch'
+import { SearchBar } from '@/features/book/search/components/elements/SearchBar'
+import { SearchResult } from '@/features/book/search/components/elements/SearchResult'
 import { EMPTY_MESSAGE, RESULT_LABEL } from '@/features/book/search/constant'
 import { useAddSearchKeywordMutation } from '@/features/book/search/hooks/mutations'
 import { useRefreshBookListQuery } from '@/features/book/search/hooks/queries'
@@ -15,13 +18,9 @@ import type {
   SearchTarget,
 } from '@/server/book/search/book-list/contract'
 
-import { DetailSearch } from './DetailSearch'
-import { SearchBar } from './SearchBar'
-import { SearchResult } from './SearchResult'
-
 export const SearchContent = () => {
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const { condition, pageInAddress, moveTo, replaceWith } = useSearchAddress()
+  const { condition, pageInAddress, moveTo, replaceWith, reset } = useSearchAddress()
   const refreshBookList = useRefreshBookListQuery()
   const { mutate: addSearchKeyword } = useAddSearchKeywordMutation()
   const { query, target } = condition
@@ -36,6 +35,10 @@ export const SearchContent = () => {
   }
 
   const handleSearch = (nextQuery: string) => {
+    if (nextQuery === '') {
+      reset()
+      return
+    }
     // 저장이 끝나기를 기다리지 않는다. 저장이 느리거나 실패해도 검색은 진행한다. (SEARCH-05)
     addSearchKeyword(nextQuery)
     search({ query: nextQuery, page: 1 })
@@ -61,7 +64,8 @@ export const SearchContent = () => {
       >
         <SearchBar
           inputRef={searchInputRef}
-          query={target ? '' : query}
+          query={query}
+          target={target}
           onSearch={handleSearch}
         />
         <DetailSearch

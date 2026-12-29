@@ -1,9 +1,8 @@
 import 'server-only'
 
+import { MAX_PAGE, PAGE_SIZE } from '@/server/book/search/book-list/constant'
+import type { Book, BookListResponse } from '@/server/book/search/book-list/contract'
 import type { KakaoBook, KakaoBookSearch } from '@/server/upstream/kakao/schema'
-
-import { MAX_PAGE, PAGE_SIZE } from './constant'
-import type { Book, BookListResponse } from './contract'
 
 const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   const calculated = Math.ceil(meta.total_count / PAGE_SIZE)

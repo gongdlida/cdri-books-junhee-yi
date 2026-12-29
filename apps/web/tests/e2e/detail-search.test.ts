@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { createBooks, createGate, mockBookList } from './book-list-api'
+import { createBooks, createGate, mockBookList } from '@/tests/e2e/book-list-api'
 import {
   chooseTarget,
   expectCurrentPage,
@@ -23,7 +23,7 @@ import {
   getTargetSelect,
   search,
   searchDetail,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 const TARGET_NAMES = { title: '제목', person: '저자명', publisher: '출판사' }
 

@@ -41,6 +41,13 @@ export const expectClearBooks = async (page: Page) => {
 
 export const getEmptyText = (page: Page) => page.getByText('검색된 결과가 없습니다.')
 
+export const expectInitialScreen = async (page: Page) => {
+  await expect(page).toHaveURL('/')
+  await expect(getSearchInput(page)).toHaveValue('')
+  await expect(page.getByText('총 0건')).toBeVisible()
+  await expect(getEmptyText(page)).toBeVisible()
+}
+
 export const getSearchingText = (page: Page) => page.getByText('검색 중…')
 
 /** 책 그림은 꾸미는 그림이라 이름이 없고 역할이 presentation이다. */

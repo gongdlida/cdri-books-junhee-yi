@@ -1,6 +1,6 @@
 import 'server-only'
 
-import type { ErrorCode } from './contract'
+import type { ErrorCode } from '@/server/common/contract'
 
 /** UPSTREAM_REJECTED는 외부 API가 답한 4xx를 그대로 주므로 여기에 없다. */
 const ERROR_STATUS = {

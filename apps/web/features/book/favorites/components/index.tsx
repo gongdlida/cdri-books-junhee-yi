@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 
-import { FavoriteContent } from './elements/FavoriteContent'
+import { FavoriteContent } from '@/features/book/favorites/components/elements/FavoriteContent'
 
 export const FavoriteBooks = () => {
   return (

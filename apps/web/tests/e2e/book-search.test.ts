@@ -7,12 +7,15 @@ import {
   createGate,
   createPendingReply,
   mockBookList,
-} from './book-list-api'
-import { LIGHT_GREY } from './color'
+} from '@/tests/e2e/book-list-api'
+import { LIGHT_GREY } from '@/tests/e2e/color'
 import {
   expectAtTop,
   expectClearBooks,
   expectCurrentPage,
+  expectDetail,
+  expectHistory,
+  expectInitialScreen,
   expectSearchingOnScreen,
   expectSkeleton,
   getBook,
@@ -22,6 +25,7 @@ import {
   getEmptyPicture,
   getEmptyText,
   getFailedText,
+  getHistory,
   getPageButton,
   getPagination,
   getRetryButton,
@@ -30,7 +34,7 @@ import {
   getSkeletonRows,
   search,
   watchText,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
 
@@ -287,28 +291,88 @@ test('SEARCH-01-7 5초 안에 같은 검색어로 Enter를 누르면 다시 불�
   ])
 })
 
-test('SEARCH-02-1 비어 있거나 공백만 입력하고 Enter를 누르면 화면이 바뀌지 않는다', async ({
+for (const { name, query } of [
+  { name: '지우고', query: '' },
+  { name: '공백만 남기고', query: '   ' },
+]) {
+  test(`SEARCH-02-2 검색 결과에서 검색어를 ${name} Enter를 누르면 검색 전 화면이 보이고, 뒤로 가면 보던 검색 결과가 보인다`, async ({
+    page,
+  }) => {
+    const requests = await mockBookList(page, (request) =>
+      createBooks({ ...request, totalCount: 21 }),
+    )
+    await page.goto('/?query=하루키&page=2')
+    await expect(getBook(page, '하루키 11권')).toBeVisible()
+    const address = page.url()
+
+    await search(page, query)
+    await expectInitialScreen(page)
+    await expect(getSearchInput(page)).toBeFocused()
+    expect(requests).toEqual([{ query: '하루키', page: 2 }])
+
+    await page.goBack()
+    await expect(page).toHaveURL(address)
+    await expect(getBook(page, '하루키 11권')).toBeVisible()
+    await expect(getSearchInput(page)).toHaveValue('하루키')
+  })
+
+  test(`SEARCH-02-2 상세 검색 결과에서 전체 검색창을 ${name} Enter를 눌러도 검색 전 화면이 보인다`, async ({
+    page,
+  }) => {
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키&target=person')
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+    await search(page, query)
+    await expectInitialScreen(page)
+    await expectDetail(page, '제목', '')
+  })
+
+  test(`SEARCH-02-3 검색 전 화면에서 검색어를 ${name} Enter를 누르면 화면이 그대로이고, 뒤로 한 번이면 이전 화면이 보인다`, async ({
+    page,
+  }) => {
+    const requests = await mockBookList(page, (request) =>
+      createBooks({ ...request, totalCount: 21 }),
+    )
+    await page.goto('/favorites')
+    await page.goto('/')
+    await search(page, query)
+    await expect(page).toHaveURL('/')
+    await expect(getEmptyText(page)).toBeVisible()
+    expect(requests).toEqual([])
+
+    await page.goBack()
+    await expect(page).toHaveURL('/favorites')
+  })
+}
+
+test('SEARCH-02-3 검색 전 화면에서 빈 채로 Enter를 눌러도 열려 있던 검색 기록이 그대로 보인다', async ({
   page,
 }) => {
-  const requests = await mockBookList(page, (request) =>
-    createBooks({ ...request, totalCount: 21 }),
-  )
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
   await page.goto('/')
-  await search(page, '   ')
-  await expect(page).toHaveURL('/')
-  await expect(getEmptyText(page)).toBeVisible()
-
   await search(page, '하루키')
   await expect(getBook(page, '하루키 1권')).toBeVisible()
-  const address = page.url()
 
-  for (const query of ['', '   ']) {
-    await search(page, query)
-    await expect(page).toHaveURL(address)
-    await expect(getBook(page, '하루키 1권')).toBeVisible()
-    await expect(page.getByText('총 21건')).toBeVisible()
-  }
-  expect(requests).toHaveLength(1)
+  await page.goBack()
+  await expectInitialScreen(page)
+  await expectHistory(page, ['하루키'])
+  await getSearchInput(page).press('Enter')
+  await expect(getHistory(page)).toBeVisible()
+})
+
+test('SEARCH-02-4 검색어를 지우고 Enter를 눌러도 검색 기록이 남아 있다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+
+  await search(page, '')
+  await expectInitialScreen(page)
+  await expect(getHistory(page)).toBeHidden()
+  await expectHistory(page, ['하루키'])
 })
 
 test('SEARCH-17-4 SEARCH-17-7 새 검색어의 결과가 올 때까지 검색 중과 스켈레톤이 보이고 이전 검색의 책, 총 건수, 페이지 번호는 보이지 않는다', async ({
@@ -359,27 +423,87 @@ test('SEARCH-17-2 SEARCH-17-7 첫 검색 중에는 검색 중과 스켈레톤이
   await expect(getSkeletonRows(page)).toHaveCount(0)
 })
 
-test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목, 저자, 출판사 자리에 회색 막대가 보인다', async ({
-  page,
-}) => {
-  await mockBookList(page, () => createPendingReply())
-  await page.goto('/?query=하루키')
-  await expectSkeleton(page)
+/** 막대와 순서대로 짝을 지어 비교하므로 스켈레톤에 놓인 막대의 순서와 같아야 한다. */
+const readBookBoxes = async (page: Page) => {
+  const book = getBooks(page).first()
+  const slots = [
+    book.getByRole('presentation'),
+    book.getByRole('heading'),
+    book.getByText('무라카미 하루키, 양억관'),
+    book.getByText('민음사'),
+    book.getByText('13,300원'),
+    book.getByRole('link', { name: '구매하기' }),
+    book.getByRole('button', { name: '상세보기' }),
+  ]
+  return Promise.all(
+    slots.map(async (slot) => {
+      const box = await slot.boundingBox()
+      if (!box) throw new Error('화면에 보이지 않습니다.')
+      return box
+    }),
+  )
+}
 
-  const rows = await getSkeletonRows(page).evaluateAll((items) =>
-    items.map((item) =>
-      Array.from(item.children, (bar) => ({
-        color: getComputedStyle(bar).backgroundColor,
-        isVisible: bar.checkVisibility() && bar.clientWidth > 0 && bar.clientHeight > 0,
-      })),
+const readSkeletonBars = (page: Page) =>
+  getSkeletonRows(page).evaluateAll((rows) =>
+    rows.map((row) =>
+      Array.from(row.getElementsByTagName('*'))
+        .filter((element) => element.childElementCount === 0)
+        .map((bar) => {
+          const { x, y, width, height } = bar.getBoundingClientRect()
+          const color = getComputedStyle(bar).backgroundColor
+          return { color, isVisible: bar.checkVisibility(), x, y, width, height }
+        }),
     ),
   )
-  const bar = { color: LIGHT_GREY, isVisible: true }
-  expect(rows).toEqual(Array.from({ length: 10 }, () => [bar, bar, bar]))
-})
 
 for (const width of [1440, 390, 320]) {
-  test(`화면 폭 ${width}px에서 제목이 한 줄인 책으로 바뀌어도 페이지 번호가 움직이지 않는다`, async ({
+  test(`SEARCH-17-14 화면 폭 ${width}px에서 스켈레톤 10줄의 막대가 접힌 책의 표지, 제목, 저자, 출판사, 금액, 버튼 2개의 자리와 맞는다`, async ({
+    page,
+  }) => {
+    const gate = createGate()
+    await mockBookList(page, async (request) => {
+      await gate.opened
+      return createBooks({ ...request, totalCount: 21 })
+    })
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/?query=하루키')
+    // 리눅스는 글자마다 폭을 정수로 반올림해 금액과 버튼의 자리가 몇 px 달라진다.
+    await page.addStyleTag({ content: '* { text-rendering: geometricPrecision }' })
+    await expectSkeleton(page)
+    const rows = await readSkeletonBars(page)
+
+    const greyBar = expect.objectContaining({ color: LIGHT_GREY, isVisible: true })
+    expect(rows).toEqual(Array.from({ length: 10 }, () => Array(7).fill(greyBar)))
+    for (const bar of rows.flat()) {
+      expect(bar.width).toBeGreaterThan(0)
+      expect(bar.height).toBeGreaterThan(0)
+    }
+
+    gate.open()
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
+    const boxes = await readBookBoxes(page)
+
+    for (const [index, box] of boxes.entries()) {
+      const bar = rows[0][index]
+      const isText = index >= 1 && index <= 4
+
+      expect(Math.abs(bar.x - box.x)).toBeLessThan(1)
+      expect(Math.abs(bar.y + bar.height / 2 - (box.y + box.height / 2))).toBeLessThan(1)
+      if (isText) {
+        // 글자의 폭은 책마다 달라 막대가 글자의 자리를 넘지 않는지만 본다.
+        expect(bar.width).toBeLessThan(box.width + 1)
+        expect(bar.height).toBeLessThan(box.height + 1)
+      } else {
+        expect(Math.abs(bar.width - box.width)).toBeLessThan(1)
+        expect(Math.abs(bar.height - box.height)).toBeLessThan(1)
+      }
+    }
+  })
+}
+
+for (const width of [1440, 390, 320]) {
+  test(`SEARCH-17-15 화면 폭 ${width}px에서 제목이 한 줄인 책 10권으로 바뀌어도 페이지 번호가 움직이지 않는다`, async ({
     page,
   }) => {
     const gate = createGate()

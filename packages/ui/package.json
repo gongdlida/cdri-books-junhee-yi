@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./button": "./components/Button/Button.tsx",
+    "./dialog": "./components/Dialog/Dialog.tsx",
     "./icons/*": "./icons/*.tsx",
     "./input": "./components/Input/Input.tsx",
     "./pagination": "./components/Pagination/Pagination.tsx",

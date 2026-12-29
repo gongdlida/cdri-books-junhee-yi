@@ -2,10 +2,13 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { createBooks, createBrokenReply, mockBookList } from './book-list-api'
-import { FAVORITE_EMPTY, FAVORITE_RED, WHITE } from './color'
-import { breakReading, slowDownOpening, slowDownSaving } from './favorite-storage'
+import { createBooks, createBrokenReply, mockBookList } from '@/tests/e2e/book-list-api'
+import { FAVORITE_EMPTY, FAVORITE_RED, paintOnWhite, WHITE } from '@/tests/e2e/color'
+import {
+  breakReading,
+  slowDownOpening,
+  slowDownSaving,
+} from '@/tests/e2e/favorite-storage'
 import {
   expectFavorite,
   expectHistory,
@@ -14,7 +17,7 @@ import {
   getPageButton,
   getRetryButton,
   search,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 /** 앞에서부터 책의 값을 바꾼 검색 결과를 준비한다. 책의 id는 `하루키-1`부터다. */
 const mockBooks = (page: Page, changed: Partial<Book>[] = []) =>
@@ -393,18 +396,6 @@ const readBox = async (locator: Locator) => {
   if (!box) throw new Error('화면에 보이지 않습니다.')
   return box
 }
-
-/** 흰 바탕에 칠했을 때 보이는 색을 읽는다. 투명도가 있으면 브라우저가 다른 모양으로 적어 글자로는 비교할 수 없다. */
-const paintOnWhite = (page: Page, color: string) =>
-  page.evaluate((painted) => {
-    const context = document.createElement('canvas').getContext('2d')
-    if (!context) throw new Error('색을 읽을 수 없습니다.')
-    for (const layer of ['white', painted]) {
-      context.fillStyle = layer
-      context.fillRect(0, 0, 1, 1)
-    }
-    return [...context.getImageData(0, 0, 1, 1).data].join()
-  }, color)
 
 /** 하트 그림의 크기, 안쪽과 테두리의 색, 표지의 위와 오른쪽 끝에서 떨어진 거리를 읽는다. */
 const readHeart = async (page: Page) => {

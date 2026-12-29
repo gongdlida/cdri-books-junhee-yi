@@ -21,5 +21,7 @@ export const useSearchAddress = () => {
     /** 방문 기록을 추가하지 않고 주소만 바꾼다 */
     replaceWith: (next: BookListRequest) =>
       window.history.replaceState(null, '', createSearchAddress(next)),
+    /** 검색 전 화면으로 간다 */
+    reset: () => window.history.pushState(null, '', '/'),
   }
 }

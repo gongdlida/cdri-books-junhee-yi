@@ -1,7 +1,6 @@
+import { SEARCH_HISTORY_STORE, SEARCHED_AT_INDEX } from '@/database/searchHistory/schema'
 import { createUserRange } from '@/database/shared/createUserRange'
 import { openDatabase } from '@/database/shared/openDatabase'
-
-import { SEARCH_HISTORY_STORE, SEARCHED_AT_INDEX } from './schema'
 
 const MAX_KEYWORDS = 8
 

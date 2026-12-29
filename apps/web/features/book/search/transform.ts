@@ -1,13 +1,16 @@
 import { HttpError, NetworkError } from '@repo/http'
 
+import {
+  MAX_PAGE,
+  SEARCH_TARGETS,
+  UNAVAILABLE_CODES,
+} from '@/features/book/search/constant'
+import type { SearchFailure } from '@/features/book/search/type'
 import { parsePageNumber } from '@/features/book/shared/transform'
 import type {
   BookListRequest,
   BookListResponse,
 } from '@/server/book/search/book-list/contract'
-
-import { MAX_PAGE, SEARCH_TARGETS, UNAVAILABLE_CODES } from './constant'
-import type { SearchFailure } from './type'
 
 /** 주소의 페이지 번호를 요청할 수 있는 값으로 맞춘다. (APP-08) */
 export const parsePage = (value: string | null) =>

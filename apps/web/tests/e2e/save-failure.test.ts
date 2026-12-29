@@ -2,11 +2,10 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { createBooks, mockBookList } from './book-list-api'
-import { TOAST_BLACK, WHITE } from './color'
-import { slowDownSaving } from './favorite-storage'
-import { expectFavorite, getBooks, getToast } from './screen'
+import { createBooks, mockBookList } from '@/tests/e2e/book-list-api'
+import { TOAST_BLACK, WHITE } from '@/tests/e2e/color'
+import { slowDownSaving } from '@/tests/e2e/favorite-storage'
+import { expectFavorite, getBooks, getToast } from '@/tests/e2e/screen'
 
 const RETRY_FAILED = '지금은 찜을 저장할 수 없어요'
 
@@ -309,5 +308,45 @@ for (const width of [1440, 390, 320]) {
     await expect(getToast(page)).toHaveCount(0)
     expect(await readBox(getBooks(page).first())).toEqual(list)
     expect(await pageSize()).toEqual(before)
+  })
+}
+
+for (const width of [390, 320]) {
+  test(`COMMON-10-12 화면 폭 ${width}px에서 펼친 책의 버튼이 화면 아래에 붙어 있어도 토스트와 버튼을 모두 누를 수 있다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await slowDownSaving(page, [{ method: 'put', bookKey: '하루키-1' }])
+    await openBooks(page)
+    const book = getBooks(page).first()
+    const detailButton = book.getByRole('button', { name: '상세보기' })
+    const buyLink = book.getByRole('link', { name: '구매하기' })
+    await detailButton.click()
+    await getHeart(page, 1).click()
+    await expect(getToast(page)).toBeVisible()
+
+    // 마우스를 올려 두면 토스트가 사라지지 않는다.
+    await getToast(page).hover()
+    const readBottom = async () => {
+      const { y, height } = await readBox(getToast(page))
+      return y + height
+    }
+    expect((await readBox(detailButton)).y - (await readBottom())).toBe(16)
+    // trial은 다른 것에 가려져 있으면 실패하고, 누르지는 않는다.
+    await buyLink.click({ trial: true })
+    await detailButton.click({ trial: true })
+
+    // 버튼이 붙어 있지 않으면 원래 자리에 보인다.
+    await getBooks(page)
+      .nth(1)
+      .evaluate((item) => item.scrollIntoView())
+    await expect.poll(readBottom).toBe(800 - 24)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect.poll(readBottom).toBe(800 - 80)
+
+    await getToastRetry(page).click()
+    await expectFavorite(getHeart(page, 1), true)
+    await detailButton.click()
+    await expect(detailButton).toHaveAttribute('aria-expanded', 'false')
   })
 }

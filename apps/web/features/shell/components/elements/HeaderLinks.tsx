@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import type { ComponentProps } from 'react'
 
+import { Logo } from '@/features/shell/components/elements/Logo'
+import { QueryStringReader } from '@/features/shell/components/elements/QueryStringReader'
 import { MENUS, PATHS } from '@/features/shell/constant'
-
-import { QueryStringReader } from './QueryStringReader'
 
 export const HeaderLinks = () => {
   const pathname = usePathname()
@@ -15,6 +15,7 @@ export const HeaderLinks = () => {
   const [lastQueryString, setLastQueryString] = useState('')
   const searchHref =
     lastQueryString === '' ? PATHS.search : `${PATHS.search}?${lastQueryString}`
+  const hasSearch = Boolean(new URLSearchParams(lastQueryString).get('query')?.trim())
 
   // onClick과 달리 새 탭으로 여는 클릭에는 불리지 않는다. (COMMON-01, COMMON-02)
   const createNavigateHandler =
@@ -31,13 +32,7 @@ export const HeaderLinks = () => {
           <QueryStringReader onRead={setLastQueryString} />
         </Suspense>
       )}
-      <Link
-        href={searchHref}
-        onNavigate={createNavigateHandler(PATHS.search)}
-        className='text-title-lg-bold text-heading md:justify-self-start'
-      >
-        CERTICOS BOOKS
-      </Link>
+      <Logo hasSearch={hasSearch} />
       <nav aria-label='메뉴' className='flex gap-32 md:gap-56'>
         {MENUS.map(({ href, label }) => (
           <Link

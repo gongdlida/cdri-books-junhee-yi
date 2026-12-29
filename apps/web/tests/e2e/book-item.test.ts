@@ -2,10 +2,9 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page, Route } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { createBooks, createGate, mockBookList } from './book-list-api'
-import { LIGHT_GREY } from './color'
-import { getBook, getBooks, getPageButton, search } from './screen'
+import { createBooks, createGate, mockBookList } from '@/tests/e2e/book-list-api'
+import { LIGHT_GREY } from '@/tests/e2e/color'
+import { getBook, getBooks, getPageButton, search } from '@/tests/e2e/screen'
 
 /** 시계를 멈춰 둘 시각 */
 const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
@@ -26,6 +25,12 @@ const openBooks = async (page: Page, changed: Partial<Book> = {}) => {
 const getBuyLink = (book: Locator) => book.getByRole('link', { name: '구매하기' })
 
 const getDetailButton = (book: Locator) => book.getByRole('button', { name: '상세보기' })
+
+/** 펼치거나 접는 움직임이 끝날 때까지 기다린다. */
+const waitForMotion = (book: Locator) =>
+  book.evaluate((item) =>
+    Promise.all(item.getAnimations().map(({ finished }) => finished)),
+  )
 
 /** 첫 책의 책 소개다. */
 const getIntroduction = (page: Page) => page.getByText('하루키 1권의 책 소개')
@@ -261,6 +266,7 @@ for (const { name, size, painted } of [
       thumbnail: `data:image/svg+xml,${encodeURIComponent(svg)}`,
     })
     await getDetailButton(getBooks(page).first()).click()
+    await waitForMotion(getBooks(page).first())
     const cover = await readPaintedCover(getCover(getBooks(page).first()))
     expect(Math.abs(cover.width - painted.width)).toBeLessThanOrEqual(1)
     expect(Math.abs(cover.height - painted.height)).toBeLessThanOrEqual(1)
@@ -287,6 +293,7 @@ for (const { name, size } of [
     })
     const book = getBooks(page).first()
     await getDetailButton(book).click()
+    await waitForMotion(book)
     // 작은 그림 위에 원본이 보일 때까지 기다린다.
     await expect(getCover(book)).toHaveCount(2)
     const read = await readCoverPixels(book, await readCoverBox(getCover(book).first()))
@@ -308,6 +315,7 @@ for (const width of [1440, 390]) {
     })
     const cover = getCover(getBooks(page).first())
     await getDetailButton(getBooks(page).first()).click()
+    await waitForMotion(getBooks(page).first())
     // 가장자리의 한 줄은 색이 섞일 수 있다.
     expect([0, 1]).toContain((await readPaintedCover(cover)).left)
     if (width < 768) {
@@ -323,8 +331,10 @@ test('COMMON-14-2 표지를 불러오지 못한 책을 펼쳐도 큰 표지와 �
 }) => {
   await openBooks(page, { thumbnail: '/no-such-cover.png' })
   const [broken, loaded] = [getBooks(page).nth(0), getBooks(page).nth(1)]
-  await getDetailButton(broken).click()
-  await getDetailButton(loaded).click()
+  for (const book of [broken, loaded]) {
+    await getDetailButton(book).click()
+    await waitForMotion(book)
+  }
   await expect(getCover(broken)).toHaveCount(0)
 
   const cover = await readCoverBox(getCover(loaded))
@@ -433,7 +443,9 @@ test('COMMON-14-6 원본과 작은 그림을 모두 불러오지 못한 책을 �
   const failed = page.waitForResponse(ORIGINAL_ADDRESS)
   await getDetailButton(broken).click()
   await (await failed).finished()
+  await waitForMotion(broken)
   await getDetailButton(loaded).click()
+  await waitForMotion(loaded)
   await expect(getCover(broken)).toHaveCount(0)
 
   // 빈 칸은 이름도 글자도 없어, 다른 책의 표지와 같은 자리의 색으로 찾는다.
@@ -617,6 +629,137 @@ test('COMMON-04-1 펼친 책의 상세보기를 누르면 책 소개와 원가�
   await expect(book.getByText(/원$/)).toHaveText('13,300원')
 })
 
+/** 상세보기를 누르고, 화면이 그려질 때마다 책의 높이와 아래 끝의 자리를 0.5초 동안 읽는다. */
+const pressAndWatch = async (book: Locator) =>
+  book.evaluate(
+    async (item, button) => {
+      const read = () => {
+        const { height, bottom } = item.getBoundingClientRect()
+        return { height, bottom }
+      }
+      const before = read()
+      // 움직임의 시각은 화면을 그리는 시각을 따르므로 그 시각에 맞춰 누른다.
+      const pressedAt = await new Promise<number>(requestAnimationFrame)
+      if (button instanceof HTMLElement) button.click()
+      const frames: { time: number; height: number; bottom: number }[] = []
+      while (performance.now() - pressedAt < 500) {
+        const time = await new Promise<number>(requestAnimationFrame)
+        frames.push({ time: time - pressedAt, ...read() })
+      }
+      return { before, frames }
+    },
+    await getDetailButton(book).elementHandle(),
+  )
+
+const LONG_INTRODUCTION = { contents: '하루키 1권의 책 소개 '.repeat(200).trim() }
+
+for (const width of [1440, 390]) {
+  test(`COMMON-03-2 COMMON-04-2 화면 폭 ${width}px에서 펼치고 접을 때 책의 높이가 0.2초 동안 이어서 바뀐다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await openBooks(page)
+    const book = getBooks(page).first()
+
+    const expectSmooth = async () => {
+      const { before, frames } = await pressAndWatch(book)
+      const last = frames.at(-1)?.height ?? 0
+      const isMoving = ({ height }: { height: number }) => height !== last
+      const moving = frames.filter(isMoving)
+      const direction = Math.sign(last - before.height)
+      const heights = [before.height, ...frames.map(({ height }) => height)]
+
+      // 한 방향으로만 바뀌고, 처음과 끝이 아닌 높이를 여러 번 지난다.
+      expect(new Set(moving.map(({ height }) => height)).size).toBeGreaterThan(2)
+      for (const [index, height] of heights.slice(1).entries()) {
+        expect((height - (heights[index] ?? 0)) * direction).toBeGreaterThanOrEqual(0)
+      }
+      expect(moving.at(-1)?.time).toBeLessThan(300)
+      expect(frames[moving.length]?.time).toBeGreaterThan(199)
+      return direction
+    }
+
+    expect(await expectSmooth()).toBe(1)
+    expect(await expectSmooth()).toBe(-1)
+  })
+}
+
+test('COMMON-03-2 COMMON-04-2 움직임 줄이기를 켜면 펼치고 접을 때 바로 바뀐다', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openBooks(page)
+  for (const direction of [1, -1]) {
+    const { before, frames } = await pressAndWatch(getBooks(page).first())
+    const heights = [...new Set(frames.map(({ height }) => height))]
+    expect(heights).toHaveLength(1)
+    expect(Math.sign((heights[0] ?? 0) - before.height)).toBe(direction)
+  }
+})
+
+for (const width of [390, 320]) {
+  test(`COMMON-03-3 화면 폭 ${width}px에서 펼치면 스크롤하지 않아도 두 버튼이 보이고, 그 책을 지나 내려가면 따라오지 않는다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await openBooks(page, LONG_INTRODUCTION)
+    const [first, second] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+    await getDetailButton(second).click()
+    await getDetailButton(first).click()
+    await waitForMotion(first)
+
+    const expectButtonsAtBottom = async (book: Locator) => {
+      for (const button of [getBuyLink(book), getDetailButton(book)]) {
+        await expect(button).toBeInViewport({ ratio: 1 })
+        const { y, height } = await readBox(button)
+        expect(y + height).toBe(844 - 16)
+      }
+    }
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await expectButtonsAtBottom(first)
+
+    // 첫 책을 지나면 첫 책의 버튼은 그 책 안에 남고, 펼쳐 둔 다음 책의 버튼이 붙는다.
+    await second.evaluate((item) =>
+      window.scrollBy(0, item.getBoundingClientRect().top - 300),
+    )
+    await expectButtonsAtBottom(second)
+    const [item, button] = [await readBox(first), await readBox(getDetailButton(first))]
+    expect(item.y + item.height).toBeCloseTo(300, 0)
+    expect(button.y + button.height).toBeLessThan(300)
+
+    // 둘째 책도 지나면 아무 버튼도 따라오지 않는다.
+    await getBooks(page)
+      .nth(2)
+      .evaluate((item) => item.scrollIntoView())
+    await expect(getDetailButton(second)).not.toBeInViewport()
+  })
+}
+
+for (const { name, order, scroll } of [
+  { name: '책 소개를 내려 읽다가', order: 0, scroll: 700 },
+  { name: '페이지의 끝까지 내려', order: 9, scroll: 100_000 },
+]) {
+  test(`COMMON-04-3 화면 폭 390px에서 ${name} 접어도 그 책이 화면에 보이고 화면이 튀지 않는다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 600 })
+    await openBooks(page, order === 0 ? LONG_INTRODUCTION : {})
+    const book = getBooks(page).nth(order)
+    await getDetailButton(book).click()
+    await waitForMotion(book)
+    await page.evaluate((top) => window.scrollBy(0, top), scroll)
+    expect((await readBox(book)).y).toBeLessThan(0)
+
+    const { before, frames } = await pressAndWatch(book)
+    await expect(book).toBeInViewport({ ratio: 1 })
+    // 책의 아래 끝과 그다음에 오는 책이 보이던 자리에서 위로만 올라온다.
+    const bottoms = [before.bottom, ...frames.map(({ bottom }) => bottom)]
+    for (const [index, bottom] of bottoms.slice(1).entries()) {
+      expect(bottom).toBeLessThanOrEqual((bottoms[index] ?? 0) + 1)
+    }
+  })
+}
+
 test('펼친 상태를 화면 낭독기에 알리고 화살표가 위아래로 바뀐다', async ({ page }) => {
   await openBooks(page)
   const button = getDetailButton(getBooks(page).first())
@@ -638,7 +781,9 @@ test('펼친 상태를 화면 낭독기에 알리고 화살표가 위아래로 �
   expect(await readArrow()).toBe(1)
 })
 
-test('키보드로 펼치고 접어도 상세보기를 선택한 자리가 그대로다', async ({ page }) => {
+test('COMMON-03-4 키보드로 펼치고 접어도 상세보기를 선택한 자리가 그대로다', async ({
+  page,
+}) => {
   await openBooks(page)
   const button = getDetailButton(getBooks(page).first())
   await getBuyLink(getBooks(page).first()).focus()
@@ -772,6 +917,7 @@ for (const width of [1440, 768, 390, 320]) {
     await openBooks(page, { title, authors: [author], publisher })
     const book = getBooks(page).first()
     await getDetailButton(book).click()
+    await waitForMotion(book)
 
     for (const text of [
       getBook(page, title),
@@ -817,6 +963,7 @@ for (const width of [1440, 768, 390, 320]) {
     expect(detailBox.x).toBeCloseTo(buyBox.x + buyBox.width + 8)
 
     await getDetailButton(book).click()
+    await waitForMotion(book)
     await expect(getIntroduction(page)).toBeVisible()
     if (width >= 768) {
       expect(await readBox(getBuyLink(book))).toMatchObject({ width: 240, height: 48 })
