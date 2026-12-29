@@ -31,11 +31,11 @@
 | `grey-600` | #353C49 | `text-primary` | Text/Primary |
 | `grey-500` | #6D7582 | `text-secondary` | Text/Secondary |
 | `grey-400` | #8D94A0 | `text-subtitle`, `border-secondary` | Text/Subtitle |
-| `grey-300` | #D2D6DA | `border-default` | 이름 없음 |
+| `grey-300` | #D2D6DA | `border-default`, `bg-hover` | 이름 없음 |
 | `grey-100` | #F2F4F6 | `bg-secondary` | Palette/LightGray |
 | `blue` | #4880EE | `text-accent`, `bg-primary`, `border-primary`, `outline-focus` | Palette/Primary |
 | `red` | #E84118 | `text-favorite` | Red |
-| `white` | #FFFFFF | `text-inverse`, `bg-page`, `bg-hover`, `stroke-favorite` | Palette/White |
+| `white` | #FFFFFF | `text-inverse`, `bg-page`, `stroke-favorite` | Palette/White |
 | `black` | #222222 | `bg-toast`, `bg-overlay`, `text-favorite-empty` | Palette/Black |
 
 ### 쓰임
@@ -57,7 +57,7 @@
 | `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `검색하기` |
 | `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 스켈레톤, 표지를 불러오지 못한 빈 칸 |
 | `bg-toast` | `--background-color-toast` | `black` | 토스트 |
-| `bg-hover` | `--background-color-hover` | `white` | 마우스를 올린 검색 기록 |
+| `bg-hover` | `--background-color-hover` | `grey-300` | 마우스를 올린 검색 기록의 줄. 투명도와 함께 `bg-hover/50`으로 쓴다 |
 | `bg-overlay` | `--background-color-overlay` | `black` | 다이얼로그 뒤의 화면. 투명도와 함께 `bg-overlay/45`로 쓴다 |
 | `border-default` | `--border-color-default` | `grey-300` | 목록 구분선, 검색 조건의 밑줄 |
 | `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
@@ -109,7 +109,7 @@
 - 검색 조건 목록의 그림자와 모서리는 시안(`744:156`)과 다르게 팝업과 같게 정했다.
 - 모서리는 버튼, 팝업, 다이얼로그, 검색 조건 목록 `rounded-lg`(8px), 검색 기록이 열린 검색창 `rounded-3xl`(24px), 검색창 `rounded-full`이다.
 - 버튼에 마우스를 올리면 투명도를 80%로, 누를 수 없으면 40%로 바꾼다. 색은 바꾸지 않는다. 시안에 없어 정했다.
-- 검색 기록의 검색어와 삭제 버튼은 배경이 없어, 마우스를 올리면 투명도 대신 배경색을 `bg-hover`로 바꾼다. 누를 수 있는 영역이라는 것을 알 수 있도록 요청자가 정했다.
+- 검색 기록은 마우스를 올리면 투명도 대신 그 줄 전체의 배경색을 `bg-hover/50`으로 바꾼다. 목록의 왼쪽 끝부터 오른쪽 끝까지 모서리를 둥글리지 않고 채운다. 누를 수 있는 영역이라는 것을 알 수 있도록 요청자가 정했다.
 - 키보드로 선택한 것은 2px 띄운 파란색 2px 테두리로 보여준다. `theme.css`에서 모든 화면에 적용하므로 컴포넌트마다 정하지 않는다. 시안에 없어 정했다.
 - 입력창에는 테두리를 두지 않고 글자를 넣는 자리의 커서로 보여준다. 검색 기록이 열렸을 때 테두리가 어색해 요청자가 정했다. WCAG의 설명은 글자 입력창의 커서를 [포커스가 보이는 예](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)로 든다.
 - 시안의 색은 글자 대비가 모자라도 그대로 쓰고 README에 밝힌다.
@@ -237,7 +237,7 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 | 접힌 항목 | 제목, 저자, 출판사가 남는 폭을 채운다. 화면 폭과 상관없이 이 순서로 한 줄에 하나씩 둔다. 높이는 내용에 따른다 | 위아래 안쪽 여백 16px, 표지와 글 사이 48px, 제목, 저자, 출판사 사이 8px |
 | 펼친 항목 | 책 소개가 남는 폭을 채운다. 높이는 책 소개 길이에 따른다 | 위 안쪽 여백 24px, 아래 40px, 표지와 글 사이 32px. 768px부터 왼쪽 안쪽 여백은 54px이고, 글은 표지의 위쪽 끝보다 20px, `상세보기`는 2px 아래에서 시작한다 |
 | 표지 | 접힘은 최대 48px에 비율 48:68, 펼침은 최대 193px에 비율 120:174 | 하트는 오른쪽 위에 겹친다. 접힘은 그림 18px을 위와 오른쪽에서 2px, 펼침은 그림 24px을 8px 띄운다 |
-| 검색 기록 | 검색창과 같은 폭으로 검색창의 배경이 아래로 이어진다. 높이는 기록의 수에 따르고, 입력란 아래로 최대 227px(기록 5개 반)이다. 넘으면 목록 안에서 스크롤한다. 누르는 영역은 검색어와 삭제 버튼 모두 높이 40px, 삭제 버튼의 폭은 40px | 글자의 자리는 시안과 같다. 누르는 영역은 입력란의 7px 아래에서 시작하고, 기록 사이는 띄우지 않는다. 검색어와 삭제 버튼 사이 8px, 아래 안쪽 여백 16px, 오른쪽 17px. 검색어의 왼쪽은 입력란의 글자와 맞춘다 |
+| 검색 기록 | 검색창과 같은 폭으로 검색창의 배경이 아래로 이어진다. 높이는 기록의 수에 따르고, 입력란 아래로 최대 227px(기록 5개 반)이다. 넘으면 목록 안에서 스크롤한다. 한 줄의 높이는 40px이고, 줄 안에 누를 수 없는 틈이 없게 검색어와 삭제 버튼이 줄을 나눠 채운다 | 글자의 자리는 시안과 같다. 첫 줄은 입력란의 7px 아래에서 시작하고, 줄 사이는 띄우지 않는다. 아래 안쪽 여백 16px. 삭제 그림은 오른쪽 끝에서 25px 띄우고, 검색어의 왼쪽은 입력란의 글자와 맞춘다 |
 | 상세 검색 팝업 | 768px부터 360px. 그보다 좁은 화면의 폭과 가로 위치는 기능정의서의 모바일 배치를 따른다. 높이는 내용에 따른다 | 안쪽 여백은 위아래 36px, 양옆 24px. `상세검색`의 15px 아래에 겹치고, 768px부터 가운데를 맞춘다. 닫기는 위와 오른쪽 끝에서 8px, 조건과 입력란 사이 4px, 입력란과 `검색하기` 사이 16px |
 | 검색 조건 | 폭 100px. 목록의 폭도 같고, 항목의 높이는 최소 30px이다 | 글자의 왼쪽 안쪽 여백 8px, 조건과 목록 사이 6px |
 | 페이지 | 최대 폭은 기능정의서 맵의 공통 규칙(D-16)을 따른다 | 헤더와 제목 사이 80px, 검색창과 건수 사이 24px, 건수와 목록 사이 36px |
