@@ -1,15 +1,22 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-import { createBooks, createGate, mockBookList } from '@/tests/e2e/book-list-api'
+import {
+  createBooks,
+  createErrorReply,
+  createGate,
+  mockBookList,
+} from '@/tests/e2e/book-list-api'
 import {
   chooseTarget,
+  expectAtTop,
   expectCurrentPage,
   expectDetail,
   expectHistory,
   expectSearchingOnScreen,
   expectSkeleton,
   getBook,
+  getBookList,
   getBooks,
   getDetailButton,
   getDetailInput,
@@ -19,6 +26,7 @@ import {
   getHistory,
   getPageButton,
   getPagination,
+  getSearchingText,
   getSearchInput,
   getTargetSelect,
   search,
@@ -40,6 +48,37 @@ const readBox = async (target: Locator) => {
   const box = await target.boundingBox()
   if (!box) throw new Error('화면에 보이지 않습니다.')
   return box
+}
+
+/** 건수 앞의 글자다. 조건, 검색어, `검색 결과`의 조각으로 나뉘어 있어도 이어진 글자로 찾는다. */
+const getLabel = (page: Page, text: string) => page.getByText(text, { exact: true })
+
+/** 글자가 건수의 왼쪽에, 건수와 같은 줄에 있는지 확인한다. */
+const expectBeforeCount = async (label: Locator, count: Locator) => {
+  const labelBox = await readBox(label)
+  const countBox = await readBox(count)
+  expect(labelBox.y).toBe(countBox.y)
+  expect(labelBox.height).toBe(countBox.height)
+  expect(labelBox.x + labelBox.width).toBeLessThan(countBox.x)
+}
+
+/**
+ * 요소가 사라지거나 그 안이 바뀐 횟수를 센다. 잠깐 사라졌다 다시 생긴 것도 찾는다.
+ * 조각으로 나뉜 글자는 화면에서 한 줄로 읽히지 않아 `watchText`로 찾지 못한다.
+ */
+const watchChanges = async (target: Locator) => {
+  const changes = await target.evaluateHandle((node) => {
+    const count = { value: 0 }
+    new MutationObserver((records) => {
+      count.value += records.filter(
+        (record) =>
+          node.contains(record.target) ||
+          [...record.removedNodes].some((removed) => removed.contains(node)),
+      ).length
+    }).observe(document.body, { subtree: true, childList: true, characterData: true })
+    return count
+  })
+  return async () => (await changes.jsonValue()).value
 }
 
 test('SEARCH-04-2 주소의 검색 조건이 잘못되면 그 검색어의 전체 검색 결과가 보인다', async ({
@@ -262,6 +301,178 @@ test('SEARCH-14-2 검색어가 비어 있거나 공백뿐이면 검색하기를 
     await expect(page).toHaveURL('/')
   }
   expect(requests).toEqual([])
+})
+
+test('SEARCH-14-4 제목, 저자명, 출판사로 상세 검색하면 건수 앞에 그 조건과 검색어가 보이고, 결과가 0건이어도 같다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) =>
+    createBooks({ ...request, totalCount: request.target === 'person' ? 0 : 21 }),
+  )
+  await page.goto('/')
+
+  // 팝업에는 고르지 않은 조건만 있어, 처음 값인 제목을 먼저 고르지 않는다.
+  for (const { name, count } of [
+    { name: '출판사', count: '총 21건' },
+    { name: '제목', count: '총 21건' },
+    { name: '저자명', count: '총 0건' },
+  ]) {
+    await getDetailButton(page).click()
+    await chooseTarget(page, name)
+    await getDetailInput(page).fill('달팽이')
+    await getDetailSubmit(page).click()
+
+    const label = getLabel(page, `${name} '달팽이' 검색 결과`)
+    await expect(label).toBeVisible()
+    await expect(page.getByText(count)).toBeVisible()
+    await expectBeforeCount(label, page.getByText(count))
+    await expect(page.getByText('도서 검색 결과')).toBeHidden()
+  }
+  await expect(getEmptyText(page)).toBeVisible()
+})
+
+test('SEARCH-14-5 상세 검색 결과에서 페이지를 옮기거나 새로고침해도 조건과 검색어가 그대로 보이고, 다음 페이지를 불러오는 동안에도 사라지거나 움직이지 않는다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request, attempt) => {
+    // 새로고침한 뒤에는 기다리지 않는다.
+    if (request.page === 2 && attempt === 1) await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/')
+  await searchDetail(page, '달팽이')
+  const label = getLabel(page, "제목 '달팽이' 검색 결과")
+  await expect(page.getByText('총 21건')).toBeVisible()
+  const shown = await readBox(label)
+  const countChanges = await watchChanges(label)
+
+  await getPageButton(page, '2페이지').click()
+  await expectSkeleton(page)
+  await expectAtTop(page)
+  expect(await readBox(label)).toEqual(shown)
+
+  gate.open()
+  await expect(getBook(page, '달팽이 11권')).toBeVisible()
+  expect(await readBox(label)).toEqual(shown)
+  expect(await countChanges()).toBe(0)
+
+  await page.reload()
+  await expect(getBook(page, '달팽이 11권')).toBeVisible()
+  await expectAtTop(page)
+  expect(await readBox(label)).toEqual(shown)
+})
+
+const LONG_QUERY = '달팽이는 느리지만 going, 꾸준히 걸어가는 길고 긴 여행'
+
+test('SEARCH-14-6 화면 폭 320px에서 긴 검색어로 상세 검색하면 검색어만 말줄임으로 보이고, 조건과 검색 결과, 건수는 한 줄에 모두 보인다', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 12345 }))
+  await page.goto('/')
+  // 이름이 가장 긴 조건으로 확인한다.
+  await getDetailButton(page).click()
+  await chooseTarget(page, '출판사')
+  await getDetailInput(page).fill(LONG_QUERY)
+  await getDetailSubmit(page).click()
+  const count = page.getByText('총 12,345건')
+  await expect(count).toBeVisible()
+
+  const query = getLabel(page, LONG_QUERY)
+  await expect(query).toHaveCSS('text-overflow', 'ellipsis')
+  // 세로로는 자르지 않아야 g와 쉼표의 아래쪽이 보인다.
+  await expect(query).toHaveCSS('overflow-y', 'visible')
+  // 화면 낭독기는 줄이지 않은 검색어를 읽는다.
+  await expect(getLabel(page, `출판사 '${LONG_QUERY}' 검색 결과`)).toBeVisible()
+
+  // 왼쪽부터 조건, 검색어, `검색 결과`, 건수가 한 줄에 겹치지 않고 놓이고, 검색어만 줄어든다.
+  const { y } = await readBox(count)
+  let right = 16
+  for (const piece of [
+    getLabel(page, "출판사 '"),
+    query,
+    getLabel(page, "' 검색 결과"),
+    count,
+  ]) {
+    const box = await readBox(piece)
+    expect(box).toMatchObject({ y, height: 16 })
+    expect(box.x).toBeGreaterThanOrEqual(right)
+    right = box.x + box.width
+    expect(await piece.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
+      piece === query,
+    )
+  }
+  expect(right).toBeLessThanOrEqual(320 - 16)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320)
+})
+
+test('SEARCH-14-7 상세 검색을 한 뒤 전체 검색을 하면 건수 앞에 도서 검색 결과가 보이고, 건수 줄과 목록의 자리는 그대로다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await page.goto('/')
+  const readPositions = async (label: Locator) => ({
+    label: await readBox(label),
+    count: await readBox(page.getByText('총 21건')),
+    list: await readBox(getBookList(page)),
+  })
+
+  await searchDetail(page, '달팽이')
+  const detailLabel = getLabel(page, "제목 '달팽이' 검색 결과")
+  await expect(getBook(page, '제목 달팽이 1권')).toBeVisible()
+  const detail = await readPositions(detailLabel)
+
+  await search(page, '달팽이')
+  const label = getLabel(page, '도서 검색 결과')
+  await expect(getBook(page, '달팽이 1권')).toBeVisible()
+  await expect(label).toBeVisible()
+  await expect(detailLabel).toBeHidden()
+  await expectBeforeCount(label, page.getByText('총 21건'))
+
+  // 글자의 폭만 다르다.
+  const all = await readPositions(label)
+  const { x, y, height } = detail.label
+  expect(all.label).toMatchObject({ x, y, height })
+  expect(all.count).toMatchObject({ y: detail.count.y, height: detail.count.height })
+  expect(all.list).toEqual(detail.list)
+})
+
+test('상세 검색의 결과를 기다리는 동안에도 조건과 검색어가 보이고, 결과가 와도 움직이지 않는다', async ({
+  page,
+}) => {
+  const gate = createGate()
+  await mockBookList(page, async (request) => {
+    await gate.opened
+    return createBooks({ ...request, totalCount: 21 })
+  })
+  await page.goto('/')
+  await searchDetail(page, '달팽이')
+  const label = getLabel(page, "제목 '달팽이' 검색 결과")
+
+  await expectSearchingOnScreen(page, true)
+  await expectBeforeCount(label, getSearchingText(page))
+  const shown = await readBox(label)
+  const countChanges = await watchChanges(label)
+
+  gate.open()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  expect(await readBox(label)).toEqual(shown)
+  expect(await countChanges()).toBe(0)
+})
+
+test('상세 검색이 실패하면 조건과 검색어도 건수와 함께 보이지 않는다', async ({
+  page,
+}) => {
+  await mockBookList(page, () => createErrorReply(429, 'QUOTA_EXCEEDED'))
+  await page.goto('/?query=달팽이&target=title&page=1')
+
+  await expect(page.getByText('지금은 검색할 수 없어요')).toBeVisible()
+  await expect(page.getByRole('main').getByText('달팽이')).toBeHidden()
+  await expect(page.getByRole('main').getByText('검색 결과')).toBeHidden()
+  await expect(page.getByText(/총 .*건/)).toBeHidden()
 })
 
 test('팝업의 입력란에서 Enter를 누르고 있어도 한 번만 검색하고 팝업이 다시 열리지 않는다', async ({
