@@ -359,27 +359,86 @@ test('SEARCH-17-2 SEARCH-17-7 첫 검색 중에는 검색 중과 스켈레톤이
   await expect(getSkeletonRows(page)).toHaveCount(0)
 })
 
-test('SEARCH-17-9 스켈레톤은 10줄이고 줄마다 제목, 저자, 출판사 자리에 회색 막대가 보인다', async ({
-  page,
-}) => {
-  await mockBookList(page, () => createPendingReply())
-  await page.goto('/?query=하루키')
-  await expectSkeleton(page)
+/** 첫 책에서 스켈레톤의 막대가 대신하는 자리를 화면에 놓인 순서대로 읽는다. */
+const readBookBoxes = async (page: Page) => {
+  const book = getBooks(page).first()
+  const slots = [
+    // 표지는 옆의 제목이 뜻을 전하는 그림이라 이름이 없다.
+    book.getByRole('presentation'),
+    book.getByRole('heading'),
+    book.getByText('무라카미 하루키, 양억관'),
+    book.getByText('민음사'),
+    book.getByText('13,300원'),
+    book.getByRole('link', { name: '구매하기' }),
+    book.getByRole('button', { name: '상세보기' }),
+  ]
+  return Promise.all(
+    slots.map(async (slot) => {
+      const box = await slot.boundingBox()
+      if (!box) throw new Error('화면에 보이지 않습니다.')
+      return box
+    }),
+  )
+}
 
-  const rows = await getSkeletonRows(page).evaluateAll((items) =>
-    items.map((item) =>
-      Array.from(item.children, (bar) => ({
-        color: getComputedStyle(bar).backgroundColor,
-        isVisible: bar.checkVisibility() && bar.clientWidth > 0 && bar.clientHeight > 0,
-      })),
+const readSkeletonBars = (page: Page) =>
+  getSkeletonRows(page).evaluateAll((rows) =>
+    rows.map((row) =>
+      Array.from(row.getElementsByTagName('*'))
+        .filter((element) => element.childElementCount === 0)
+        .map((bar) => {
+          const { x, y, width, height } = bar.getBoundingClientRect()
+          const color = getComputedStyle(bar).backgroundColor
+          return { color, isVisible: bar.checkVisibility(), x, y, width, height }
+        }),
     ),
   )
-  const bar = { color: LIGHT_GREY, isVisible: true }
-  expect(rows).toEqual(Array.from({ length: 10 }, () => [bar, bar, bar]))
-})
 
 for (const width of [1440, 390, 320]) {
-  test(`화면 폭 ${width}px에서 제목이 한 줄인 책으로 바뀌어도 페이지 번호가 움직이지 않는다`, async ({
+  test(`SEARCH-17-14 화면 폭 ${width}px에서 스켈레톤 10줄의 막대가 접힌 책의 표지, 제목, 저자, 출판사, 금액, 버튼 2개의 자리와 맞는다`, async ({
+    page,
+  }) => {
+    const gate = createGate()
+    await mockBookList(page, async (request) => {
+      await gate.opened
+      return createBooks({ ...request, totalCount: 21 })
+    })
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/?query=하루키')
+    // 리눅스는 글자마다 폭을 정수로 반올림해 금액과 버튼의 자리가 몇 px 달라진다.
+    await page.addStyleTag({ content: '* { text-rendering: geometricPrecision }' })
+    await expectSkeleton(page)
+    const rows = await readSkeletonBars(page)
+
+    const greyBar = expect.objectContaining({ color: LIGHT_GREY, isVisible: true })
+    expect(rows).toEqual(Array.from({ length: 10 }, () => Array(7).fill(greyBar)))
+
+    gate.open()
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
+    const boxes = await readBookBoxes(page)
+
+    for (const [index, box] of boxes.entries()) {
+      const bar = rows[0][index]
+      const isText = index >= 1 && index <= 4
+
+      expect(Math.abs(bar.x - box.x)).toBeLessThan(1)
+      expect(Math.abs(bar.y + bar.height / 2 - (box.y + box.height / 2))).toBeLessThan(1)
+      if (isText) {
+        // 글자의 폭은 책마다 달라 막대가 글자의 자리를 넘지 않는지만 본다.
+        expect(bar.width).toBeGreaterThan(0)
+        expect(bar.width).toBeLessThan(box.width + 1)
+        expect(bar.height).toBeGreaterThan(0)
+        expect(bar.height).toBeLessThan(box.height + 1)
+      } else {
+        expect(Math.abs(bar.width - box.width)).toBeLessThan(1)
+        expect(Math.abs(bar.height - box.height)).toBeLessThan(1)
+      }
+    }
+  })
+}
+
+for (const width of [1440, 390, 320]) {
+  test(`SEARCH-17-15 화면 폭 ${width}px에서 제목이 한 줄인 책 10권으로 바뀌어도 페이지 번호가 움직이지 않는다`, async ({
     page,
   }) => {
     const gate = createGate()
