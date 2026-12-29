@@ -124,7 +124,7 @@ test('SEARCH-05-4 검색한 주소로 접속하거나 뒤로 가기로 돌아온
 })
 
 test('SEARCH-05-5 결과가 없거나 실패한 검색어도 기록에 남는다', async ({ page }) => {
-  await mockBookList(page, (request) =>
+  const requests = await mockBookList(page, (request) =>
     request.query === '실패'
       ? createErrorReply(503, 'QUOTA_EXCEEDED')
       : createBooks({ ...request, totalCount: 0 }),
@@ -132,6 +132,8 @@ test('SEARCH-05-5 결과가 없거나 실패한 검색어도 기록에 남는다
   await page.goto('/')
   await search(page, '없는 책')
   await expect(page).toHaveURL(/query=/)
+  // 검색 전 화면에도 같은 문구가 있다. 요청한 뒤에는 그 화면이 사라져 결과의 문구만 남는다.
+  await expect.poll(() => requests.length).toBe(1)
   await expect(getEmptyText(page)).toBeVisible()
   await search(page, '실패')
   await expect(getBackButton(page)).toBeVisible()
