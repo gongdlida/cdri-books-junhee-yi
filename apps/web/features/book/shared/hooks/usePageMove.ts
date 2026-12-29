@@ -17,7 +17,7 @@ export const usePageMove = (page: number, onPageChange: (page: number) => void) 
   }, [page])
 
   return (nextPage: number) => {
-    // 현재 페이지를 다시 눌러도 방문 기록을 늘리지 않는다.
+    // 같은 페이지를 주소에 또 쓰면 뒤로 가기를 두 번 눌러야 이전 화면으로 간다. (SEARCH-03-11)
     if (nextPage !== page) {
       isPressedRef.current = true
       onPageChange(nextPage)
