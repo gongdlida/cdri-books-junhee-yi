@@ -420,6 +420,21 @@ test('COMMON-15-1 두 페이지의 탭 제목이 서로 다르고 페이지 이�
   await expect(page).toHaveTitle('내가 찜한 책 | CERTICOS BOOKS')
 })
 
+// 탭 아이콘과 설명은 화면에 없어 역할이나 글자로 찾을 수 없다. 처음 받은 HTML에서 읽는다.
+test('COMMON-15-2 두 페이지의 탭에 아이콘이 있고, 아이콘을 불러올 때 오류가 나지 않는다', async ({
+  request,
+}) => {
+  for (const address of ['/', '/favorites']) {
+    const html = await (await request.get(address)).text()
+    const iconAddress = /<link rel="icon" href="([^"]+)"/.exec(html)?.[1]
+    if (!iconAddress) throw new Error('탭 아이콘이 없습니다.')
+
+    const icon = await request.get(iconAddress)
+    expect(icon.ok()).toBe(true)
+    expect(icon.headers()['content-type']).toMatch(/^image\//)
+  }
+})
+
 test('COMMON-16-1 없는 주소로 접속하면 안내가 보이고, 버튼을 누르면 도서 검색으로 이동한다', async ({
   page,
 }) => {
