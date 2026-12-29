@@ -1,14 +1,10 @@
 import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import {
+  breakReading,
   createBooks,
-  createBrokenReply,
   createErrorReply,
-  mockBookList,
-} from '@/tests/e2e/book-list-api'
-import { breakReading } from '@/tests/e2e/favorite-storage'
-import {
   expectFavorite,
   getBook,
   getBookList,
@@ -16,52 +12,20 @@ import {
   getEmptyPicture,
   getEmptyText,
   getFailedText,
+  getFavoritesTitle,
   getPagination,
+  mockBookList,
+} from '@/tests/e2e/book/helper'
+import {
+  expectCentered,
   getRetryButton,
-  search,
-} from '@/tests/e2e/screen'
-
-const getSearchTitle = (page: Page) => page.getByRole('heading', { name: '도서 검색' })
-
-const getFavoritesTitle = (page: Page) =>
-  page.getByRole('heading', { name: '내가 찜한 책' })
+  readBottom,
+  readBox,
+  readGaps,
+  readPageHeight,
+} from '@/tests/e2e/helper'
 
 const getCount = (page: Page) => page.getByText('총 0건')
-
-const readBox = async (locator: Locator) => {
-  const box = await locator.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
-
-const readBottom = async (locator: Locator) => {
-  const { y, height } = await readBox(locator)
-  return y + height
-}
-
-/** 스크롤할 수 없으면 화면의 높이와 같다. */
-const readPageHeight = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollHeight)
-
-type Area = {
-  /** 남은 영역이 시작하는 높이. 위에 놓인 것의 아래 끝이다 */
-  top: number
-  first: Locator
-  last: Locator
-}
-
-/** 위 여백은 남은 영역의 위 끝부터 first까지, 아래 여백은 last부터 페이지의 아래 끝까지다. */
-const readGaps = async (page: Page, { top, first, last }: Area) => ({
-  above: (await readBox(first)).y - top,
-  below: (await readPageHeight(page)) - (await readBottom(last)),
-})
-
-/** 스크롤 없이 남은 영역의 세로 가운데에 있는지 확인한다. */
-const expectCentered = async (page: Page, area: Area) => {
-  const { above, below } = await readGaps(page, area)
-  expect(below).toBeCloseTo(above, 0)
-  expect(await readPageHeight(page)).toBe(page.viewportSize()?.height)
-}
 
 for (const viewport of [
   { width: 1440, height: 900 },
@@ -129,39 +93,6 @@ for (const viewport of [
       await expect(text).toBeVisible()
       await expectCentered(page, {
         top: await readBottom(getFavoritesTitle(page)),
-        first: text,
-        last: getRetryButton(page),
-      })
-    })
-
-    test('APP-09-2 없는 주소의 안내는 제목이 놓이는 자리부터 위아래 여백이 같다', async ({
-      page,
-    }) => {
-      await page.goto('/')
-      const { y: titleTop } = await readBox(getSearchTitle(page))
-
-      await page.goto('/no-such-page')
-      const text = page.getByText('페이지를 찾을 수 없어요')
-      await expect(text).toBeVisible()
-      await expectCentered(page, {
-        top: titleTop,
-        first: text,
-        last: page.getByRole('link', { name: '도서 검색으로 가기' }),
-      })
-    })
-
-    test('APP-09-2 예상하지 못한 오류의 안내는 제목이 놓이는 자리부터 위아래 여백이 같다', async ({
-      page,
-    }) => {
-      await mockBookList(page, () => createBrokenReply())
-      await page.goto('/')
-      const { y: titleTop } = await readBox(getSearchTitle(page))
-
-      await search(page, '하루키')
-      const text = page.getByText('화면을 불러오지 못했어요')
-      await expect(text).toBeVisible()
-      await expectCentered(page, {
-        top: titleTop,
         first: text,
         last: getRetryButton(page),
       })
