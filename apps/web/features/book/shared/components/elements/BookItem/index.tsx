@@ -12,6 +12,7 @@ import {
   actionVariants,
   arrowVariants,
   bookItemVariants,
+  buyLinkVariants,
   creditVariants,
   detailButtonVariants,
   headingVariants,
@@ -63,17 +64,17 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           )}
         </div>
       </div>
-      {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 순서로 두고 보이는 줄만 바꾼다. */}
+      {isExpanded && (
+        <div className='md:col-start-2 md:row-start-2'>
+          <BookPrices price={price} salePrice={salePrice} />
+        </div>
+      )}
+      {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 요소를 두고 자리만 바꾼다. */}
       <div className={actionVariants({ isExpanded })}>
-        {isExpanded && (
-          <div className='col-span-full'>
-            <BookPrices price={price} salePrice={salePrice} />
-          </div>
-        )}
         <a
           href={url}
           target='_blank'
-          className={buttonVariants({ className: 'md:min-w-115' })}
+          className={buttonVariants({ className: buyLinkVariants({ isExpanded }) })}
         >
           구매하기
         </a>

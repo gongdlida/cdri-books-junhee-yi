@@ -1,21 +1,21 @@
 import { cva } from 'class-variance-authority'
 
 export const bookItemVariants = cva(
-  'flex flex-col border-b border-default md:flex-row md:pr-16',
+  'flex flex-col border-b border-default md:grid md:grid-cols-[1fr_auto] md:pr-16',
   {
     variants: {
       isExpanded: {
-        true: 'gap-32 pt-24 pb-40 md:gap-48 md:pl-54',
+        true: 'gap-32 pt-24 pb-40 md:grid-rows-[1fr_auto_auto] md:gap-x-48 md:pl-54',
         false: 'gap-16 py-16 md:items-center md:gap-56 md:pl-48',
       },
     },
   },
 )
 
-export const infoVariants = cva('flex min-w-0 md:flex-1', {
+export const infoVariants = cva('flex min-w-0', {
   variants: {
     isExpanded: {
-      true: 'flex-col gap-32 md:flex-row md:items-start',
+      true: 'flex-col gap-32 md:row-span-3 md:flex-row md:items-start',
       false: 'items-start gap-16 md:items-center md:gap-48',
     },
   },
@@ -59,11 +59,20 @@ export const creditVariants = cva('text-body-sm-regular text-secondary', {
   },
 })
 
-export const actionVariants = cva('grid grid-cols-2', {
+export const actionVariants = cva('grid grid-cols-2 gap-8', {
   variants: {
     isExpanded: {
-      true: 'gap-x-8 gap-y-24 md:w-240 md:grid-cols-1 md:grid-rows-1 md:gap-y-32',
-      false: 'gap-8',
+      // 바깥 여백은 안쪽 여백만큼 당겨, 화면 아래에 붙지 않았을 때의 간격을 지킨다.
+      true: 'sticky bottom-0 -mt-24 -mb-16 bg-page py-16 md:contents',
+    },
+  },
+})
+
+export const buyLinkVariants = cva('', {
+  variants: {
+    isExpanded: {
+      true: 'md:col-start-2 md:row-start-3 md:w-240',
+      false: 'md:min-w-115',
     },
   },
 })
@@ -71,7 +80,7 @@ export const actionVariants = cva('grid grid-cols-2', {
 export const detailButtonVariants = cva('', {
   variants: {
     isExpanded: {
-      true: 'md:row-start-1 md:mt-2 md:w-115 md:self-start md:justify-self-end',
+      true: 'md:col-start-2 md:row-start-1 md:mt-2 md:w-115 md:self-start md:justify-self-end',
       false: 'md:min-w-115',
     },
   },
