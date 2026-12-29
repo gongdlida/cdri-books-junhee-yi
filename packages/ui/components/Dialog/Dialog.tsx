@@ -40,7 +40,7 @@ export const Dialog = ({
             className,
           )}
         >
-          <BaseDialog.Title className='text-center text-title-sm-bold leading-24'>
+          <BaseDialog.Title className='py-10 text-center text-title-sm-bold leading-24'>
             {message}
           </BaseDialog.Title>
           <div className='mt-24 flex gap-8'>
