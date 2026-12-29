@@ -2,8 +2,9 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { createBooks, createErrorReply, mockBookList } from './book-list-api'
-import { BLUE } from './color'
+import { BLUE, HISTORY_HOVER, paintOnWhite } from './color'
 import {
+  expectAtTop,
   expectHistory,
   getBackButton,
   getBook,
@@ -19,6 +20,10 @@ import {
 } from './screen'
 
 const LONG_KEYWORD = '아주 긴 검색어 '.repeat(20).trim()
+
+/** 기록이 가득 찰 때까지 검색할 검색어 8개다. */
+const FULL_QUERIES = Array.from({ length: 8 }, (_, index) => `검색어${index + 1}`)
+const FULL_HISTORY = [...FULL_QUERIES].reverse()
 
 const mockBooks = (page: Page) =>
   mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
@@ -293,6 +298,129 @@ test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮�
   await page.keyboard.press('Tab')
   await expect(buyLink).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
+})
+
+for (const width of [1440, 320]) {
+  test(`SEARCH-07-8 폭이 ${width}px일 때 기록이 8개이면 목록은 5개 반까지만 보이고, 목록 안에서 스크롤하면 8개를 모두 볼 수 있다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await mockBooks(page)
+    await page.goto('/')
+    await searchAll(page, FULL_QUERIES)
+    await expectHistory(page, FULL_HISTORY)
+
+    const rows = getHistory(page).getByRole('listitem')
+    const list = await readBox(getHistory(page))
+    const sixth = await readBox(rows.nth(5))
+    expect(list.y + list.height).toBe(sixth.y + sixth.height / 2)
+    await expect(rows.nth(4)).toBeInViewport({ ratio: 1 })
+    await expect(rows.nth(6)).not.toBeInViewport()
+
+    await rows.first().hover()
+    await page.mouse.wheel(0, 400)
+    await expect(rows.last()).toBeInViewport({ ratio: 1 })
+    expect(await readBox(getHistory(page))).toEqual(list)
+    await expectAtTop(page)
+  })
+}
+
+test('SEARCH-07-9 Tab으로 마지막 기록까지 옮기면 옮길 때마다 그 기록과 선택한 테두리가 잘리지 않고 보인다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await page.goto('/')
+  await searchAll(page, FULL_QUERIES)
+  await expectHistory(page, FULL_HISTORY)
+  const list = await readBox(getHistory(page))
+
+  for (const query of FULL_HISTORY) {
+    for (const name of [query, `${query} 삭제`]) {
+      await page.keyboard.press('Tab')
+      const button = getHistoryButton(page, name)
+      await expect(button).toBeFocused()
+      await expect(button).toBeInViewport({ ratio: 1 })
+      // 테두리는 버튼에서 2px 떨어져 있고 두께가 2px이다.
+      const box = await readBox(button)
+      expect(box.x - 4).toBeGreaterThanOrEqual(list.x)
+      expect(box.y - 4).toBeGreaterThanOrEqual(list.y)
+      expect(box.x + box.width + 4).toBeLessThanOrEqual(list.x + list.width)
+      expect(box.y + box.height + 4).toBeLessThanOrEqual(list.y + list.height)
+    }
+  }
+})
+
+test('SEARCH-07-11 검색어나 삭제 버튼에 마우스를 올리면 그 기록의 줄 전체만 배경색이 바뀐다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  await page.goto('/')
+  await searchAll(page, FULL_QUERIES)
+  await expectHistory(page, FULL_HISTORY)
+  const rows = getHistory(page).getByRole('listitem')
+  const searchBar = await readBox(page.getByRole('search'))
+
+  const readColors = async () => {
+    const colors = await rows.evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node).backgroundColor),
+    )
+    return Promise.all(colors.map((color) => paintOnWhite(page, color)))
+  }
+  const plain = await paintOnWhite(page, 'transparent')
+  const highlighted = await paintOnWhite(page, HISTORY_HOVER)
+  const expectOnlyHovered = (hovered: number | null) =>
+    expect
+      .poll(readColors)
+      .toEqual(FULL_HISTORY.map((_, index) => (index === hovered ? highlighted : plain)))
+
+  await expectOnlyHovered(null)
+  for (const name of ['검색어7', '검색어7 삭제']) {
+    await getHistoryButton(page, name).hover()
+    await expectOnlyHovered(1)
+    await expect(getHistoryButton(page, name)).toHaveCSS('opacity', '1')
+  }
+  expect(await readBox(rows.nth(1))).toMatchObject({
+    x: searchBar.x,
+    width: searchBar.width,
+  })
+
+  // 목록의 둥근 모서리 밖에는 줄이 없다.
+  const list = await readBox(getHistory(page))
+  await page.mouse.move(list.x + 2, list.y + list.height - 2)
+  await expectOnlyHovered(null)
+})
+
+test('기록의 줄 안에는 눌러도 반응하지 않는 틈이 없다', async ({ page }) => {
+  await mockBooks(page)
+  await page.goto('/')
+  await searchAll(page, ['하루키', '김영하', '한강'])
+  await expectHistory(page, ['한강', '김영하', '하루키'])
+
+  const rows = getHistory(page).getByRole('listitem')
+  const row = await readBox(rows.nth(1))
+  const right = row.x + row.width - 1
+  const bottom = row.y + row.height - 1
+  // 검색어와 X의 경계. X는 그림의 왼쪽으로 8px까지다.
+  const border = (await readBox(getHistoryButton(page, '김영하 삭제'))).x - 8
+
+  // 지우면 아래의 기록이 같은 자리로 올라온다.
+  await page.mouse.click(right, row.y + 1)
+  await expect(rows).toHaveText(['한강', '하루키'])
+  await page.mouse.click(border + 1, bottom)
+  await expect(rows).toHaveText(['한강'])
+
+  await searchAll(page, ['김영하', '하루키'])
+  for (const [x, y] of [
+    [row.x + 1, row.y + 1],
+    [border - 1, bottom],
+  ] as const) {
+    await getSearchInput(page).click()
+    const keyword = await rows.nth(1).innerText()
+    await page.mouse.click(x, y)
+    await expect(getHistory(page)).toBeHidden()
+    await expect(getSearchInput(page)).toHaveValue(keyword)
+    await expect(getBook(page, `${keyword} 1권`)).toBeVisible()
+  }
 })
 
 test('검색창을 선택해도 테두리가 보이지 않고, Tab으로 옮긴 기록과 X에는 보인다', async ({
