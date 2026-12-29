@@ -2,9 +2,8 @@ import Image from 'next/image'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { coverVariants } from '@/features/book/shared/components/elements/BookCover/bookCover.variants'
 import { OriginalCover } from '@/features/book/shared/components/elements/OriginalCover'
-
-import { coverVariants } from './bookCover.variants'
 
 interface BookCoverProps {
   thumbnail: string

@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 
-import { SearchContent } from './elements/SearchContent'
+import { SearchContent } from '@/features/book/search/components/elements/SearchContent'
 
 export const BookSearch = () => {
   return (

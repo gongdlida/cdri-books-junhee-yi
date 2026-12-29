@@ -2,10 +2,13 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { createBooks, createBrokenReply, mockBookList } from './book-list-api'
-import { FAVORITE_EMPTY, FAVORITE_RED, paintOnWhite, WHITE } from './color'
-import { breakReading, slowDownOpening, slowDownSaving } from './favorite-storage'
+import { createBooks, createBrokenReply, mockBookList } from '@/tests/e2e/book-list-api'
+import { FAVORITE_EMPTY, FAVORITE_RED, paintOnWhite, WHITE } from '@/tests/e2e/color'
+import {
+  breakReading,
+  slowDownOpening,
+  slowDownSaving,
+} from '@/tests/e2e/favorite-storage'
 import {
   expectFavorite,
   expectHistory,
@@ -14,7 +17,7 @@ import {
   getPageButton,
   getRetryButton,
   search,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 /** 앞에서부터 책의 값을 바꾼 검색 결과를 준비한다. 책의 id는 `하루키-1`부터다. */
 const mockBooks = (page: Page, changed: Partial<Book>[] = []) =>

@@ -1,8 +1,7 @@
+import { GUEST_USER_ID } from '@/features/book/shared/constant'
+import type { Favorite } from '@/features/book/shared/service'
 import { formatNumber } from '@/features/common/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { GUEST_USER_ID } from './constant'
-import type { Favorite } from './service'
 
 /** 할인가가 없는 책이면 null이다. (D-02) */
 export const getSalePrice = ({ price, salePrice }: Pick<Book, 'price' | 'salePrice'>) =>

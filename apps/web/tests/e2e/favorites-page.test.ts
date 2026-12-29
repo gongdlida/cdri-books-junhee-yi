@@ -2,9 +2,12 @@ import { chromium, expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { createBooks, mockBookList } from './book-list-api'
-import { breakReading, slowDownOpening, slowDownSaving } from './favorite-storage'
+import { createBooks, mockBookList } from '@/tests/e2e/book-list-api'
+import {
+  breakReading,
+  slowDownOpening,
+  slowDownSaving,
+} from '@/tests/e2e/favorite-storage'
 import {
   expectAtTop,
   expectCurrentPage,
@@ -15,7 +18,7 @@ import {
   getPageButton,
   getPagination,
   getRetryButton,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 /** 검색 결과는 21권이고, 책의 id는 `하루키-1`부터다. changed로 모든 책의 값을 바꾼다. */
 const mockBooks = (page: Page, readChanged: () => Partial<Book> = () => ({})) =>

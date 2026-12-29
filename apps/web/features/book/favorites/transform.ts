@@ -1,6 +1,5 @@
+import { BOOKS_PER_PAGE } from '@/features/book/favorites/constant'
 import type { Favorite } from '@/features/book/shared/service'
-
-import { BOOKS_PER_PAGE } from './constant'
 
 /** 최근에 찜한 책부터 늘어놓고 한 페이지를 고른다. 마지막 페이지를 넘으면 마지막 페이지를 준다. (D-07, APP-08) */
 export const createFavoritePage = (favorites: Favorite[], requestedPage: number) => {

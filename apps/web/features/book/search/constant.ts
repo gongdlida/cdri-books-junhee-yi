@@ -1,7 +1,6 @@
+import type { SearchFailure } from '@/features/book/search/type'
 import type { SearchTarget } from '@/server/book/search/book-list/contract'
 import type { ErrorCode } from '@/server/common/contract'
-
-import type { SearchFailure } from './type'
 
 export const RESULT_LABEL = '도서 검색 결과'
 

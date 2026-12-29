@@ -1,12 +1,14 @@
 import { Button } from '@repo/ui/button'
 import { HeartIcon } from '@repo/ui/icons/heartIcon'
 
+import {
+  favoriteButtonVariants,
+  heartVariants,
+} from '@/features/book/shared/components/elements/FavoriteButton/favoriteButton.variants'
 import { useSaveFavoriteMutation } from '@/features/book/shared/hooks/mutations'
 import { useIsFavoriteQuery } from '@/features/book/shared/hooks/queries'
 import { createFavorite } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { favoriteButtonVariants, heartVariants } from './favoriteButton.variants'
 
 interface FavoriteButtonProps {
   book: Book
