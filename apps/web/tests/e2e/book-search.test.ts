@@ -414,22 +414,28 @@ for (const width of [1440, 390, 320]) {
 
     gate.open()
     await expect(getBook(page, '하루키 1권')).toBeVisible()
+    // 한글 글꼴은 글자가 처음 보일 때 받는다. 다 받기 전에 재면 다른 글꼴의 폭이 나온다.
+    await page.evaluate(() => document.fonts.ready.then(() => {}))
     const boxes = await readBookBoxes(page)
+    const names = ['표지', '제목', '저자', '출판사', '금액', '구매하기', '상세보기']
     const isText = (index: number) => index >= 1 && index <= 4
 
     // 글자의 폭은 책마다 달라 막대가 글자의 자리를 넘지 않는지만 본다.
     for (const [index, box] of boxes.entries()) {
       const { x, y, width: barWidth, height } = rows[0][index]
-      expect(Math.abs(x - box.x)).toBeLessThan(1)
-      expect(Math.abs(y + height / 2 - (box.y + box.height / 2))).toBeLessThan(1)
+      const name = names[index]
+      expect.soft(Math.abs(x - box.x), name).toBeLessThan(1)
+      expect
+        .soft(Math.abs(y + height / 2 - (box.y + box.height / 2)), name)
+        .toBeLessThan(1)
       if (isText(index)) {
-        expect(barWidth).toBeGreaterThan(0)
-        expect(barWidth).toBeLessThan(box.width + 1)
-        expect(height).toBeGreaterThan(0)
-        expect(height).toBeLessThan(box.height + 1)
+        expect.soft(barWidth, name).toBeGreaterThan(0)
+        expect.soft(barWidth, name).toBeLessThan(box.width + 1)
+        expect.soft(height, name).toBeGreaterThan(0)
+        expect.soft(height, name).toBeLessThan(box.height + 1)
       } else {
-        expect(Math.abs(barWidth - box.width)).toBeLessThan(1)
-        expect(Math.abs(height - box.height)).toBeLessThan(1)
+        expect.soft(Math.abs(barWidth - box.width), name).toBeLessThan(1)
+        expect.soft(Math.abs(height - box.height), name).toBeLessThan(1)
       }
     }
   })
