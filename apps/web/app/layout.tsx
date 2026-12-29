@@ -37,7 +37,8 @@ const RootLayout = ({ children }: RootLayoutProps) => {
             </main>
           </QueryProvider>
         </div>
-        <ToastRegion />
+        {/* 화면 아래에 붙은 버튼이 있으면 그 버튼에서 16px 위에 띄운다. */}
+        <ToastRegion className='in-has-data-stuck:bottom-80' />
       </body>
     </html>
   )

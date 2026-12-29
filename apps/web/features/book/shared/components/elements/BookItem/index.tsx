@@ -28,6 +28,20 @@ interface BookItemProps {
   renderOnCover: (isLarge: boolean) => ReactNode
 }
 
+/** 버튼이 화면 아래에 붙어 있는 동안 표시해 둔다. 토스트가 이 표시를 보고 버튼 위로 올라간다. (COMMON-10) */
+const markStuck = (actions: HTMLDivElement) => {
+  const observer = new IntersectionObserver(
+    ([entry]) => actions.toggleAttribute('data-stuck', entry?.isIntersecting),
+    // 화면의 맨 아래 1%에 닿아 있는지만 본다.
+    { rootMargin: '-99% 0px 0px' },
+  )
+  observer.observe(actions)
+  return () => {
+    observer.disconnect()
+    actions.removeAttribute('data-stuck')
+  }
+}
+
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const itemRef = useRef<HTMLLIElement>(null)
@@ -95,7 +109,7 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
         </div>
       )}
       {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 요소를 두고 자리만 바꾼다. */}
-      <div className={actionVariants({ isExpanded })}>
+      <div ref={isExpanded ? markStuck : null} className={actionVariants({ isExpanded })}>
         <a
           href={url}
           target='_blank'
