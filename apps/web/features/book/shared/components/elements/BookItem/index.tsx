@@ -1,7 +1,8 @@
 import { Button, buttonVariants } from '@repo/ui/button'
 import { ArrowIcon } from '@repo/ui/icons/arrowIcon'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 
 import { BookCover } from '@/features/book/shared/components/elements/BookCover'
 import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
@@ -29,12 +30,36 @@ interface BookItemProps {
 
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
+  const itemRef = useRef<HTMLLIElement>(null)
   const { thumbnail, originalCover, title, authors, publisher, contents, price, url } =
     book
   const salePrice = getSalePrice(book)
 
+  const handleToggle = () => {
+    const item = itemRef.current
+    if (!item) return
+    const { top, bottom } = item.getBoundingClientRect()
+    // 접을 때 책의 위쪽이 화면 밖에 있으면 화면의 맨 위로 옮긴다. (COMMON-04)
+    const nextTop = isExpanded ? Math.max(top, 0) : top
+
+    // 움직이는 중에 다시 누르면 앞의 움직임이 높이를 재는 데 섞인다.
+    item.getAnimations().forEach((animation) => animation.cancel())
+    flushSync(() => setIsExpanded(!isExpanded))
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      item.animate(
+        {
+          height: [`${bottom - nextTop}px`, `${item.getBoundingClientRect().height}px`],
+          overflowY: ['clip', 'clip'],
+        },
+        { duration: 200, easing: 'ease-out' },
+      )
+    }
+    // 높이를 재는 동안 페이지가 짧아져 브라우저가 스크롤을 옮겼으면 되돌리는 일도 한다.
+    window.scrollBy(0, item.getBoundingClientRect().top - nextTop)
+  }
+
   return (
-    <li className={bookItemVariants({ isExpanded })}>
+    <li ref={itemRef} className={bookItemVariants({ isExpanded })}>
       <div className={infoVariants({ isExpanded })}>
         <BookCover
           thumbnail={thumbnail}
@@ -81,7 +106,7 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
         <Button
           variant='secondary'
           aria-expanded={isExpanded}
-          onClick={() => setIsExpanded(!isExpanded)}
+          onClick={handleToggle}
           className={detailButtonVariants({ isExpanded })}
         >
           상세보기

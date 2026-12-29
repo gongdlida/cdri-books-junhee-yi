@@ -6,7 +6,8 @@ export const bookItemVariants = cva(
     variants: {
       isExpanded: {
         true: 'gap-32 pt-24 pb-40 md:grid-rows-[1fr_auto_auto] md:gap-x-48 md:pl-54',
-        false: 'gap-16 py-16 md:items-center md:gap-56 md:pl-48',
+        // 접히는 동안 항목이 내용보다 높아도 내용을 맨 위에 둔다.
+        false: 'gap-16 py-16 md:content-start md:items-center md:gap-56 md:pl-48',
       },
     },
   },
@@ -15,7 +16,8 @@ export const bookItemVariants = cva(
 export const infoVariants = cva('flex min-w-0', {
   variants: {
     isExpanded: {
-      true: 'flex-col gap-32 md:row-span-3 md:flex-row md:items-start',
+      // 펼쳐지는 동안 글이 버튼을 밀어내지 않고 가려지게 해, 버튼이 항목의 아래 끝을 따라간다.
+      true: 'min-h-0 flex-col gap-32 overflow-y-clip md:row-span-3 md:flex-row md:items-start',
       false: 'items-start gap-16 md:items-center md:gap-48',
     },
   },
