@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
 import { createBooks, mockBookList } from '@/tests/e2e/book-list-api'
+import { expectDefaultCover } from '@/tests/e2e/cover'
 import {
   breakReading,
   slowDownOpening,
@@ -525,6 +526,64 @@ test('FAV-07-1 상세보기를 누르면 책이 펼쳐지고, 구매하기를 �
   await getFavorite(page, 1).getByRole('link', { name: '구매하기' }).click()
   await expect(await opened).toHaveURL('https://book.example/1')
   await expectOrders(page, [1])
+})
+
+test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 수 있고, 내가 찜한 책에서도 검색 결과와 같은 문구와 기본 표지가 보인다', async ({
+  page,
+}) => {
+  const missing = {
+    thumbnail: null,
+    authors: [],
+    contents: null,
+    price: null,
+    salePrice: -1,
+  }
+  // 첫 책만 정보가 없다. 둘째 책은 표지의 자리를 비교하는 데 쓴다.
+  await mockBookList(page, (request) => {
+    const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
+    return {
+      ...rest,
+      books: books.map((book, index) => (index === 0 ? { ...book, ...missing } : book)),
+    }
+  })
+  /** 없는 정보의 자리에 정한 문구와 기본 표지가 보이는지 접힌 책과 펼친 책에서 확인한다. */
+  const expectMissing = async (book: Locator, full: Locator) => {
+    const detailButtons = [book, full].map((item) =>
+      item.getByRole('button', { name: '상세보기' }),
+    )
+    const price = book.getByText('가격 정보 없음', { exact: true })
+    const expectCommon = async () => {
+      await expect(book.getByText('저자 정보 없음', { exact: true })).toBeVisible()
+      await expect(price).toHaveCount(1)
+      await expect(price).toBeVisible()
+      await expect(book.getByText(/원$/)).toHaveCount(0)
+      await expect(book.getByRole('link', { name: '판매처 확인' })).toBeVisible()
+      await expect(book.getByRole('link', { name: '구매하기' })).toHaveCount(0)
+      await expectDefaultCover(book, full)
+    }
+
+    await expectCommon()
+    for (const button of detailButtons) await button.click()
+    await expect(book.getByText('책 소개가 없습니다.', { exact: true })).toBeVisible()
+    await expectCommon()
+    for (const button of detailButtons) await button.click()
+    await expect(book.getByText('책 소개가 없습니다.')).toBeHidden()
+  }
+
+  await openSearch(page)
+  await expectMissing(getBooks(page).nth(0), getBooks(page).nth(1))
+  await toggleHeart(page, 1, true)
+  await toggleHeart(page, 2, true)
+
+  await openFavorites(page)
+  await expectCount(page, 2)
+  await expectOrders(page, [2, 1])
+  await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
+
+  // 저장된 값을 다시 읽어도 같다.
+  await page.reload()
+  await expectOrders(page, [2, 1])
+  await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
 })
 
 test('COMMON-11-1 찜을 해제한 책은 검색 결과에서 빈 하트로 보이고 찜 목록에 없다', async ({
