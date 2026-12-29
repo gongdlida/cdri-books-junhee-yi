@@ -17,7 +17,6 @@ const notoSansKr = Noto_Sans_KR({
 
 export const metadata: Metadata = {
   title: 'CERTICOS BOOKS',
-  description: '책을 검색하고 마음에 드는 책을 찜해 두는 서비스',
 }
 
 type RootLayoutProps = {

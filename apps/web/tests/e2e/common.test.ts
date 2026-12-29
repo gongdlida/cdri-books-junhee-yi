@@ -435,15 +435,6 @@ test('COMMON-15-2 두 페이지의 탭에 아이콘이 있고, 아이콘을 불�
   }
 })
 
-test('COMMON-15-3 두 페이지의 설명이 서비스 설명이다', async ({ request }) => {
-  for (const address of ['/', '/favorites']) {
-    const html = await (await request.get(address)).text()
-    expect(html).toContain(
-      '<meta name="description" content="책을 검색하고 마음에 드는 책을 찜해 두는 서비스"/>',
-    )
-  }
-})
-
 test('COMMON-16-1 없는 주소로 접속하면 안내가 보이고, 버튼을 누르면 도서 검색으로 이동한다', async ({
   page,
 }) => {
