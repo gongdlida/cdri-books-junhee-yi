@@ -45,8 +45,9 @@ export const SearchResult = ({
     onPageCorrect,
   })
 
+  // 감싸는 요소를 두면 안의 빈 화면과 안내가 본문의 남은 영역을 채우지 못한다. (APP-09)
   return (
-    <div>
+    <>
       <BookCount
         label={RESULT_LABEL}
         loadingText={isCountLoading ? '검색 중…' : undefined}
@@ -75,6 +76,6 @@ export const SearchResult = ({
           onPageChange={onPageChange}
         />
       )}
-    </div>
+    </>
   )
 }
