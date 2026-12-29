@@ -15,7 +15,6 @@
 | `use client` | 공식 문서가 권장함. [서버와 클라이언트 컴포넌트](https://nextjs.org/docs/app/getting-started/server-and-client-components) |
 | `server-only` | 우리 결정. [서버와 클라이언트 컴포넌트](https://nextjs.org/docs/app/getting-started/server-and-client-components). 문서는 선택 사항으로 안내한다 |
 | `NEXT_PUBLIC_` | 공식 문서가 요구함. [서버와 클라이언트 컴포넌트](https://nextjs.org/docs/app/getting-started/server-and-client-components) |
-| 원본 함수 호출 | 공식 문서가 권장함. [BFF 안내](https://nextjs.org/docs/app/guides/backend-for-frontend) |
 
 ## 페이지
 
