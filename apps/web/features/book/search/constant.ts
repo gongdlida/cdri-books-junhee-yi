@@ -17,7 +17,7 @@ export const SEARCH_TARGETS = [
   { value: 'publisher', label: '출판사' },
 ] as const satisfies { value: SearchTarget; label: string }[]
 
-/** 불러오는 동안 보여줄 스켈레톤의 줄 수 (SEARCH-17-9) */
+/** 불러오는 동안 보여줄 스켈레톤의 줄 수 (SEARCH-17-14) */
 export const SKELETON_ROW_COUNT = 10
 
 /** 스켈레톤이 보이면 번쩍이지 않게 유지하는 최소 시간 (SEARCH-17-11) */
