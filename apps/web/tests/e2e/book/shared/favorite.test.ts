@@ -248,7 +248,9 @@ test('COMMON-12-2 찜한 책인지 읽기 전에는 하트가 없고, 찜한 책
     // 첫 책의 하트가 화면에 보인 상태를 모두 모은다.
     const seen = new Set<string | null>()
     new MutationObserver(() => {
-      const heart = document.querySelector('main li [aria-pressed]')
+      const heart = Array.from(document.getElementsByTagName('button')).find(
+        (button) => button.ariaLabel === '찜하기',
+      )
       if (heart) seen.add(heart.ariaPressed)
     }).observe(document, { subtree: true, childList: true, attributes: true })
     Object.assign(window, { readSeenHearts: () => [...seen] })
