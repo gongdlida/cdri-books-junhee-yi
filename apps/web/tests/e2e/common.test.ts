@@ -355,15 +355,20 @@ test('COMMON-02-9 검색 전 화면에서 로고를 누르면 다이얼로그가
   await expect(getFavoritesTitle(page)).toBeVisible()
 })
 
-test('COMMON-02-9 주소에 검색어가 아닌 값만 있어도 검색 전 화면이면 다이얼로그가 보이지 않는다', async ({
-  page,
-}) => {
-  await page.goto('/?utm_source=share')
-  await expect(getEmptyText(page)).toBeVisible()
-  await getLogo(page).click()
-  await expect(getResetDialog(page)).toBeHidden()
-  await expect(getEmptyText(page)).toBeVisible()
-})
+for (const { name, address } of [
+  { name: '검색어가 아닌 값만', address: '/?utm_source=share' },
+  { name: '공백뿐인 검색어가', address: '/?query=%20' },
+]) {
+  test(`COMMON-02-9 주소에 ${name} 있어도 검색 전 화면이면 다이얼로그가 보이지 않는다`, async ({
+    page,
+  }) => {
+    await page.goto(address)
+    await expect(getEmptyText(page)).toBeVisible()
+    await getLogo(page).click()
+    await expect(getResetDialog(page)).toBeHidden()
+    await expect(getEmptyText(page)).toBeVisible()
+  })
+}
 
 test('COMMON-02-10 초기화해도 검색 기록이 남아 있다', async ({ page }) => {
   await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))

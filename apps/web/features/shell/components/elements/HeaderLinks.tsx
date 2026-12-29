@@ -15,7 +15,7 @@ export const HeaderLinks = () => {
   const [lastQueryString, setLastQueryString] = useState('')
   const searchHref =
     lastQueryString === '' ? PATHS.search : `${PATHS.search}?${lastQueryString}`
-  const hasSearch = Boolean(new URLSearchParams(lastQueryString).get('query'))
+  const hasSearch = Boolean(new URLSearchParams(lastQueryString).get('query')?.trim())
 
   // onClick과 달리 새 탭으로 여는 클릭에는 불리지 않는다. (COMMON-01, COMMON-02)
   const createNavigateHandler =
