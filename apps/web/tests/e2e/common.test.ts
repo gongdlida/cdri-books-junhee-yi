@@ -7,8 +7,8 @@ import {
   createErrorReply,
   createGate,
   mockBookList,
-} from './book-list-api'
-import { BLUE } from './color'
+} from '@/tests/e2e/book-list-api'
+import { BLUE } from '@/tests/e2e/color'
 import {
   expectCurrentPage,
   expectDetail,
@@ -26,7 +26,7 @@ import {
   getSearchingText,
   getSearchInput,
   search,
-} from './screen'
+} from '@/tests/e2e/screen'
 
 const getMenu = (page: Page, name: string) =>
   page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })

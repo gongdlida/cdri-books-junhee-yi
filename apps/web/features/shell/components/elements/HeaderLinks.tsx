@@ -5,10 +5,9 @@ import { usePathname } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import type { ComponentProps } from 'react'
 
+import { Logo } from '@/features/shell/components/elements/Logo'
+import { QueryStringReader } from '@/features/shell/components/elements/QueryStringReader'
 import { MENUS, PATHS } from '@/features/shell/constant'
-
-import { Logo } from './Logo'
-import { QueryStringReader } from './QueryStringReader'
 
 export const HeaderLinks = () => {
   const pathname = usePathname()
