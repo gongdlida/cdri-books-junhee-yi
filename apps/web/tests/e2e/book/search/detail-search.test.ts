@@ -676,3 +676,18 @@ test('팝업의 입력란을 선택해도 테두리가 보이지 않는다', asy
   await expect(getDetailInput(page)).toHaveCSS('outline-style', 'none')
   await expect(getDetailPopup(page)).toHaveCSS('outline-style', 'none')
 })
+
+for (const width of [1440, 1920]) {
+  test(`APP-05-4 화면 폭 ${width}px에서 상세검색의 오른쪽 끝이 목록의 오른쪽 끝과 같다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1080 })
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키')
+    await expect(getBooks(page)).toHaveCount(10)
+
+    const button = await readBox(getDetailButton(page))
+    const list = await readBox(getBookList(page))
+    expect(button.x + button.width).toBeCloseTo(list.x + list.width, 0)
+  })
+}

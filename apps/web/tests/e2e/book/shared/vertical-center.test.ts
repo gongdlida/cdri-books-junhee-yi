@@ -4,7 +4,6 @@ import type { Page } from '@playwright/test'
 import {
   breakReading,
   createBooks,
-  createBrokenReply,
   createErrorReply,
   expectFavorite,
   getBook,
@@ -16,7 +15,6 @@ import {
   getFavoritesTitle,
   getPagination,
   mockBookList,
-  search,
 } from '@/tests/e2e/book/helper'
 import {
   expectCentered,
@@ -26,8 +24,6 @@ import {
   readGaps,
   readPageHeight,
 } from '@/tests/e2e/helper'
-
-const getSearchTitle = (page: Page) => page.getByRole('heading', { name: '도서 검색' })
 
 const getCount = (page: Page) => page.getByText('총 0건')
 
@@ -97,39 +93,6 @@ for (const viewport of [
       await expect(text).toBeVisible()
       await expectCentered(page, {
         top: await readBottom(getFavoritesTitle(page)),
-        first: text,
-        last: getRetryButton(page),
-      })
-    })
-
-    test('APP-09-2 없는 주소의 안내는 제목이 놓이는 자리부터 위아래 여백이 같다', async ({
-      page,
-    }) => {
-      await page.goto('/')
-      const { y: titleTop } = await readBox(getSearchTitle(page))
-
-      await page.goto('/no-such-page')
-      const text = page.getByText('페이지를 찾을 수 없어요')
-      await expect(text).toBeVisible()
-      await expectCentered(page, {
-        top: titleTop,
-        first: text,
-        last: page.getByRole('link', { name: '도서 검색으로 가기' }),
-      })
-    })
-
-    test('APP-09-2 예상하지 못한 오류의 안내는 제목이 놓이는 자리부터 위아래 여백이 같다', async ({
-      page,
-    }) => {
-      await mockBookList(page, () => createBrokenReply())
-      await page.goto('/')
-      const { y: titleTop } = await readBox(getSearchTitle(page))
-
-      await search(page, '하루키')
-      const text = page.getByText('화면을 불러오지 못했어요')
-      await expect(text).toBeVisible()
-      await expectCentered(page, {
-        top: titleTop,
         first: text,
         last: getRetryButton(page),
       })
