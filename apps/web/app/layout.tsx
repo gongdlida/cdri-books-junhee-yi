@@ -26,7 +26,7 @@ type RootLayoutProps = {
 const RootLayout = ({ children }: RootLayoutProps) => {
   return (
     <html lang='ko' className={notoSansKr.variable}>
-      <body>
+      <body className='group'>
         {/* 팝업이 z-index와 상관없이 화면 위에 놓이게 한다. */}
         <div className='isolate'>
           <QueryProvider>
@@ -38,7 +38,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
           </QueryProvider>
         </div>
         {/* 화면 아래에 붙은 버튼이 있으면 그 버튼에서 16px 위에 띄운다. */}
-        <ToastRegion className='in-has-data-stuck:bottom-80' />
+        <ToastRegion className='group-has-data-stuck:bottom-80' />
       </body>
     </html>
   )
