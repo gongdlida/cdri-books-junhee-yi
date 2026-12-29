@@ -630,26 +630,26 @@ test('COMMON-04-1 펼친 책의 상세보기를 누르면 책 소개와 원가�
 })
 
 /** 상세보기를 누르고, 화면이 그려질 때마다 책의 높이와 아래 끝의 자리를 0.5초 동안 읽는다. */
-const pressAndWatch = (book: Locator) =>
-  book.evaluate(async (item) => {
-    const read = () => {
-      const { height, bottom } = item.getBoundingClientRect()
-      return { height, bottom }
-    }
-    const before = read()
-    const button = [...item.querySelectorAll('button')].find(
-      ({ textContent }) => textContent === '상세보기',
-    )
-    // 움직임의 시각은 화면을 그리는 시각을 따르므로 그 시각에 맞춰 누른다.
-    const pressedAt = await new Promise<number>(requestAnimationFrame)
-    button?.click()
-    const frames: { time: number; height: number; bottom: number }[] = []
-    while (performance.now() - pressedAt < 500) {
-      const time = await new Promise<number>(requestAnimationFrame)
-      frames.push({ time: time - pressedAt, ...read() })
-    }
-    return { before, frames }
-  })
+const pressAndWatch = async (book: Locator) =>
+  book.evaluate(
+    async (item, button) => {
+      const read = () => {
+        const { height, bottom } = item.getBoundingClientRect()
+        return { height, bottom }
+      }
+      const before = read()
+      // 움직임의 시각은 화면을 그리는 시각을 따르므로 그 시각에 맞춰 누른다.
+      const pressedAt = await new Promise<number>(requestAnimationFrame)
+      if (button instanceof HTMLElement) button.click()
+      const frames: { time: number; height: number; bottom: number }[] = []
+      while (performance.now() - pressedAt < 500) {
+        const time = await new Promise<number>(requestAnimationFrame)
+        frames.push({ time: time - pressedAt, ...read() })
+      }
+      return { before, frames }
+    },
+    await getDetailButton(book).elementHandle(),
+  )
 
 const LONG_INTRODUCTION = { contents: '하루키 1권의 책 소개 '.repeat(200).trim() }
 
