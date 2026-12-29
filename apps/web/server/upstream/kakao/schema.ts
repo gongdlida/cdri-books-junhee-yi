@@ -5,16 +5,16 @@ import { z } from 'zod'
 const linkSchema = z.url({ protocol: /^https?$/ })
 const textSchema = z.string().regex(/\S/)
 
-/** 통과하지 못한 책은 목록에서 뺀다. (COMMON-18) */
 export const bookSchema = z.object({
-  thumbnail: linkSchema,
+  // 없거나 잘못되면 그 책을 목록에서 뺀다. (COMMON-18)
   title: textSchema,
-  authors: z.array(z.string()).refine((names) => names.some((name) => name.trim())),
   publisher: textSchema,
-  contents: textSchema,
-  price: z.number().positive(),
   url: linkSchema,
-  // 없거나 잘못돼도 책을 빼지 않는 값이다.
+  // 없거나 잘못돼도 책을 빼지 않고 없는 값으로 받는다. (COMMON-18)
+  thumbnail: linkSchema.nullable().catch(null),
+  authors: z.array(z.string()).catch([]),
+  contents: textSchema.nullable().catch(null),
+  price: z.number().positive().nullable().catch(null),
   sale_price: z.number().nullable().catch(null),
   isbn: z.string().catch(''),
 })

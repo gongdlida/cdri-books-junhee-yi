@@ -1,12 +1,30 @@
 import { formatPrice } from '@/features/book/shared/transform'
 
 interface BookPricesProps {
-  price: number
-  /** 할인가가 없으면 null이다 */
-  salePrice: number | null
+  /** 가격이 없는 책이면 null이다. 할인가가 없으면 salePrice가 null이다 */
+  prices: { price: number; salePrice: number | null } | null
+  /** 펼친 책에는 원가와 할인가를, 접힌 책에는 금액 하나를 보여준다 */
+  isExpanded: boolean
 }
 
-export const BookPrices = ({ price, salePrice }: BookPricesProps) => {
+export const BookPrices = ({ prices, isExpanded }: BookPricesProps) => {
+  if (!prices) {
+    return (
+      <p className='text-body-sm-regular whitespace-nowrap text-secondary'>
+        가격 정보 없음
+      </p>
+    )
+  }
+
+  const { price, salePrice } = prices
+  if (!isExpanded) {
+    return (
+      <p className='text-title-sm-bold whitespace-nowrap'>
+        {formatPrice(salePrice ?? price)}
+      </p>
+    )
+  }
+
   return (
     <div className='flex flex-col items-end gap-16 whitespace-nowrap'>
       <p className='flex items-center gap-8'>
