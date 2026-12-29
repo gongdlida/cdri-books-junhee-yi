@@ -516,3 +516,43 @@ test('마지막 페이지를 넘긴 주소로 접속해 실패하면 오류 문�
   await expect(page.getByText('도서 검색 결과')).toBeHidden()
   await expect(getPagination(page)).toBeHidden()
 })
+
+test('검색에 실패하면 검색 중과 건수가 보이지 않는다', async ({ page }) => {
+  const gate = createGate()
+  await page.route('**/api/book/search/book-list?*', async (route) => {
+    await gate.opened
+    return route.abort()
+  })
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getSearchingText(page)).toBeVisible()
+
+  gate.open()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expect(page.getByText(/총 .*건/)).toBeHidden()
+  await expect(page.getByText('도서 검색 결과')).toBeHidden()
+})
+
+test('SEARCH-18-11 다시 불러오다 실패한 결과로 돌아와도 책, 총 건수, 페이지 번호가 그대로 보인다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await page.clock.setFixedTime(RECEIVED_AT)
+  await page.goto('/')
+  await search(page, '하루키')
+  await expect(getPagination(page)).toBeVisible()
+
+  await page.route('**/api/book/search/book-list?*', (route) => route.abort())
+  await page.clock.setFixedTime(RECEIVED_AT + 5000)
+  const failed = page.waitForEvent('requestfailed')
+  await getSearchInput(page).press('Enter')
+  await failed
+  await page.goBack()
+  await expect(getEmptyText(page)).toBeVisible()
+  await page.goForward()
+
+  await expect(getBook(page, '하루키 1권')).toBeVisible()
+  await expect(getSearchingText(page)).toBeHidden()
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expect(getPagination(page)).toBeVisible()
+})
