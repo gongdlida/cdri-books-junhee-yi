@@ -2,11 +2,10 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-
-import { createBooks, mockBookList } from './book-list-api'
-import { TOAST_BLACK, WHITE } from './color'
-import { slowDownSaving } from './favorite-storage'
-import { expectFavorite, getBooks, getToast } from './screen'
+import { createBooks, mockBookList } from '@/tests/e2e/book-list-api'
+import { TOAST_BLACK, WHITE } from '@/tests/e2e/color'
+import { slowDownSaving } from '@/tests/e2e/favorite-storage'
+import { expectFavorite, getBooks, getToast } from '@/tests/e2e/screen'
 
 const RETRY_FAILED = '지금은 찜을 저장할 수 없어요'
 

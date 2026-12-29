@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 
 import { Header } from '@/features/shell/components/elements/Header'
 
-import './globals.css'
+import '@/app/globals.css'
 
 // 원가에 쓰는 굵기 350을 표현하려고 가변 글꼴로 불러온다.
 const notoSansKr = Noto_Sans_KR({
