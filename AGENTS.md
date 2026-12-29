@@ -20,7 +20,7 @@
 | `packages/ui/**`, `packages/config-tailwind/**` | `react` | [디자인 시스템](DESIGN.md) |
 | `spec.md`, `docs/**` | | [문서 규칙](docs/README.md) |
 
-- 고른 스킬과 이름이 같은 파일이 `apps/web/docs/rules`에 있으면 함께 읽는다. 이 서비스에만 해당하는 규칙이다.
+- 고른 스킬과 이름이 같은 규칙이 [문서 맵](apps/web/docs/README.md#이-서비스의-규칙)에 있으면 함께 읽는다. 이 서비스에만 해당하는 규칙이다.
 - 스킬에 없는 API를 쓸 때만 공식 문서에서 해당하는 페이지를 읽는다.
 
 서로 다르면 `spec.md`, `apps/web/docs/rules`와 `DESIGN.md`, 스킬, 기존 코드 순서로 따른다. 다른 곳은 PR의 `개발자가 확인할 것`에 적는다.
