@@ -22,18 +22,15 @@ import {
   getDetailButton,
   getEmptyText,
   getFailedText,
+  getFavoritesTitle,
+  getMenu,
   getPageButton,
   getRetryButton,
   getSearchingText,
   getSearchInput,
+  readBox,
   search,
 } from '@/tests/e2e/screen'
-
-const getMenu = (page: Page, name: string) =>
-  page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })
-
-const getFavoritesTitle = (page: Page) =>
-  page.getByRole('heading', { name: '내가 찜한 책' })
 
 const getLogo = (page: Page) => page.getByRole('link', { name: 'CERTICOS BOOKS' })
 
@@ -51,12 +48,6 @@ const resetFromLogo = async (page: Page) => {
 }
 
 const getUnexpectedErrorText = (page: Page) => page.getByText('화면을 불러오지 못했어요')
-
-const readBox = async (locator: Locator) => {
-  const box = await locator.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
 
 test('COMMON-01-1 현재 페이지의 메뉴에만 밑줄이 보인다', async ({ page }) => {
   const expectUnderlined = async (current: string, other: string) => {

@@ -1,6 +1,15 @@
 import { expect } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+/** 시계를 멈춰 둘 시각 */
+export const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
+
+export const getMenu = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })
+
+export const getFavoritesTitle = (page: Page) =>
+  page.getByRole('heading', { name: '내가 찜한 책' })
+
 export const getSearchInput = (page: Page) =>
   page.getByRole('textbox', { name: '검색어', exact: true })
 
@@ -16,6 +25,12 @@ export const getBooks = (page: Page) => getBookList(page).getByRole('listitem')
 
 export const getBook = (page: Page, title: string) =>
   page.getByRole('heading', { name: title, exact: true })
+
+/** `하루키`를 검색한 주소로 들어가 책 10권이 보일 때까지 기다린다. */
+export const openSearch = async (page: Page) => {
+  await page.goto('/?query=하루키')
+  await expect(getBooks(page)).toHaveCount(10)
+}
 
 /** 스켈레톤은 화면 낭독기가 읽지 않는, 글자 없는 줄이다. */
 export const getSkeletonRows = (page: Page) =>
@@ -141,6 +156,11 @@ export const expectHistory = async (page: Page, keywords: string[]) => {
   await expect(getHistory(page).getByRole('listitem')).toHaveText(keywords)
 }
 
+export const getHeart = (page: Page, order: number) =>
+  getBooks(page)
+    .nth(order - 1)
+    .getByRole('button', { name: '찜하기' })
+
 /** 하트가 찜한 상태인지 확인한다. */
 export const expectFavorite = (heart: Locator, expected: boolean) =>
   expect(heart).toHaveAttribute('aria-pressed', String(expected))
@@ -150,3 +170,10 @@ export const waitForMotion = (book: Locator) =>
   book.evaluate((item) =>
     Promise.all(item.getAnimations().map(({ finished }) => finished)),
   )
+
+/** 요소의 자리와 크기를 읽는다. */
+export const readBox = async (locator: Locator) => {
+  const box = await locator.boundingBox()
+  if (!box) throw new Error('화면에 보이지 않습니다.')
+  return box
+}

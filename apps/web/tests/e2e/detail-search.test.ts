@@ -29,6 +29,7 @@ import {
   getSearchingText,
   getSearchInput,
   getTargetSelect,
+  readBox,
   search,
   searchDetail,
 } from '@/tests/e2e/screen'
@@ -43,12 +44,6 @@ const mockBooks = (page: Page) =>
   })
 
 const getOptions = (page: Page) => page.getByRole('option')
-
-const readBox = async (target: Locator) => {
-  const box = await target.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
 
 /** 건수 앞의 글자다. 조건, 검색어, `검색 결과`의 조각으로 나뉘어 있어도 이어진 글자로 찾는다. */
 const getLabel = (page: Page, text: string) => page.getByText(text, { exact: true })

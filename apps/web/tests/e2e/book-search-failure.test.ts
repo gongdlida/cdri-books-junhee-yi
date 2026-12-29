@@ -22,11 +22,10 @@ import {
   getRetryButton,
   getSearchingText,
   getSearchInput,
+  RECEIVED_AT,
   search,
   watchText,
 } from '@/tests/e2e/screen'
-
-const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
 
 const createServerError = () => createErrorReply(502, 'UPSTREAM_FAILED')
 

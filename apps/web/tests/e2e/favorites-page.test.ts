@@ -16,9 +16,11 @@ import {
   getBackButton,
   getBook,
   getBooks,
+  getMenu,
   getPageButton,
   getPagination,
   getRetryButton,
+  openSearch,
   waitForMotion,
 } from '@/tests/e2e/screen'
 
@@ -29,20 +31,12 @@ const mockBooks = (page: Page, readChanged: () => Partial<Book> = () => ({})) =>
     return { ...rest, books: books.map((book) => ({ ...book, ...readChanged() })) }
   })
 
-const openSearch = async (page: Page) => {
-  await page.goto('/?query=하루키')
-  await expect(getBooks(page)).toHaveCount(10)
-}
-
 const getFavoriteList = (page: Page) => page.getByRole('list', { name: '찜한 책' })
 
 const getFavorites = (page: Page) => getFavoriteList(page).getByRole('listitem')
 
 const getFavorite = (page: Page, order: number) =>
   getFavorites(page).filter({ has: getBook(page, `하루키 ${order}권`) })
-
-const getMenu = (page: Page, name: string) =>
-  page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name })
 
 const openFavorites = async (page: Page) => {
   await getMenu(page, '내가 찜한 책').click()

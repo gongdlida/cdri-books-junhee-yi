@@ -16,23 +16,16 @@ import {
   getEmptyPicture,
   getEmptyText,
   getFailedText,
+  getFavoritesTitle,
   getPagination,
   getRetryButton,
+  readBox,
   search,
 } from '@/tests/e2e/screen'
 
 const getSearchTitle = (page: Page) => page.getByRole('heading', { name: '도서 검색' })
 
-const getFavoritesTitle = (page: Page) =>
-  page.getByRole('heading', { name: '내가 찜한 책' })
-
 const getCount = (page: Page) => page.getByText('총 0건')
-
-const readBox = async (locator: Locator) => {
-  const box = await locator.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
 
 const readBottom = async (locator: Locator) => {
   const { y, height } = await readBox(locator)

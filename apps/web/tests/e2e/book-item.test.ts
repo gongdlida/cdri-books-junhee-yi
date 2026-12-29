@@ -6,7 +6,6 @@ import { createBooks, createGate, mockBookList } from '@/tests/e2e/book-list-api
 import {
   expectDefaultCover,
   getCover,
-  readBox,
   readCoverBox,
   readCoverPixels,
 } from '@/tests/e2e/cover'
@@ -15,12 +14,11 @@ import {
   getBook,
   getBooks,
   getPageButton,
+  readBox,
+  RECEIVED_AT,
   search,
   waitForMotion,
 } from '@/tests/e2e/screen'
-
-/** 시계를 멈춰 둘 시각 */
-const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
 
 /** 첫 책의 값만 바꾼 검색 결과를 연다. */
 const openBooks = async (page: Page, changed: Partial<Book> = {}) => {

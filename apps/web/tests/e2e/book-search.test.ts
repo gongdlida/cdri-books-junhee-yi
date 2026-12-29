@@ -33,11 +33,10 @@ import {
   getSearchingText,
   getSearchInput,
   getSkeletonRows,
+  RECEIVED_AT,
   search,
   watchText,
 } from '@/tests/e2e/screen'
-
-const RECEIVED_AT = new Date('2026-01-01T00:00:00Z').getTime()
 
 /** 멈춘 시계에서 화면이 바뀔 만큼만 흐르게 하는 시간. 0.5초보다 훨씬 짧아야 한다. */
 const SETTLE_MS = 20

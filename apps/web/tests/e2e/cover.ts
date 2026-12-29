@@ -2,17 +2,12 @@ import { expect } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
 import { LIGHT_GREY, SUBTITLE_GREY } from '@/tests/e2e/color'
+import { readBox } from '@/tests/e2e/screen'
 
 /** 표지는 옆의 제목이 뜻을 전하는 그림이라 이름이 없다. */
 export const getCover = (book: Locator) => book.getByRole('presentation')
 
 export type Box = { x: number; y: number; width: number; height: number }
-
-export const readBox = async (locator: Locator) => {
-  const box = await locator.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
 
 /** 표지의 자리를 읽는다. 펼친 표지의 높이는 279.85px이고 화면에는 280줄로 칠해진다. */
 export const readCoverBox = async (cover: Locator) => {
