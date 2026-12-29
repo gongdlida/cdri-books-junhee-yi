@@ -1,0 +1,181 @@
+import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
+
+import {
+  getBook,
+  getBooks,
+  getBuyLink,
+  getCover,
+  getExpandButton,
+  getIntroduction,
+  openTenBooks,
+  readCoverBox,
+  waitForMotion,
+} from '@/tests/e2e/book/helper'
+import { expectNoHorizontalScroll, readBox } from '@/tests/e2e/helper'
+
+for (const width of [1440, 768, 390, 320]) {
+  test(`COMMON-13-1 화면 폭 ${width}px에서 긴 제목은 두 줄, 긴 저자와 출판사는 각각 한 줄 말줄임으로 보이고 버튼은 밀려나지 않는다`, async ({
+    page,
+  }) => {
+    const title = '아주 긴 책 제목 '.repeat(20).trim()
+    const author = '이름이 아주 긴 저자 '.repeat(20).trim()
+    const publisher = '이름이 아주 긴 출판사 '.repeat(20).trim()
+    await page.setViewportSize({ width, height: 900 })
+    await openTenBooks(page, { title, authors: [author], publisher })
+    const [long, short] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+
+    const heading = getBook(page, title)
+    expect((await readBox(heading)).height).toBe(48)
+    expect(await heading.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(
+      true,
+    )
+    for (const [longText, shortText] of [
+      [long.getByText(author), short.getByText('무라카미 하루키, 양억관')],
+      [long.getByText(publisher), short.getByText('민음사')],
+    ] as const) {
+      expect((await readBox(longText)).height).toBe((await readBox(shortText)).height)
+      expect(await longText.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
+        true,
+      )
+
+      await expect(longText).toHaveCSS('text-overflow', 'ellipsis')
+      // 제목이 길어도 저자와 출판사가 보여야 한다.
+      expect((await readBox(longText)).width).toBeGreaterThan(80)
+      // 행간보다 긴 글자의 아래쪽이 잘리지 않아야 한다.
+      await expect(longText).toHaveCSS('overflow-y', 'visible')
+    }
+    expect(await readBox(getCover(long))).toMatchObject({ width: 48, height: 68 })
+
+    const longLink = await readBox(getBuyLink(long))
+    const shortLink = await readBox(getBuyLink(short))
+    expect([longLink.x, longLink.width]).toEqual([shortLink.x, shortLink.width])
+    expect(longLink.width).toBeGreaterThanOrEqual(120)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width)
+  })
+}
+
+for (const width of [1440, 768, 767, 390, 320]) {
+  test(`COMMON-13-4 화면 폭 ${width}px에서 저자가 제목 아래에, 출판사가 저자 아래에 보이고 펼쳐도 같다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openTenBooks(page)
+    const book = getBooks(page).first()
+    const expectOrder = async () => {
+      const title = await readBox(getBook(page, '하루키 1권'))
+      const author = await readBox(book.getByText('무라카미 하루키, 양억관'))
+      const publisher = await readBox(book.getByText('민음사'))
+      expect(author.x).toBe(title.x)
+      expect(author.y).toBeGreaterThanOrEqual(title.y + title.height)
+      expect(publisher.x).toBe(title.x)
+      expect(publisher.y).toBeGreaterThanOrEqual(author.y + author.height)
+    }
+
+    await expectOrder()
+    await getExpandButton(book).click()
+    await expect(getIntroduction(page)).toBeVisible()
+    await expectOrder()
+  })
+}
+
+for (const width of [1440, 390, 320]) {
+  test(`COMMON-13-5 화면 폭 ${width}px에서 저자가 많아 말줄임으로 보이는 책도 접힌 채로 출판사가 전부 보인다`, async ({
+    page,
+  }) => {
+    const authors = Array.from({ length: 30 }, (_, index) => `저자 ${index + 1}`)
+    await page.setViewportSize({ width, height: 900 })
+    await openTenBooks(page, { authors })
+    const book = getBooks(page).first()
+    const isCut = (text: Locator) =>
+      text.evaluate((node) => node.scrollWidth > node.clientWidth)
+
+    expect(await isCut(book.getByText(authors.join(', ')))).toBe(true)
+    const publisher = book.getByText('민음사')
+    await expect(publisher).toBeInViewport({ ratio: 1 })
+    expect(await isCut(publisher)).toBe(false)
+  })
+}
+
+for (const width of [1440, 390]) {
+  test(`COMMON-13-6 화면 폭 ${width}px에서 저자가 없는 책은 접었을 때와 펼쳤을 때 모두 제목 아래에 저자 정보 없음이 보이고 그 아래에 출판사가 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openTenBooks(page, { authors: [] })
+    const [missing, credited] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+    /** 제목의 왼쪽 위에서 잰 저자 자리와 출판사의 자리다. */
+    const readPlaces = async (book: Locator, order: number, author: string) => {
+      const title = await readBox(getBook(page, `하루키 ${order}권`))
+      const [authorBox, publisherBox] = [
+        await readBox(book.getByText(author, { exact: true })),
+        await readBox(book.getByText('민음사')),
+      ]
+      expect(authorBox.y).toBeGreaterThanOrEqual(title.y + title.height)
+      expect(publisherBox.y).toBeGreaterThanOrEqual(authorBox.y + authorBox.height)
+      return [authorBox, publisherBox].map(({ x, y, height }) => ({
+        x: x - title.x,
+        y: y - title.y,
+        height,
+      }))
+    }
+    // 저자가 있는 책의 저자, 출판사와 자리가 같다.
+    const expectSamePlaces = async () =>
+      expect(await readPlaces(missing, 1, '저자 정보 없음')).toEqual(
+        await readPlaces(credited, 2, '무라카미 하루키, 양억관'),
+      )
+
+    await expectSamePlaces()
+    for (const book of [missing, credited]) {
+      await getExpandButton(book).click()
+      await waitForMotion(book)
+    }
+    await expect(getIntroduction(page)).toBeVisible()
+    await expectSamePlaces()
+  })
+}
+
+for (const width of [1440, 768, 390, 320]) {
+  test(`COMMON-13-2 화면 폭 ${width}px에서 긴 제목과 저자, 출판사도 펼치면 위에서부터 차례로 전부 보인다`, async ({
+    page,
+  }) => {
+    const title = '아주 긴 책 제목 '.repeat(20).trim()
+    const author = '이름이 아주 긴 저자 '.repeat(20).trim()
+    const publisher = '이름이 아주 긴 출판사 '.repeat(20).trim()
+    await page.setViewportSize({ width, height: 900 })
+    await openTenBooks(page, { title, authors: [author], publisher })
+    const book = getBooks(page).first()
+    await getExpandButton(book).click()
+    await waitForMotion(book)
+
+    for (const text of [
+      getBook(page, title),
+      book.getByText(author),
+      book.getByText(publisher),
+    ]) {
+      expect((await readBox(text)).height).toBeGreaterThan(48)
+      // 글꼴이 행간보다 커서 몇 px은 넘친다. 가려진 줄이 있으면 한 줄(22px)보다 많이 넘친다.
+      const hidden = await text.evaluate((node) => ({
+        height: node.scrollHeight - node.clientHeight,
+        width: node.scrollWidth - node.clientWidth,
+      }))
+      expect(hidden.height).toBeLessThan(10)
+      expect(hidden.width).toBe(0)
+    }
+    // 글이 길어져도 표지는 늘어나지 않고 맨 위에 있다.
+    const coverBox = await readCoverBox(getCover(book))
+    expect(coverBox).toMatchObject({ width: 193, height: 280 })
+    expect(coverBox.y - (await readBox(book)).y).toBe(24)
+
+    const titleBox = await readBox(getBook(page, title))
+    const authorBox = await readBox(book.getByText(author))
+    expect(authorBox.x).toBe(titleBox.x)
+    expect(authorBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height)
+    const publisherBox = await readBox(book.getByText(publisher))
+    expect(publisherBox.x).toBe(titleBox.x)
+    expect(publisherBox.y).toBeGreaterThanOrEqual(authorBox.y + authorBox.height)
+    await expectNoHorizontalScroll(page, width)
+  })
+}

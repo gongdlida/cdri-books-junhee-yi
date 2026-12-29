@@ -5,11 +5,6 @@ import {
   createBooks,
   createErrorReply,
   createGate,
-  mockBookList,
-} from '@/tests/e2e/book-list-api'
-import {
-  chooseTarget,
-  expectAtTop,
   expectCurrentPage,
   expectDetail,
   expectHistory,
@@ -20,7 +15,6 @@ import {
   getBooks,
   getDetailButton,
   getDetailInput,
-  getDetailPopup,
   getDetailSubmit,
   getEmptyText,
   getHistory,
@@ -29,9 +23,18 @@ import {
   getSearchingText,
   getSearchInput,
   getTargetSelect,
+  mockBookList,
   search,
   searchDetail,
-} from '@/tests/e2e/screen'
+} from '@/tests/e2e/book/helper'
+import { expectAtTop, readBox } from '@/tests/e2e/helper'
+
+const getDetailPopup = (page: Page) => page.getByRole('dialog', { name: '상세 검색' })
+
+const chooseTarget = async (page: Page, name: string) => {
+  await getTargetSelect(page).click()
+  await page.getByRole('option', { name }).click()
+}
 
 const TARGET_NAMES = { title: '제목', person: '저자명', publisher: '출판사' }
 
@@ -43,12 +46,6 @@ const mockBooks = (page: Page) =>
   })
 
 const getOptions = (page: Page) => page.getByRole('option')
-
-const readBox = async (target: Locator) => {
-  const box = await target.boundingBox()
-  if (!box) throw new Error('화면에 보이지 않습니다.')
-  return box
-}
 
 /** 건수 앞의 글자다. 조건, 검색어, `검색 결과`의 조각으로 나뉘어 있어도 이어진 글자로 찾는다. */
 const getLabel = (page: Page, text: string) => page.getByText(text, { exact: true })
@@ -679,3 +676,18 @@ test('팝업의 입력란을 선택해도 테두리가 보이지 않는다', asy
   await expect(getDetailInput(page)).toHaveCSS('outline-style', 'none')
   await expect(getDetailPopup(page)).toHaveCSS('outline-style', 'none')
 })
+
+for (const width of [1440, 1920]) {
+  test(`APP-05-4 화면 폭 ${width}px에서 상세검색의 오른쪽 끝이 목록의 오른쪽 끝과 같다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1080 })
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키')
+    await expect(getBooks(page)).toHaveCount(10)
+
+    const button = await readBox(getDetailButton(page))
+    const list = await readBox(getBookList(page))
+    expect(button.x + button.width).toBeCloseTo(list.x + list.width, 0)
+  })
+}
