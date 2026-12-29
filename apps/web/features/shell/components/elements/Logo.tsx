@@ -17,7 +17,6 @@ export const Logo = ({ hasSearch }: LogoProps) => {
   const linkRef = useRef<HTMLAnchorElement>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
-  // onClick과 달리 새 탭으로 여는 클릭에는 불리지 않는다. (COMMON-02)
   const handleNavigate: ComponentProps<typeof Link>['onNavigate'] = (event) => {
     if (hasSearch) {
       event.preventDefault()
