@@ -1,7 +1,7 @@
 export const FAVORITES_STORE = 'favorites'
 export const FAVORITED_AT_INDEX = 'favoritedAt'
 
-/** 찜한 시점의 책 정보 (FAV-02) */
+/** 찜한 시점의 책 정보 (FAV-02). 없는 값은 null이나 빈 배열로 저장한다 (COMMON-18) */
 type FavoriteBook = {
   id: string
   thumbnail: string | null
@@ -10,8 +10,8 @@ type FavoriteBook = {
   title: string
   authors: string[]
   publisher: string
-  contents: string
-  price: number
+  contents: string | null
+  price: number | null
   salePrice: number | null
   url: string
 }

@@ -31,6 +31,12 @@ const openBooks = async (page: Page, changed: Partial<Book> = {}) => {
 
 const getBuyLink = (book: Locator) => book.getByRole('link', { name: '구매하기' })
 
+/** 가격이 없는 책은 `구매하기` 대신 이 이름이다. */
+const getSellerLink = (book: Locator) => book.getByRole('link', { name: '판매처 확인' })
+
+/** Kakao는 정가가 없는 책의 할인가를 -1로 준다. */
+const NO_PRICE = { price: null, salePrice: -1 }
+
 const getDetailButton = (book: Locator) => book.getByRole('button', { name: '상세보기' })
 
 /** 펼치거나 접는 움직임이 끝날 때까지 기다린다. */
@@ -66,6 +72,38 @@ test('COMMON-06-1 구매하기를 누르면 새 탭에 도서 링크가 열리�
   await expect(getBook(page, '하루키 1권')).toBeVisible()
 })
 
+test('COMMON-06-2 가격이 없는 책은 접었을 때와 펼쳤을 때 모두 버튼의 이름이 판매처 확인이고, 누르면 새 탭에 도서 링크가 열린다', async ({
+  page,
+}) => {
+  const url = 'https://book.example/detail?id=1'
+  await page
+    .context()
+    .route('https://book.example/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '' }),
+    )
+  await openBooks(page, { ...NO_PRICE, url })
+  const book = getBooks(page).first()
+  const address = page.url()
+
+  const expectSellerLink = async () => {
+    await expect(getBuyLink(book)).toHaveCount(0)
+    const opened = page.context().waitForEvent('page')
+    await getSellerLink(book).click()
+    const tab = await opened
+    await expect(tab).toHaveURL(url)
+    await tab.close()
+    await expect(page).toHaveURL(address)
+  }
+
+  await expectSellerLink()
+  await getDetailButton(book).click()
+  await waitForMotion(book)
+  await expectSellerLink()
+  // 가격이 있는 책의 버튼은 그대로다.
+  await expect(getBuyLink(getBooks(page).nth(1))).toBeVisible()
+  await expect(getSellerLink(getBooks(page).nth(1))).toHaveCount(0)
+})
+
 test('APP-04-1 금액에 천 단위 쉼표와 원을 붙인다', async ({ page }) => {
   await openBooks(page, { price: 12000, salePrice: null })
   await expect(
@@ -79,6 +117,51 @@ test('COMMON-09-1 접힌 책에는 할인가가 보이고, 할인가가 없으�
   await openBooks(page, { price: 20000, salePrice: null })
   await expect(getBooks(page).nth(0).getByText(/원$/)).toHaveText('20,000원')
   await expect(getBooks(page).nth(1).getByText(/원$/)).toHaveText('13,300원')
+})
+
+for (const width of [1440, 390]) {
+  test(`COMMON-09-2 화면 폭 ${width}px에서 가격이 없는 책은 접혀 있을 때 금액 자리에 가격 정보 없음이 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page, NO_PRICE)
+    const [missing, priced] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+    const text = missing.getByText('가격 정보 없음', { exact: true })
+    await expect(text).toBeVisible()
+    await expect(missing.getByText(/원$/)).toHaveCount(0)
+
+    /** 책의 왼쪽 위에서 잰 글자의 자리다. */
+    const readPlace = async (book: Locator, amount: Locator) => {
+      const [item, box] = [await readBox(book), await readBox(amount)]
+      return {
+        left: box.x - item.x,
+        right: box.x + box.width - item.x,
+        top: box.y - item.y,
+        middle: box.y + box.height / 2 - item.y,
+      }
+    }
+    const [shown, expected] = [
+      await readPlace(missing, text),
+      await readPlace(priced, priced.getByText(/원$/)),
+    ]
+    if (width >= 768) {
+      // 금액처럼 버튼 왼쪽에 오른쪽 끝을 맞추고 줄의 세로 가운데에 둔다.
+      expect(Math.abs(shown.right - expected.right)).toBeLessThan(1)
+      expect(Math.abs(shown.middle - expected.middle)).toBeLessThan(1)
+    } else {
+      // 금액처럼 출판사 아래에 왼쪽 끝을 맞춘다.
+      expect([shown.left, shown.top]).toEqual([expected.left, expected.top])
+    }
+  })
+}
+
+test('COMMON-09-2 정가가 없으면 할인가만 있어도 금액 대신 가격 정보 없음이 보인다', async ({
+  page,
+}) => {
+  await openBooks(page, { price: null, salePrice: 13300 })
+  const book = getBooks(page).first()
+  await expect(book.getByText('가격 정보 없음', { exact: true })).toBeVisible()
+  await expect(book.getByText(/원$/)).toHaveCount(0)
 })
 
 for (const salePrice of [0, -1, 20000, 20001]) {
@@ -537,6 +620,44 @@ for (const width of [1440, 390, 320]) {
   })
 }
 
+for (const width of [1440, 390]) {
+  test(`COMMON-13-6 화면 폭 ${width}px에서 저자가 없는 책은 접었을 때와 펼쳤을 때 모두 제목 아래에 저자 정보 없음이 보이고 그 아래에 출판사가 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page, { authors: [] })
+    const [missing, credited] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+    /** 제목의 왼쪽 위에서 잰 저자 자리와 출판사의 자리다. */
+    const readPlaces = async (book: Locator, order: number, author: string) => {
+      const title = await readBox(getBook(page, `하루키 ${order}권`))
+      const [authorBox, publisherBox] = [
+        await readBox(book.getByText(author, { exact: true })),
+        await readBox(book.getByText('민음사')),
+      ]
+      expect(authorBox.y).toBeGreaterThanOrEqual(title.y + title.height)
+      expect(publisherBox.y).toBeGreaterThanOrEqual(authorBox.y + authorBox.height)
+      return [authorBox, publisherBox].map(({ x, y, height }) => ({
+        x: x - title.x,
+        y: y - title.y,
+        height,
+      }))
+    }
+    // 저자가 있는 책의 저자, 출판사와 자리가 같다.
+    const expectSamePlaces = async () =>
+      expect(await readPlaces(missing, 1, '저자 정보 없음')).toEqual(
+        await readPlaces(credited, 2, '무라카미 하루키, 양억관'),
+      )
+
+    await expectSamePlaces()
+    for (const book of [missing, credited]) {
+      await getDetailButton(book).click()
+      await waitForMotion(book)
+    }
+    await expect(getIntroduction(page)).toBeVisible()
+    await expectSamePlaces()
+  })
+}
+
 test('COMMON-03-1 상세보기를 누르면 책 소개와 원가가 보인다', async ({ page }) => {
   await openBooks(page)
   const book = getBooks(page).first()
@@ -547,6 +668,23 @@ test('COMMON-03-1 상세보기를 누르면 책 소개와 원가가 보인다', 
   await expect(getIntroduction(page)).toBeVisible()
   await expect(book.getByText('원가', { exact: true })).toBeVisible()
   await expect(book.getByText('16,000원', { exact: true })).toBeVisible()
+})
+
+test('COMMON-03-5 책 소개가 없는 책을 펼치면 책 소개 아래에 책 소개가 없습니다.가 보인다', async ({
+  page,
+}) => {
+  await openBooks(page, { contents: null })
+  const book = getBooks(page).first()
+  const text = book.getByText('책 소개가 없습니다.', { exact: true })
+  await expect(text).toBeHidden()
+
+  await getDetailButton(book).click()
+  await waitForMotion(book)
+  await expect(text).toBeVisible()
+  const heading = await readBox(book.getByRole('heading', { name: '책 소개' }))
+  const textBox = await readBox(text)
+  expect(textBox.x).toBe(heading.x)
+  expect(textBox.y).toBeGreaterThanOrEqual(heading.y + heading.height)
 })
 
 test('COMMON-04-1 펼친 책의 상세보기를 누르면 책 소개와 원가가 사라진다', async ({
@@ -839,6 +977,42 @@ test('COMMON-07-3 할인가가 있는 책을 펼치면 원가에 취소선이 �
     priceBox.y + priceBox.height,
   )
 })
+
+for (const width of [1440, 390]) {
+  test(`COMMON-07-4 화면 폭 ${width}px에서 가격이 없는 책을 펼치면 가격 정보 없음이 보이고 원가, 할인가, 0원은 보이지 않는다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openBooks(page, NO_PRICE)
+    const book = getBooks(page).first()
+    await getDetailButton(book).click()
+    await waitForMotion(book)
+
+    const text = book.getByText('가격 정보 없음', { exact: true })
+    await expect(text).toHaveCount(1)
+    await expect(text).toBeVisible()
+    await expect(book.getByText('원가')).toHaveCount(0)
+    await expect(book.getByText('할인가')).toHaveCount(0)
+    await expect(book.getByText(/원$/)).toHaveCount(0)
+
+    // 원가와 할인가의 자리에 오른쪽 끝을 버튼에 맞춰 둔다.
+    const [textBox, link, detail] = [
+      await readBox(text),
+      await readBox(getSellerLink(book)),
+      await readBox(getDetailButton(book)),
+    ]
+    expect(Math.abs(textBox.x + textBox.width - (detail.x + detail.width))).toBeLessThan(
+      1,
+    )
+    if (width >= 768) {
+      expect(textBox.y + textBox.height).toBeLessThanOrEqual(link.y)
+    } else {
+      // 버튼은 화면 아래에 붙어 있어, 책 소개 아래에 있는지를 본다.
+      const introduction = await readBox(getIntroduction(page))
+      expect(textBox.y).toBeGreaterThanOrEqual(introduction.y + introduction.height)
+    }
+  })
+}
 
 for (const width of [1440, 768, 390, 320]) {
   test(`COMMON-13-2 화면 폭 ${width}px에서 긴 제목과 저자, 출판사도 펼치면 위에서부터 차례로 전부 보인다`, async ({
