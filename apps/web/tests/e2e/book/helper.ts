@@ -29,7 +29,6 @@ export const getBooks = (page: Page) => getBookList(page).getByRole('listitem')
 export const getBook = (page: Page, title: string) =>
   page.getByRole('heading', { name: title, exact: true })
 
-/** `하루키`를 검색한 주소로 들어가 책 10권이 보일 때까지 기다린다. */
 export const openSearch = async (page: Page) => {
   await page.goto('/?query=하루키')
   await expect(getBooks(page)).toHaveCount(10)

@@ -25,6 +25,7 @@ Figma `certicos Books` 시안을 기준으로 사용자에게 보이는 동작�
 | [BFF](./rules/bff.md) | Kakao를 부르는 코드의 위치, 제한 시간, 응답과 오류 |
 | [IndexedDB](./rules/indexeddb.md) | 찜과 검색 기록을 저장하는 구조와 함수, 버전 |
 | [React Query](./rules/react-query.md) | 목록을 불러오고 다시 불러오는 기준, 찜하기의 저장 |
+| [테스트](./rules/testing.md) | 단위 테스트와 화면 테스트의 폴더와 파일 이름, 공통 로직의 위치 |
 
 새 규칙은 스킬과 같은 이름의 파일로 만들고 위 표에 추가한다.
 
