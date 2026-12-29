@@ -670,4 +670,8 @@ test('APP-06-1 767px이면 모바일 배치로, 768px이면 데스크톱 배치�
   expect(await isMenuBelowLogo()).toBe(true)
   await page.setViewportSize({ width: 768, height: 800 })
   expect(await isMenuBelowLogo()).toBe(false)
+
+  const logo = await readBox(getLogo(page))
+  const menu = await readBox(getMenu(page, '도서 검색'))
+  expect(menu.x).toBeGreaterThan(logo.x + logo.width)
 })
