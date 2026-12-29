@@ -63,7 +63,7 @@ Node.js 24(24.14.1 이상)와 pnpm 10(10.28.2 이상)이 필요합니다.
 | --- | --- |
 | 1. 동작을 정합니다 | [찜을 저장하지 못했을 때](apps/web/features/book/shared/spec.md#찜을-저장하지-못했을-때) |
 | 2. 할 일을 나눕니다 | [이슈 #91](https://github.com/gongdlida/cdri-books-junhee-yi/issues/91) |
-| 3. 완료 조건마다 테스트를 둡니다 | [`COMMON-10-2`부터 시작하는 테스트](apps/web/tests/e2e/save-failure.test.ts) |
+| 3. 완료 조건마다 테스트를 둡니다 | [`COMMON-10-2`부터 시작하는 테스트](apps/web/tests/e2e/book/shared/save-failure.test.ts) |
 | 4. 화면과 완료 조건을 확인합니다 | [PR #104](https://github.com/gongdlida/cdri-books-junhee-yi/pull/104) |
 
 - **형식과 구조는 도구가 확인합니다.** `pnpm check`가 테스트 없는 완료 조건, 정한 자리에 없는 파일, 디자인 토큰과 문서의 차이를 찾습니다. 그래서 사람은 기능과 화면을 중심으로 리뷰합니다. 판단이 필요한 코드는 PR의 `개발자가 확인할 것`에 모읍니다.
