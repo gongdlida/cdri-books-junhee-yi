@@ -6,12 +6,6 @@ import {
   createBooks,
   createErrorReply,
   createGate,
-  createPendingReply,
-  mockBookList,
-} from '@/tests/e2e/book-list-api'
-import { LIGHT_GREY } from '@/tests/e2e/color'
-import {
-  expectAtTop,
   expectClearBooks,
   expectCurrentPage,
   expectDetail,
@@ -29,14 +23,22 @@ import {
   getHistory,
   getPageButton,
   getPagination,
-  getRetryButton,
   getSearchingText,
   getSearchInput,
   getSkeletonRows,
-  RECEIVED_AT,
+  mockBookList,
   search,
+} from '@/tests/e2e/book/helper'
+import {
+  expectAtTop,
+  getRetryButton,
+  LIGHT_GREY,
+  RECEIVED_AT,
   watchText,
-} from '@/tests/e2e/screen'
+} from '@/tests/e2e/helper'
+
+/** 끝나지 않는 응답이다. */
+const createPendingReply = () => new Promise<never>(() => {})
 
 /** 멈춘 시계에서 화면이 바뀔 만큼만 흐르게 하는 시간. 0.5초보다 훨씬 짧아야 한다. */
 const SETTLE_MS = 20

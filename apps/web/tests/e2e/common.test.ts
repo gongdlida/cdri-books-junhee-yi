@@ -6,16 +6,11 @@ import {
   createBrokenReply,
   createErrorReply,
   createGate,
-  mockBookList,
-} from '@/tests/e2e/book-list-api'
-import { BLUE } from '@/tests/e2e/color'
-import {
   expectCurrentPage,
   expectDetail,
   expectFavorite,
   expectHistory,
   expectInitialScreen,
-  getBackButton,
   getBook,
   getBookList,
   getBooks,
@@ -23,31 +18,21 @@ import {
   getEmptyText,
   getFailedText,
   getFavoritesTitle,
-  getMenu,
   getPageButton,
-  getRetryButton,
   getSearchingText,
   getSearchInput,
-  readBox,
+  mockBookList,
   search,
-} from '@/tests/e2e/screen'
-
-const getLogo = (page: Page) => page.getByRole('link', { name: 'CERTICOS BOOKS' })
-
-const getResetDialog = (page: Page) =>
-  page.getByRole('dialog', { name: '검색을 초기화할까요?' })
-
-const getDialogButton = (page: Page, name: '유지' | '초기화') =>
-  getResetDialog(page).getByRole('button', { name })
-
-/** 로고를 누르고, 묻는 다이얼로그에서 초기화를 누른다. */
-const resetFromLogo = async (page: Page) => {
-  await getLogo(page).click()
-  await getDialogButton(page, '초기화').click()
-  await expect(getResetDialog(page)).toBeHidden()
-}
-
-const getUnexpectedErrorText = (page: Page) => page.getByText('화면을 불러오지 못했어요')
+} from '@/tests/e2e/book/helper'
+import { BLUE, getBackButton, getRetryButton, readBox, tabTo } from '@/tests/e2e/helper'
+import {
+  getDialogButton,
+  getLogo,
+  getMenu,
+  getResetDialog,
+  getUnexpectedErrorText,
+  resetFromLogo,
+} from '@/tests/e2e/shell/helper'
 
 test('COMMON-01-1 현재 페이지의 메뉴에만 밑줄이 보인다', async ({ page }) => {
   const expectUnderlined = async (current: string, other: string) => {
@@ -557,15 +542,6 @@ test('예상하지 못한 오류에서 뒤로 가거나 다른 메뉴나 로고�
   await getMenu(page, '내가 찜한 책').click()
   await expect(getFavoritesTitle(page)).toBeVisible()
 })
-
-/** Tab만 눌러 요소를 선택한다. */
-const tabTo = async (page: Page, target: Locator) => {
-  for (let count = 0; count < 100; count += 1) {
-    if (await target.evaluate((element) => element === document.activeElement)) return
-    await page.keyboard.press('Tab')
-  }
-  throw new Error('Tab으로 선택할 수 없습니다.')
-}
 
 test('APP-07-1 마우스 없이 검색, 상세보기, 찜하기, 구매하기, 페이지 이동을 할 수 있다', async ({
   page,

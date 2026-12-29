@@ -2,10 +2,20 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
-import { createBooks, mockBookList } from '@/tests/e2e/book-list-api'
-import { TOAST_BLACK, WHITE } from '@/tests/e2e/color'
-import { slowDownSaving } from '@/tests/e2e/favorite-storage'
-import { expectFavorite, getBooks, getHeart, getToast, readBox } from '@/tests/e2e/screen'
+import {
+  createBooks,
+  expectFavorite,
+  getBooks,
+  getHeart,
+  mockBookList,
+  slowDownSaving,
+} from '@/tests/e2e/book/helper'
+import { readBox, toRgb, WHITE } from '@/tests/e2e/helper'
+
+const getToast = (page: Page) =>
+  page.getByRole('region', { name: '알림' }).getByRole('dialog')
+
+const TOAST_BLACK = toRgb('#222222')
 
 const RETRY_FAILED = '지금은 찜을 저장할 수 없어요'
 

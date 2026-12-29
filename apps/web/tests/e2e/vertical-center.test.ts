@@ -1,14 +1,11 @@
 import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import {
+  breakReading,
   createBooks,
   createBrokenReply,
   createErrorReply,
-  mockBookList,
-} from '@/tests/e2e/book-list-api'
-import { breakReading } from '@/tests/e2e/favorite-storage'
-import {
   expectFavorite,
   getBook,
   getBookList,
@@ -18,43 +15,21 @@ import {
   getFailedText,
   getFavoritesTitle,
   getPagination,
-  getRetryButton,
-  readBox,
+  mockBookList,
   search,
-} from '@/tests/e2e/screen'
+} from '@/tests/e2e/book/helper'
+import {
+  expectCentered,
+  getRetryButton,
+  readBottom,
+  readBox,
+  readGaps,
+  readPageHeight,
+} from '@/tests/e2e/helper'
 
 const getSearchTitle = (page: Page) => page.getByRole('heading', { name: '도서 검색' })
 
 const getCount = (page: Page) => page.getByText('총 0건')
-
-const readBottom = async (locator: Locator) => {
-  const { y, height } = await readBox(locator)
-  return y + height
-}
-
-/** 스크롤할 수 없으면 화면의 높이와 같다. */
-const readPageHeight = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollHeight)
-
-type Area = {
-  /** 남은 영역이 시작하는 높이. 위에 놓인 것의 아래 끝이다 */
-  top: number
-  first: Locator
-  last: Locator
-}
-
-/** 위 여백은 남은 영역의 위 끝부터 first까지, 아래 여백은 last부터 페이지의 아래 끝까지다. */
-const readGaps = async (page: Page, { top, first, last }: Area) => ({
-  above: (await readBox(first)).y - top,
-  below: (await readPageHeight(page)) - (await readBottom(last)),
-})
-
-/** 스크롤 없이 남은 영역의 세로 가운데에 있는지 확인한다. */
-const expectCentered = async (page: Page, area: Area) => {
-  const { above, below } = await readGaps(page, area)
-  expect(below).toBeCloseTo(above, 0)
-  expect(await readPageHeight(page)).toBe(page.viewportSize()?.height)
-}
 
 for (const viewport of [
   { width: 1440, height: 900 },

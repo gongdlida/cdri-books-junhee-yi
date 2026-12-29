@@ -1,24 +1,33 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { createBooks, createErrorReply, mockBookList } from '@/tests/e2e/book-list-api'
-import { BLUE, HISTORY_HOVER, paintOnWhite } from '@/tests/e2e/color'
 import {
-  expectAtTop,
+  createBooks,
+  createErrorReply,
   expectHistory,
-  getBackButton,
   getBook,
   getBookList,
   getBooks,
   getDetailButton,
   getEmptyText,
   getHistory,
-  getHistoryButton,
   getSearchInput,
-  readBox,
+  mockBookList,
   search,
   searchDetail,
-} from '@/tests/e2e/screen'
+} from '@/tests/e2e/book/helper'
+import {
+  BLUE,
+  expectAtTop,
+  getBackButton,
+  paintOnWhite,
+  readBox,
+} from '@/tests/e2e/helper'
+
+const getHistoryButton = (page: Page, name: string) =>
+  getHistory(page).getByRole('button', { name, exact: true })
+
+const HISTORY_HOVER = 'rgb(210 214 218 / 50%)'
 
 const LONG_KEYWORD = '아주 긴 검색어 '.repeat(20).trim()
 

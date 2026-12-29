@@ -6,26 +6,21 @@ import {
   createErrorReply,
   createGate,
   createHtmlReply,
-  mockBookList,
-} from '@/tests/e2e/book-list-api'
-import {
   expectCurrentPage,
   expectSearchingOnScreen,
   expectSkeleton,
-  getBackButton,
   getBook,
   getBookList,
   getEmptyText,
   getFailedText,
   getPageButton,
   getPagination,
-  getRetryButton,
   getSearchingText,
   getSearchInput,
-  RECEIVED_AT,
+  mockBookList,
   search,
-  watchText,
-} from '@/tests/e2e/screen'
+} from '@/tests/e2e/book/helper'
+import { getBackButton, getRetryButton, RECEIVED_AT, watchText } from '@/tests/e2e/helper'
 
 const createServerError = () => createErrorReply(502, 'UPSTREAM_FAILED')
 

@@ -5,11 +5,6 @@ import {
   createBooks,
   createErrorReply,
   createGate,
-  mockBookList,
-} from '@/tests/e2e/book-list-api'
-import {
-  chooseTarget,
-  expectAtTop,
   expectCurrentPage,
   expectDetail,
   expectHistory,
@@ -20,7 +15,6 @@ import {
   getBooks,
   getDetailButton,
   getDetailInput,
-  getDetailPopup,
   getDetailSubmit,
   getEmptyText,
   getHistory,
@@ -29,10 +23,18 @@ import {
   getSearchingText,
   getSearchInput,
   getTargetSelect,
-  readBox,
+  mockBookList,
   search,
   searchDetail,
-} from '@/tests/e2e/screen'
+} from '@/tests/e2e/book/helper'
+import { expectAtTop, readBox } from '@/tests/e2e/helper'
+
+const getDetailPopup = (page: Page) => page.getByRole('dialog', { name: '상세 검색' })
+
+const chooseTarget = async (page: Page, name: string) => {
+  await getTargetSelect(page).click()
+  await page.getByRole('option', { name }).click()
+}
 
 const TARGET_NAMES = { title: '제목', person: '저자명', publisher: '출판사' }
 
