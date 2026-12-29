@@ -9,9 +9,11 @@ import { PATHS } from '@/features/shell/constant'
 interface LogoProps {
   /** 초기화할 검색이 있는지 */
   hasSearch: boolean
+  /** 기억하는 검색의 주소. 메뉴의 `도서 검색`과 같다 */
+  searchHref: string
 }
 
-export const Logo = ({ hasSearch }: LogoProps) => {
+export const Logo = ({ hasSearch, searchHref }: LogoProps) => {
   const pathname = usePathname()
   const router = useRouter()
   const linkRef = useRef<HTMLAnchorElement>(null)
@@ -26,6 +28,11 @@ export const Logo = ({ hasSearch }: LogoProps) => {
     } else if (pathname === PATHS.search) {
       event.preventDefault()
     }
+  }
+
+  const handleKeep = () => {
+    // 검색 결과를 보고 있으면 옮기지 않는다. 옮기면 방문 기록이 늘어난다. (COMMON-02)
+    if (pathname !== PATHS.search) router.push(searchHref)
   }
 
   const handleConfirm = () => {
@@ -48,6 +55,8 @@ export const Logo = ({ hasSearch }: LogoProps) => {
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         message='검색을 초기화할까요?'
+        cancelLabel='유지'
+        onCancel={handleKeep}
         confirmLabel='초기화'
         onConfirm={handleConfirm}
       />

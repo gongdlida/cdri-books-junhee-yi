@@ -32,7 +32,7 @@ export const HeaderLinks = () => {
           <QueryStringReader onRead={setLastQueryString} />
         </Suspense>
       )}
-      <Logo hasSearch={hasSearch} />
+      <Logo hasSearch={hasSearch} searchHref={searchHref} />
       <nav aria-label='메뉴' className='flex gap-32 md:gap-56'>
         {MENUS.map(({ href, label }) => (
           <Link
