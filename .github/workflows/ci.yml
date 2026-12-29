@@ -59,6 +59,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # 기다리는 시간을 늘리지 않게, 세 브라우저는 main에서만 실행한다.
+        browser: ${{ fromJSON(github.event_name == 'push' && '["chromium", "firefox", "webkit"]' || '["chromium"]') }}
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
@@ -68,5 +70,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web exec playwright install --with-deps chromium
-      - run: pnpm check:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: pnpm --filter web exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm check:e2e --shard=${{ matrix.shard }}/4
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+      # 가끔 생기는 실패는 다시 실행하면 사라져, 그때의 기록을 남긴다.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-${{ matrix.browser }}-${{ matrix.shard }}
+          path: apps/web/test-results
+          retention-days: 7
