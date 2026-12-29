@@ -19,6 +19,7 @@ import {
   getPageButton,
   getPagination,
   getRetryButton,
+  waitForMotion,
 } from '@/tests/e2e/screen'
 
 /** 검색 결과는 21권이고, 책의 id는 `하루키-1`부터다. changed로 모든 책의 값을 바꾼다. */
@@ -565,6 +566,7 @@ test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 �
     await expectCommon()
     for (const button of detailButtons) await button.click()
     await expect(book.getByText('책 소개가 없습니다.', { exact: true })).toBeVisible()
+    for (const item of [book, full]) await waitForMotion(item)
     await expectCommon()
     for (const button of detailButtons) await button.click()
     await expect(book.getByText('책 소개가 없습니다.')).toBeHidden()
