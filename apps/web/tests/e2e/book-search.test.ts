@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import type { Book } from '@/server/book/search/book-list/contract'
 import {
   createBooks,
   createErrorReply,
@@ -114,7 +115,39 @@ test('SEARCH-01-3 결과가 없으면 안내가 보이고 검색어는 남아 �
   await expect(getSearchInput(page)).toHaveValue('없는 책')
 })
 
-test('SEARCH-01-9 값이 없는 책이 빠져 9권만 와도 9권과 총 건수가 그대로 보인다', async ({
+test('APP-01-2 표지, 저자, 책 소개, 가격이 없는 책이 섞여 있어도 마지막이 아닌 페이지에 10권이 모두 보인다', async ({
+  page,
+}) => {
+  const missing: Partial<Book>[] = [
+    { thumbnail: null },
+    { authors: [] },
+    { contents: null },
+    { price: null, salePrice: -1 },
+    { thumbnail: null, authors: [], contents: null, price: null, salePrice: -1 },
+  ]
+  await mockBookList(page, (request) => {
+    const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
+    return {
+      ...rest,
+      books: books.map((book, index) => ({ ...book, ...missing[index] })),
+    }
+  })
+  await page.goto('/')
+  await search(page, '하루키')
+
+  await expect(getBooks(page).getByRole('heading', { level: 2 })).toHaveText(
+    Array.from({ length: 10 }, (_, index) => `하루키 ${index + 1}권`),
+  )
+  await expect(page.getByText('총 21건')).toBeVisible()
+  await expectCurrentPage(page, 1)
+  await expect(getPageButton(page, '3페이지')).toBeVisible()
+  await expect(getBooks(page).nth(1)).toContainText('저자 정보 없음')
+  await expect(getBooks(page).nth(3)).toContainText('가격 정보 없음')
+  await expect(getBooks(page).nth(4)).toContainText('저자 정보 없음')
+  await expect(getBooks(page).nth(4)).toContainText('가격 정보 없음')
+})
+
+test('SEARCH-01-10 제목이나 출판사, 구매 링크가 없는 책이 빠져 9권만 와도 9권과 총 건수가 그대로 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => {
