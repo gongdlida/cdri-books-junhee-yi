@@ -405,36 +405,33 @@ for (const width of [1440, 390, 320]) {
     })
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/?query=하루키')
+    // 리눅스는 글자마다 폭을 정수로 반올림해 금액과 버튼의 자리가 몇 px 달라진다.
+    await page.addStyleTag({ content: '* { text-rendering: geometricPrecision }' })
     await expectSkeleton(page)
     const rows = await readSkeletonBars(page)
 
-    const bar = expect.objectContaining({ color: LIGHT_GREY, isVisible: true })
-    expect(rows).toEqual(Array.from({ length: 10 }, () => Array(7).fill(bar)))
+    const greyBar = expect.objectContaining({ color: LIGHT_GREY, isVisible: true })
+    expect(rows).toEqual(Array.from({ length: 10 }, () => Array(7).fill(greyBar)))
 
     gate.open()
     await expect(getBook(page, '하루키 1권')).toBeVisible()
-    // 한글 글꼴은 글자가 처음 보일 때 받는다. 다 받기 전에 재면 다른 글꼴의 폭이 나온다.
-    await page.evaluate(() => document.fonts.ready.then(() => {}))
     const boxes = await readBookBoxes(page)
-    const names = ['표지', '제목', '저자', '출판사', '금액', '구매하기', '상세보기']
-    const isText = (index: number) => index >= 1 && index <= 4
 
-    // 글자의 폭은 책마다 달라 막대가 글자의 자리를 넘지 않는지만 본다.
     for (const [index, box] of boxes.entries()) {
-      const { x, y, width: barWidth, height } = rows[0][index]
-      const name = names[index]
-      expect.soft(Math.abs(x - box.x), name).toBeLessThan(1)
-      expect
-        .soft(Math.abs(y + height / 2 - (box.y + box.height / 2)), name)
-        .toBeLessThan(1)
-      if (isText(index)) {
-        expect.soft(barWidth, name).toBeGreaterThan(0)
-        expect.soft(barWidth, name).toBeLessThan(box.width + 1)
-        expect.soft(height, name).toBeGreaterThan(0)
-        expect.soft(height, name).toBeLessThan(box.height + 1)
+      const bar = rows[0][index]
+      const isText = index >= 1 && index <= 4
+
+      expect(Math.abs(bar.x - box.x)).toBeLessThan(1)
+      expect(Math.abs(bar.y + bar.height / 2 - (box.y + box.height / 2))).toBeLessThan(1)
+      if (isText) {
+        // 글자의 폭은 책마다 달라 막대가 글자의 자리를 넘지 않는지만 본다.
+        expect(bar.width).toBeGreaterThan(0)
+        expect(bar.width).toBeLessThan(box.width + 1)
+        expect(bar.height).toBeGreaterThan(0)
+        expect(bar.height).toBeLessThan(box.height + 1)
       } else {
-        expect.soft(Math.abs(barWidth - box.width), name).toBeLessThan(1)
-        expect.soft(Math.abs(height - box.height), name).toBeLessThan(1)
+        expect(Math.abs(bar.width - box.width)).toBeLessThan(1)
+        expect(Math.abs(bar.height - box.height)).toBeLessThan(1)
       }
     }
   })
