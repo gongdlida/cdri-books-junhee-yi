@@ -1,5 +1,6 @@
 import { BookListSkeleton } from '@/features/book/search/components/elements/BookListSkeleton'
 import { SearchError } from '@/features/book/search/components/elements/SearchError'
+import { SearchLabel } from '@/features/book/search/components/elements/SearchLabel'
 import { EMPTY_MESSAGE, RESULT_LABEL } from '@/features/book/search/constant'
 import { useBookListQuery } from '@/features/book/search/hooks/queries'
 import { BookCount } from '@/features/book/shared/components/elements/BookCount'
@@ -49,7 +50,7 @@ export const SearchResult = ({
   return (
     <>
       <BookCount
-        label={RESULT_LABEL}
+        label={<SearchLabel query={condition.query} target={condition.target} />}
         loadingText={isCountLoading ? '검색 중…' : undefined}
         isFailed={isFailed}
         totalCount={totalCount}
