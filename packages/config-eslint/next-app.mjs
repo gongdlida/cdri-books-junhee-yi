@@ -241,25 +241,30 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
     {
       rules: restrictImports(
         imports.manualMemo,
-        imports.parentPath,
+        imports.relativePath,
         imports.idb,
         imports.zod,
       ),
     },
     {
+      // Node.js로 바로 실행해 @/를 찾지 못한다.
+      files: ['scripts/**'],
+      rules: restrictImports(imports.manualMemo, imports.idb, imports.zod),
+    },
+    {
       files: ['database/**'],
-      rules: restrictImports(imports.manualMemo, imports.parentPath, imports.zod),
+      rules: restrictImports(imports.manualMemo, imports.relativePath, imports.zod),
     },
     {
       files: ['server/**'],
       ignores: ['server/**/contract.ts'],
-      rules: restrictImports(imports.manualMemo, imports.parentPath, imports.idb),
+      rules: restrictImports(imports.manualMemo, imports.relativePath, imports.idb),
     },
     {
       files: ['features/**/service.ts'],
       rules: restrictImports(
         imports.manualMemo,
-        imports.parentPath,
+        imports.relativePath,
         imports.idb,
         imports.zod,
         imports.reactQuery,
@@ -269,7 +274,7 @@ export const createNextAppConfig = ({ rootDir, tailwindEntryPoint, features }) =
       files: ['app/**/route.ts'],
       rules: restrictImports(
         imports.manualMemo,
-        imports.parentPath,
+        imports.relativePath,
         imports.idb,
         imports.zod,
         imports.workspacePackage,
