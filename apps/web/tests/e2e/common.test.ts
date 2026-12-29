@@ -19,6 +19,7 @@ import {
   getBook,
   getBookList,
   getBooks,
+  getDetailButton,
   getEmptyText,
   getFailedText,
   getPageButton,
@@ -653,6 +654,19 @@ for (const width of [1440, 1920]) {
     await getMenu(page, '내가 찜한 책').click()
     await expect(getFavoritesTitle(page)).toBeVisible()
     await expectHeaderAligned(page.getByRole('list', { name: '찜한 책' }))
+  })
+
+  test(`APP-05-4 화면 폭 ${width}px에서 상세검색의 오른쪽 끝이 목록의 오른쪽 끝과 같다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1080 })
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키')
+    await expect(getBooks(page)).toHaveCount(10)
+
+    const button = await readBox(getDetailButton(page))
+    const list = await readBox(getBookList(page))
+    expect(button.x + button.width).toBeCloseTo(list.x + list.width, 0)
   })
 }
 

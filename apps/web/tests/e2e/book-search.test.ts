@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import {
   createBooks,
@@ -678,27 +678,23 @@ test('SEARCH-18-11 다시 불러오다 실패한 결과로 돌아와도 책, 총
   await expect(getPagination(page)).toBeVisible()
 })
 
-test('768px보다 좁으면 검색창이 상세검색 버튼을 뺀 목록의 폭을 채우고, 768px부터는 480px이다', async ({
-  page,
-}) => {
-  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
-  await page.goto('/?query=하루키')
-  await expect(getBook(page, '하루키 1권')).toBeVisible()
+for (const width of [767, 768, 1440]) {
+  test(`화면 폭 ${width}px에서 검색창이 상세검색 버튼을 뺀 목록의 폭을 채운다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+    await page.goto('/?query=하루키')
+    await expect(getBook(page, '하루키 1권')).toBeVisible()
 
-  const readWidths = async () => ({
-    searchBar: (await page.getByRole('search').boundingBox())?.width,
-    detailButton: (await getDetailButton(page).boundingBox())?.width ?? 0,
-    bookList: (await getBookList(page).boundingBox())?.width,
+    const readWidth = async (locator: Locator) =>
+      (await locator.boundingBox())?.width ?? 0
+    const searchBar = await readWidth(page.getByRole('search'))
+    const detailButton = await readWidth(getDetailButton(page))
+    // 검색창과 버튼 사이는 16px이다.
+    expect(searchBar + 16 + detailButton).toBe(await readWidth(getBookList(page)))
   })
-
-  await page.setViewportSize({ width: 767, height: 800 })
-  const narrow = await readWidths()
-  // 검색창과 버튼 사이는 16px이다.
-  expect((narrow.searchBar ?? 0) + 16 + narrow.detailButton).toBe(narrow.bookList)
-
-  await page.setViewportSize({ width: 768, height: 800 })
-  expect((await readWidths()).searchBar).toBe(480)
-})
+}
 
 test('SEARCH-03-1 2페이지를 누르면 11번째 책부터 보이고 맨 위로 올라간다', async ({
   page,

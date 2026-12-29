@@ -32,6 +32,7 @@ export const DetailSearch = ({ query, target, onSearch }: DetailSearchProps) => 
         </Button>
       }
       initialFocus={inputRef}
+      align='end'
       sideOffset={15}
       collisionPadding={16}
       className='w-(--available-width) px-24 py-36 md:w-360'
