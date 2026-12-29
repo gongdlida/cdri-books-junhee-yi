@@ -50,7 +50,7 @@ Node.js 24(24.14.1 이상)와 pnpm 10(10.28.2 이상)이 필요합니다.
 
 ### 2. 페이지를 옮겨도 흔들리지 않는 검색 결과
 
-페이지를 옮기는 동안 총 건수와 페이지 번호는 그대로 두고 목록 자리에만 스켈레톤을 보여줍니다. 스켈레톤의 높이를 책 한 권의 높이와 맞춰, 제목이 한 줄이면 결과가 올 때 페이지 번호가 움직이지 않습니다.
+페이지를 옮기는 동안 총 건수와 페이지 번호는 그대로 두고 목록 자리에만 스켈레톤을 보여줍니다. 스켈레톤은 책 한 권의 높이와 표지, 금액, 버튼의 자리까지 맞춰, 제목이 한 줄이면 결과가 올 때 페이지 번호가 움직이지 않습니다.
 
 - 결과 없음, 인터넷 끊김, 그 밖의 실패를 구분해 알립니다. 한도 초과처럼 다시 해도 소용없는 오류에는 `다시 시도`를 보여주지 않습니다.
 - 코드: [`SearchContent.tsx`](apps/web/features/book/search/components/elements/SearchContent.tsx), [`queries.ts`](apps/web/features/book/search/hooks/queries.ts)
@@ -105,7 +105,7 @@ packages/
 | [`server/book/search/book-list`](apps/web/server/book/search/book-list/handler.ts) | 화면에 필요한 값만 골라 내려줍니다 |
 | [`features/book/shared`](apps/web/features/book/shared/components/elements/BookItem/index.tsx) | 두 화면이 함께 쓰는 책 항목, 목록, 찜하기 |
 | [`database/shared/openDatabase.ts`](apps/web/database/shared/openDatabase.ts) | 저장소를 열고 버전을 올립니다 |
-| [`packages/ui`](packages/ui/components/Button/Button.tsx) | 버튼, 입력창, 페이지 번호, 팝업, 선택 목록, 토스트. 색과 글자는 [`DESIGN.md`](DESIGN.md)의 토큰만 씁니다 |
+| [`packages/ui`](packages/ui/components/Button/Button.tsx) | 버튼, 입력창, 페이지 번호, 팝업, 선택 목록, 다이얼로그, 토스트. 색과 글자는 [`DESIGN.md`](DESIGN.md)의 토큰만 씁니다 |
 
 ## 라이브러리 선택 이유
 
@@ -142,6 +142,7 @@ packages/
 
 | 항목 | 다르게 한 것 | 이유 |
 | --- | --- | --- |
+| 데스크톱 헤더 | 로고와 메뉴를 책 목록의 양 끝에 맞췄습니다 | 메뉴 선택, 검색, 책 목록의 흐름이 끊기지 않아야 합니다 |
 | 저자 | 제목 옆이 아니라 아래에 둡니다 | 정보의 표기 위치가 예측 가능해야 합니다 |
 | 출판사 | 저자 아래에 더했습니다 | 출판사로 검색했을 때 맞게 찾았는지 목록에서 바로 확인합니다 |
 | 찜 버튼 | 하트에 흰 테두리를 두르고 접힌 책에서 조금 키웠습니다 | 찜이 잘 보이지 않았습니다 |
