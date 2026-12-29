@@ -359,11 +359,10 @@ test('SEARCH-17-2 SEARCH-17-7 첫 검색 중에는 검색 중과 스켈레톤이
   await expect(getSkeletonRows(page)).toHaveCount(0)
 })
 
-/** 첫 책에서 스켈레톤의 막대가 대신하는 자리를 화면에 놓인 순서대로 읽는다. */
+/** 막대와 순서대로 짝을 지어 비교하므로 스켈레톤에 놓인 막대의 순서와 같아야 한다. */
 const readBookBoxes = async (page: Page) => {
   const book = getBooks(page).first()
   const slots = [
-    // 표지는 옆의 제목이 뜻을 전하는 그림이라 이름이 없다.
     book.getByRole('presentation'),
     book.getByRole('heading'),
     book.getByText('무라카미 하루키, 양억관'),
@@ -412,6 +411,10 @@ for (const width of [1440, 390, 320]) {
 
     const greyBar = expect.objectContaining({ color: LIGHT_GREY, isVisible: true })
     expect(rows).toEqual(Array.from({ length: 10 }, () => Array(7).fill(greyBar)))
+    for (const bar of rows.flat()) {
+      expect(bar.width).toBeGreaterThan(0)
+      expect(bar.height).toBeGreaterThan(0)
+    }
 
     gate.open()
     await expect(getBook(page, '하루키 1권')).toBeVisible()
@@ -425,9 +428,7 @@ for (const width of [1440, 390, 320]) {
       expect(Math.abs(bar.y + bar.height / 2 - (box.y + box.height / 2))).toBeLessThan(1)
       if (isText) {
         // 글자의 폭은 책마다 달라 막대가 글자의 자리를 넘지 않는지만 본다.
-        expect(bar.width).toBeGreaterThan(0)
         expect(bar.width).toBeLessThan(box.width + 1)
-        expect(bar.height).toBeGreaterThan(0)
         expect(bar.height).toBeLessThan(box.height + 1)
       } else {
         expect(Math.abs(bar.width - box.width)).toBeLessThan(1)
