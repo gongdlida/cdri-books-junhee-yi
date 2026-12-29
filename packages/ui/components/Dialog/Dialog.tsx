@@ -11,11 +11,11 @@ interface DialogProps {
   message: string
   /** 왼쪽 버튼의 이름 */
   cancelLabel?: string
-  /** 왼쪽 버튼을 누르면 할 일. 바깥 누르기와 Esc에는 불리지 않는다. 다이얼로그는 스스로 닫힌다 */
+  /** 왼쪽 버튼을 누르면 할 일. 바깥 누르기와 Esc에는 불리지 않는다 */
   onCancel?: () => void
   /** 계속하는 버튼의 이름 */
   confirmLabel: string
-  /** 계속하는 버튼을 누르면 할 일. 다이얼로그는 스스로 닫힌다 */
+  /** 계속하는 버튼을 누르면 할 일 */
   onConfirm: () => void
   /** 다이얼로그에 적용한다 */
   className?: string
