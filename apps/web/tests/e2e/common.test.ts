@@ -420,7 +420,7 @@ test('COMMON-15-1 두 페이지의 탭 제목이 서로 다르고 페이지 이�
   await expect(page).toHaveTitle('내가 찜한 책 | CERTICOS BOOKS')
 })
 
-// 탭 아이콘과 설명은 화면에 없어 역할이나 글자로 찾을 수 없다. 처음 받은 HTML에서 읽는다.
+// 탭 아이콘은 화면에 없어 역할이나 글자로 찾을 수 없다. 처음 받은 HTML에서 읽는다.
 test('COMMON-15-2 두 페이지의 탭에 아이콘이 있고, 아이콘을 불러올 때 오류가 나지 않는다', async ({
   request,
 }) => {
