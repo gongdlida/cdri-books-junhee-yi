@@ -628,24 +628,33 @@ test.describe('화면 폭 320px', () => {
   })
 })
 
-test.describe('화면 폭 1920px', () => {
-  test.use({ viewport: { width: 1920, height: 1080 } })
-
-  test('APP-05-2 헤더는 1200px, 검색창과 목록은 960px을 넘지 않는다', async ({
+for (const width of [1440, 1920]) {
+  test(`APP-05-3 화면 폭 ${width}px에서 검색창과 목록은 960px을 넘지 않고, 로고와 메뉴는 목록의 양 끝에 맞는다`, async ({
     page,
   }) => {
+    const expectHeaderAligned = async (list: Locator) => {
+      const { x: left, width: listWidth } = await readBox(list)
+      expect(listWidth).toBe(960)
+      expect((await readBox(getLogo(page))).x).toBeCloseTo(left, 0)
+      const menu = await readBox(getMenu(page, '내가 찜한 책'))
+      expect(menu.x + menu.width).toBeCloseTo(left + listWidth, 0)
+    }
+
+    await page.setViewportSize({ width, height: 1080 })
     await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
     await page.goto('/?query=하루키')
     await expect(getBooks(page)).toHaveCount(10)
-
-    expect((await readBox(page.getByRole('banner'))).width).toBe(1200)
-    const menu = await readBox(page.getByRole('navigation', { name: '메뉴' }))
-    expect(menu.x + menu.width / 2).toBeCloseTo(1920 / 2, 0)
-
     expect((await readBox(page.getByRole('search'))).width).toBeLessThanOrEqual(960)
-    expect((await readBox(getBookList(page))).width).toBe(960)
+    await expectHeaderAligned(getBookList(page))
+
+    const heart = getBooks(page).first().getByRole('button', { name: '찜하기' })
+    await heart.click()
+    await expectFavorite(heart, true)
+    await getMenu(page, '내가 찜한 책').click()
+    await expect(getFavoritesTitle(page)).toBeVisible()
+    await expectHeaderAligned(page.getByRole('list', { name: '찜한 책' }))
   })
-})
+}
 
 test('APP-06-1 767px이면 모바일 배치로, 768px이면 데스크톱 배치로 보인다', async ({
   page,

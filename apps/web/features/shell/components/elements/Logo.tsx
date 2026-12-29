@@ -40,7 +40,7 @@ export const Logo = ({ hasSearch }: LogoProps) => {
         ref={linkRef}
         href={PATHS.search}
         onNavigate={handleNavigate}
-        className='text-title-lg-bold text-heading md:justify-self-start'
+        className='text-title-lg-bold text-heading'
       >
         CERTICOS BOOKS
       </Link>
