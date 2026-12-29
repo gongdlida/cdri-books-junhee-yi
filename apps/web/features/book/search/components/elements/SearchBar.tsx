@@ -56,7 +56,7 @@ export const SearchBar = ({ inputRef, query, target, onSearch }: SearchBarProps)
       ref={formRef}
       role='search'
       onSubmit={handleSubmit}
-      className='relative z-1 min-w-0 flex-1 md:max-w-480'
+      className='relative z-1 min-w-0 flex-1'
     >
       <Input
         ref={inputRef}

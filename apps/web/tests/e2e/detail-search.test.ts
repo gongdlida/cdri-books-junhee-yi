@@ -447,8 +447,7 @@ for (const width of [320, 767, 768, 1440]) {
       expect(popup).toMatchObject({ x: 16, width: width - 32 })
     } else {
       expect(popup.width).toBe(360)
-      const gap = popup.x + popup.width / 2 - (button.x + button.width / 2)
-      expect(Math.abs(gap)).toBeLessThanOrEqual(1)
+      expect(popup.x + popup.width).toBeCloseTo(button.x + button.width, 0)
     }
 
     // 양옆 안쪽 여백 24px을 넘지 않는다.
