@@ -4,7 +4,7 @@
 
 값은 [Figma 스타일 가이드](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=753-96)를 따르고, 같은 값을 [`packages/config-tailwind/theme.css`](./packages/config-tailwind/theme.css)에 정의한다. 값을 바꿀 때는 두 곳을 함께 고친다.
 
-- [토큰](#토큰): 색, 글자, 그림자, 모서리, 스켈레톤, 상세보기의 움직임, 다이얼로그, 토스트
+- [토큰](#토큰): 색, 글자, 그림자, 모서리, 스켈레톤, 판매 상태, 상세보기의 움직임, 다이얼로그, 토스트
 - [배치](#배치): Figma를 화면 구조로 옮기는 방법, 간격과 높이
 - [공용 컴포넌트](#공용-컴포넌트)
 - [접근성](#접근성)
@@ -48,20 +48,20 @@
 | `text-primary` | `--text-color-primary` | `grey-600` | 기본 글자 |
 | `text-secondary` | `--text-color-secondary` | `grey-500` | 저자, 출판사, `상세보기`, 페이지 번호 |
 | `text-subtitle` | `--text-color-subtitle` | `grey-400` | 검색창 안내, `상세검색`, 검색 기록, 검색 조건 목록, `원가`와 `할인가` 이름표 |
-| `text-inverse` | `--text-color-inverse` | `white` | 파란 버튼과 토스트의 글자 |
-| `text-accent` | `--text-color-accent` | `blue` | 건수의 숫자, 현재 페이지 번호 |
+| `text-inverse` | `--text-color-inverse` | `white` | 파란 버튼과 토스트의 글자, 표지 위의 판매 상태 |
+| `text-accent` | `--text-color-accent` | `blue` | 건수의 숫자, 현재 페이지 번호, `판매처 확인` |
 | `text-favorite` | `--text-color-favorite` | `red` | 찜한 책의 하트 |
 | `text-favorite-empty` | `--text-color-favorite-empty` | `black` | 찜하지 않은 책의 하트. 투명도 45% |
 | `stroke-favorite` | `--stroke-favorite` | `white` | 하트의 테두리 |
-| `bg-page` | `--background-color-page` | `white` | 화면, 팝업, 다이얼로그, 검색 조건 목록, 화면 아래에 붙은 버튼의 뒤 |
-| `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `판매처 확인`, `검색하기` |
+| `bg-page` | `--background-color-page` | `white` | 화면, 팝업, 다이얼로그, 검색 조건 목록, 화면 아래에 붙은 버튼의 뒤, `판매처 확인` |
+| `bg-primary` | `--background-color-primary` | `blue` | `구매하기`, `판매처 없음`, `검색하기` |
 | `bg-secondary` | `--background-color-secondary` | `grey-100` | 검색창, `상세보기`, 스켈레톤, 표지를 불러오지 못한 빈 칸 |
 | `bg-toast` | `--background-color-toast` | `black` | 토스트 |
 | `bg-hover` | `--background-color-hover` | `grey-300` | 마우스를 올린 검색 기록의 줄. 투명도와 함께 `bg-hover/50`으로 쓴다 |
-| `bg-overlay` | `--background-color-overlay` | `black` | 다이얼로그 뒤의 화면. 투명도와 함께 `bg-overlay/45`로 쓴다 |
+| `bg-overlay` | `--background-color-overlay` | `black` | 다이얼로그 뒤의 화면은 `bg-overlay/45`, 품절되거나 절판된 책의 표지는 `bg-overlay/65`로 쓴다 |
 | `border-default` | `--border-color-default` | `grey-300` | 목록 구분선, 검색 조건의 밑줄 |
 | `border-secondary` | `--border-color-secondary` | `grey-400` | `상세검색` |
-| `border-primary` | `--border-color-primary` | `blue` | 메뉴와 입력창의 밑줄 |
+| `border-primary` | `--border-color-primary` | `blue` | 메뉴와 입력창의 밑줄, `판매처 확인` |
 | `outline-focus` | `--outline-color-focus` | `blue` | 키보드로 선택한 표시. 입력창에는 쓰지 않는다 |
 
 - 토스트와 페이지 번호는 시안에 없어 스타일 가이드의 색으로 정했다.
@@ -89,7 +89,7 @@
 | `text-title-sm-light` | 18px | 18px | 350 | 이름 없음 | 취소선을 그은 원가 |
 | `text-body-lg-regular` | 20px | 20px | 500 | Body1 | 헤더 메뉴 |
 | `text-body-md-regular` | 16px | 16px | 500 | Caption | 버튼, 검색창, 검색 기록, 건수, 토스트 |
-| `text-body-sm-bold` | 14px | 14px | 700 | Body2 Bold | `책 소개` 제목, 고른 검색 조건 |
+| `text-body-sm-bold` | 14px | 14px | 700 | Body2 Bold | `책 소개` 제목, 고른 검색 조건, 표지 위의 판매 상태 |
 | `text-body-sm-regular` | 14px | 14px | 500 | Body2 | 저자, 출판사, `상세검색`, 팝업 |
 | `text-body-xs-regular` | 10px | 10px | 500 | Small | 책 소개, `원가` 이름표 |
 
@@ -140,6 +140,17 @@
 | 움직임 | Tailwind의 `animate-pulse`. 2초마다 투명도가 50%로 낮아졌다가 돌아온다 |
 
 - 기기에서 움직임 줄이기를 켰으면 `motion-reduce:animate-none`으로 움직이지 않게 한다.
+
+### 판매 상태
+
+품절되거나 절판된 책의 표지에 겹쳐 보여준다. 시안에 없어 요청자가 정했다. 언제 보여주는지는 [도서 항목](apps/web/features/book/shared/spec.md#기능)을 따른다.
+
+| 항목 | 값 |
+| --- | --- |
+| 표지 | 전체를 `bg-overlay/65`로 덮는다. 흰 표지에서도 글자 대비가 5.0이다 |
+| 글자 | 표지의 가운데에 `text-body-sm-bold`, `text-inverse`로 둔다 |
+| 하트 | 어둡게 덮은 것보다 위에 둔다 |
+| `판매처 확인` | 바탕 `bg-page`, 테두리 1px `border-primary`, 글자 `text-accent`. 크기는 `구매하기`와 같다. 가격이 없는 책의 `판매처 확인`도 같다 |
 
 ### 상세보기의 움직임
 
