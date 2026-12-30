@@ -24,7 +24,7 @@ export const FavoriteContent = () => {
 
   return (
     <>
-      <BookCount label={LIST_LABEL} isFailed={isFailed} totalCount={totalCount} />
+      <BookCount label={LIST_LABEL} isHidden={isFailed} totalCount={totalCount} />
       {isFailed && (
         <FailureNotice message='찜한 책을 불러오지 못했어요' onRetry={retry} />
       )}
