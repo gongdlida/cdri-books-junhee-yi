@@ -2,11 +2,14 @@ import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
 import {
+  expectDefaultCover,
+  expectFavorite,
   getBook,
   getBooks,
   getBuyLink,
   getCover,
   getExpandButton,
+  getHeart,
   getIntroduction,
   openTenBooks,
   readCoverBox,
@@ -176,6 +179,33 @@ for (const width of [1440, 390]) {
     await expectSamePlaces()
   })
 }
+
+test('COMMON-18-8 정보가 하나도 없는 책은 정한 문구로 보이고 찜 버튼, 판매처 없음, 상세보기를 누를 수 없다', async ({
+  page,
+}) => {
+  await openTenBooks(page, {
+    thumbnail: null,
+    title: null,
+    authors: [],
+    publisher: null,
+    contents: null,
+    price: null,
+    salePrice: null,
+    url: null,
+  })
+  const [empty, full] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+  for (const text of ['제목', '저자', '출판사', '가격']) {
+    await expect(empty.getByText(`${text} 정보 없음`, { exact: true })).toBeVisible()
+  }
+  await expectDefaultCover(empty, full)
+  for (const name of ['찜하기', '판매처 없음', '상세보기']) {
+    await expect(empty.getByRole('button', { name })).toBeDisabled()
+  }
+  // 나머지 책은 그대로 쓸 수 있다.
+  await getHeart(page, 2).click()
+  await expectFavorite(getHeart(page, 2), true)
+  await expect(getExpandButton(full)).toBeEnabled()
+})
 
 for (const width of [1440, 768, 390, 320]) {
   test(`COMMON-13-2 화면 폭 ${width}px에서 긴 제목과 저자, 출판사도 펼치면 위에서부터 차례로 전부 보인다`, async ({

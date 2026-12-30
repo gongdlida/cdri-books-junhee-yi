@@ -51,7 +51,7 @@ test.each([
   expect(body.books).toMatchObject([{ id }])
 })
 
-test('COMMON-18-9 ISBN과 도서 링크가 모두 없고 제목, 저자, 출판사가 같은 책은 두 번째부터 구분할 수 없는 책으로 알린다', async () => {
+test('ISBN과 도서 링크가 모두 없고 제목, 저자, 출판사가 같은 책은 두 번째부터 구분할 수 없는 책으로 알린다', async () => {
   const book = { ...createDocument(1), isbn: '', url: '' }
   const others = [
     { ...book, title: '다른 제목' },

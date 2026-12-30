@@ -41,7 +41,7 @@ test.each([
     missing: { salePrice: null },
   })),
 ])(
-  'COMMON-18-5 $field 값이 $value인 책은 빠지지 않고 없는 값($missing)으로 내려준다',
+  '$field 값이 $value인 책은 빠지지 않고 없는 값($missing)으로 내려준다',
   async ({ field, value, missing }) => {
     mockKakao(createKakaoBody({ documents: [{ ...createDocument(1), [field]: value }] }))
     const { status, body } = await requestBookList()
@@ -82,7 +82,7 @@ test('빈 이름이 섞인 저자는 빈 이름만 빼고 내려준다', async (
 })
 
 test.each([{ value: {} }, { value: null }, { value: '책이 아닌 값' }, { value: 3 }])(
-  'COMMON-18-8 책 대신 $value 값이 와도 빠지지 않고 정보가 없는 책으로 내려준다',
+  '책 대신 $value 값이 와도 빠지지 않고 정보가 없는 책으로 내려준다',
   async ({ value }) => {
     mockKakao(createKakaoBody({ documents: [createDocument(1), value] }))
     const { status, body } = await requestBookList()
