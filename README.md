@@ -154,7 +154,8 @@ export const convertToBffError = (error: unknown) =>
 - **문제:** 컴포넌트가 앱의 기능이나 Next.js에 묶이면 다른 프로젝트에서 다시 쓸 수 없습니다. 화면마다 컴포넌트의 형태나 동작 방식이 달라지면 사용자가 예측하기 어렵습니다.
 - **해결:**
   - **의존 차단:** `packages/ui`가 앱이나 Next.js에 의존하면 ESLint가 막습니다.
-  - **두는 곳의 기준:** 컴포넌트는 독립적으로 쓸 수 있는지에 따라 아래 표처럼 둘 곳을 나눴습니다. 공용 컴포넌트를 만드는 규칙은 [`DESIGN.md`](DESIGN.md#공용-컴포넌트)에 있습니다.
+  - **두는 곳의 기준:** 화면 구현 시 `packages/ui`의 컴포넌트를 우선 사용하고, 없는 경우 독립 사용 가능 여부에 따라 아래 표의 기준으로 위치를 정합니다.
+  - **문서 분리:** [`DESIGN.md`](DESIGN.md#공용-컴포넌트)에는 특정 앱에 종속되지 않는 규칙만 정의하고, 이 앱의 화면 디자인은 [별도 문서](apps/web/docs/design.md)로 분리했습니다. 컴포넌트의 형태와 동작은 컴포넌트별 스펙 문서에 정의합니다. ([예: Button](packages/ui/components/Button/spec.md))
   - **디자인 토큰:** Tailwind의 기본 색, 글자, 그림자를 꺼서 디자인 토큰만 쓰게 했습니다. ([`theme.css`](packages/config-tailwind/theme.css))
 - **결과:**
   - **재사용:** `packages/ui`의 컴포넌트는 앱 없이 Storybook에서 열어 확인할 수 있습니다.
