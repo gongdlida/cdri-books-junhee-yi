@@ -47,6 +47,10 @@ export const openSearch = async (page: Page) => {
   await expect(getBooks(page)).toHaveCount(10)
 }
 
+/** 검색창 안의 X다. 로고를 누르면 뜨는 다이얼로그의 `초기화`와 다르다. */
+export const getResetButton = (page: Page) =>
+  page.getByRole('main').getByRole('button', { name: '초기화' })
+
 /** 스켈레톤은 화면 낭독기가 읽지 않는, 글자 없는 줄이다. */
 export const getSkeletonRows = (page: Page) =>
   page

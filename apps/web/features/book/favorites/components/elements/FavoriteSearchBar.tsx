@@ -3,6 +3,8 @@ import { Input } from '@repo/ui/input'
 import { useEffect, useRef } from 'react'
 import type { ComponentProps } from 'react'
 
+import { SearchResetButton } from '@/features/book/shared/components/elements/SearchResetButton'
+
 interface FavoriteSearchBarProps {
   /** 지금 보여주는 책을 찾은 검색어. 찜한 책 전체를 보여주면 비어 있다 */
   query: string
@@ -23,17 +25,25 @@ export const FavoriteSearchBar = ({ query, onSearch }: FavoriteSearchBarProps) =
     onSearch(inputRef.current?.value.trim() ?? '')
   }
 
+  const handleReset = () => {
+    onSearch('')
+    // 누른 버튼이 사라지면 키보드로 선택한 자리를 잃는다. (FAV-09)
+    inputRef.current?.focus()
+  }
+
   return (
-    <form role='search' onSubmit={handleSubmit} className='mt-16'>
+    <form role='search' onSubmit={handleSubmit} className='relative mt-16'>
       <Input
         ref={inputRef}
         aria-label='찜한 책 검색어'
         placeholder='제목, 저자, 출판사로 검색하세요'
         defaultValue={query}
+        hasButton={query !== ''}
         icon={<SearchIcon />}
         autoComplete='off'
         enterKeyHint='search'
       />
+      {query !== '' && <SearchResetButton onReset={handleReset} />}
     </form>
   )
 }

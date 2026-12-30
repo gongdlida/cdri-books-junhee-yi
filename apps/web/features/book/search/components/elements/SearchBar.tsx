@@ -7,6 +7,7 @@ import { SearchHistory } from '@/features/book/search/components/elements/Search
 import { useRemoveSearchKeywordMutation } from '@/features/book/search/hooks/mutations'
 import { useSearchHistoryQuery } from '@/features/book/search/hooks/queries'
 import { useDismiss } from '@/features/book/search/hooks/useDismiss'
+import { SearchResetButton } from '@/features/book/shared/components/elements/SearchResetButton'
 import type { SearchTarget } from '@/server/book/search/book-list/contract'
 
 interface SearchBarProps {
@@ -24,6 +25,9 @@ export const SearchBar = ({ inputRef, query, target, onSearch }: SearchBarProps)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const { keywords } = useSearchHistoryQuery()
   const { mutate: removeSearchKeyword } = useRemoveSearchKeywordMutation()
+
+  // 상세 검색 결과에서는 검색창이 비어 있다. (SEARCH-15)
+  const canReset = query !== '' && !target
 
   useDismiss(formRef, isHistoryOpen, () => setIsHistoryOpen(false))
 
@@ -43,6 +47,12 @@ export const SearchBar = ({ inputRef, query, target, onSearch }: SearchBarProps)
     // 검색 전 화면에서는 열린 기록까지 그대로 둔다. (SEARCH-02)
     if (nextQuery === '' && query === '') return
     search(nextQuery)
+  }
+
+  const handleReset = () => {
+    search('')
+    // 누른 버튼이 사라지면 키보드로 선택한 자리를 잃는다. (SEARCH-19)
+    inputRef.current?.focus()
   }
 
   const handleSelect = (keyword: string) => {
@@ -66,10 +76,12 @@ export const SearchBar = ({ inputRef, query, target, onSearch }: SearchBarProps)
         // 검색하고 나면 입력창에 머문 채 목록만 닫힌다. 다시 누르면 열리게 두 이벤트를 모두 듣는다.
         onFocus={() => setIsHistoryOpen(true)}
         onClick={() => setIsHistoryOpen(true)}
+        hasButton={canReset}
         icon={<SearchIcon />}
         autoComplete='off'
         enterKeyHint='search'
       />
+      {canReset && <SearchResetButton onReset={handleReset} />}
       {isHistoryOpen && keywords.length > 0 && (
         <SearchHistory
           keywords={keywords}
