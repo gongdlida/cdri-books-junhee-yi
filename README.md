@@ -280,6 +280,8 @@ const mutation = useMutation({
   mutationKey,
   // 같은 책은 누른 순서대로 저장한다. (COMMON-10)
   scope: { id: mutationKey.join() },
+  mutationFn: ({ favorite }: SaveFavoriteVariables) =>
+    favorite ? addFavorite(favorite) : removeFavorite(GUEST_USER_ID, bookKey),
   onMutate: async ({ favorite }) => {
     await queryClient.cancelQueries({ queryKey })
     const favorites = queryClient.getQueryData(queryKey) ?? []
