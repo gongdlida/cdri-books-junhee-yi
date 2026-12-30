@@ -11,7 +11,7 @@
 | `app/**` | `nextjs`, `architecture` | |
 | `app/api/**`, `server/**` | `bff`, `nextjs`, `architecture` | |
 | `features/**` | `architecture`와 `references/features.md` | 그 폴더의 `spec.md` |
-| `features/**/components/**` | `react`, `react-query`, `nextjs` | [디자인 시스템](DESIGN.md) |
+| `features/**/components/**` | `react`, `react-query`, `nextjs` | [디자인 시스템](DESIGN.md), [이 서비스의 화면 디자인](apps/web/docs/design.md) |
 | `features/**/hooks/queries.ts`, `mutations.ts` | `react-query` | |
 | `features/**/hooks/use*.ts` | `react` | |
 | `features/**/service.ts` | `bff`, `indexeddb` | |
@@ -23,7 +23,7 @@
 - 고른 스킬과 이름이 같은 규칙이 [문서 맵](apps/web/docs/README.md#이-서비스의-규칙)에 있으면 함께 읽는다. 이 서비스에만 해당하는 규칙이다.
 - 스킬에 없는 API를 쓸 때만 공식 문서에서 해당하는 페이지를 읽는다.
 
-서로 다르면 `spec.md`, `apps/web/docs/rules`와 `DESIGN.md`, 스킬, 기존 코드 순서로 따른다. 다른 곳은 PR의 `개발자가 확인할 것`에 적는다.
+서로 다르면 `spec.md`, `apps/web/docs`의 `rules`와 `design.md`, `DESIGN.md`, 스킬, 기존 코드 순서로 따른다. 다른 곳은 PR의 `개발자가 확인할 것`에 적는다.
 
 ## 디테일
 
