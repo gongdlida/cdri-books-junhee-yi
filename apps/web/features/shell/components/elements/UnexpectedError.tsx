@@ -1,9 +1,8 @@
-import { Button } from '@repo/ui/button'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-import { Notice } from '@/features/common/components/elements/Notice'
+import { UnexpectedErrorNotice } from '@/features/shell/components/elements/UnexpectedErrorNotice'
 
 interface UnexpectedErrorProps {
   onRetry: () => void
@@ -27,10 +26,5 @@ export const UnexpectedError = ({ onRetry, onReset }: UnexpectedErrorProps) => {
     onRetry()
   }
 
-  return (
-    <Notice
-      message='화면을 불러오지 못했어요'
-      action={<Button onClick={handleRetry}>다시 시도</Button>}
-    />
-  )
+  return <UnexpectedErrorNotice onRetry={handleRetry} />
 }
