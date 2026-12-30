@@ -27,10 +27,22 @@ export const parsePageNumber = (value: string | null) => {
   return Number.isInteger(page) && page >= 1 ? page : 1
 }
 
+/** 판매 상태는 찜한 뒤에 바뀔 수 있어 저장하지 않는다. (COMMON-19) */
 export const createFavorite = (book: Book, favoritedAt: number): Favorite => ({
   userId: GUEST_USER_ID,
   bookKey: book.id,
-  book,
+  book: {
+    id: book.id,
+    thumbnail: book.thumbnail,
+    originalCover: book.originalCover,
+    title: book.title,
+    authors: book.authors,
+    publisher: book.publisher,
+    contents: book.contents,
+    price: book.price,
+    salePrice: book.salePrice,
+    url: book.url,
+  },
   favoritedAt,
 })
 
