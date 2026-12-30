@@ -1,11 +1,6 @@
 import { BOOKS_PER_PAGE } from '@/features/book/favorites/constant'
+import type { FavoritesCondition } from '@/features/book/favorites/type'
 import type { Favorite } from '@/features/book/shared/service'
-
-export type FavoritesCondition = {
-  /** 찜한 책 전체를 보여주면 비어 있다 */
-  query: string
-  page: number
-}
 
 export const createFavoritesAddress = ({ query, page }: FavoritesCondition) =>
   `/favorites?${new URLSearchParams({ ...(query && { query }), page: String(page) })}`

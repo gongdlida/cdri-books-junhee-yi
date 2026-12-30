@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { createFavoritePage } from '@/features/book/favorites/transform'
-import type { FavoritesCondition } from '@/features/book/favorites/transform'
+import type { FavoritesCondition } from '@/features/book/favorites/type'
 import { favoritesOptions } from '@/features/book/shared/hooks/queries'
 
 export const useFavoritePageQuery = (condition: FavoritesCondition) => {

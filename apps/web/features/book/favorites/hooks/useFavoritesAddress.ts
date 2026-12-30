@@ -1,7 +1,7 @@
 import { useSearchParams } from 'next/navigation'
 
 import { createFavoritesAddress } from '@/features/book/favorites/transform'
-import type { FavoritesCondition } from '@/features/book/favorites/transform'
+import type { FavoritesCondition } from '@/features/book/favorites/type'
 import { parsePageNumber } from '@/features/book/shared/transform'
 
 /** 검색어와 페이지 번호를 주소에서 읽고 주소에 쓴다. */
