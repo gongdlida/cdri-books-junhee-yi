@@ -18,7 +18,7 @@ import {
   titleVariants,
 } from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
 import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
-import { getPrices } from '@/features/book/shared/transform'
+import { getPrices, isUsable } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookItemProps {
@@ -128,6 +128,7 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
         )}
         <Button
           variant='secondary'
+          disabled={!isUsable(book)}
           aria-expanded={isExpanded}
           onClick={handleToggle}
           className={detailButtonVariants({ isExpanded })}

@@ -18,12 +18,15 @@ const bookSchema = z.object({
   isbn: z.string().catch(''),
 })
 
+/** 책이 아닌 값은 모든 정보가 없는 책으로 받는다. (COMMON-18) */
+const documentSchema = bookSchema.catch(bookSchema.parse({}))
+
 export const bookSearchSchema = z.object({
   meta: z.object({
     total_count: z.number().int().nonnegative(),
     is_end: z.boolean(),
   }),
-  documents: z.array(bookSchema),
+  documents: z.array(documentSchema),
 })
 
 export type KakaoBook = z.infer<typeof bookSchema>

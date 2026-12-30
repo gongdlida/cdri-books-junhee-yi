@@ -537,12 +537,11 @@ test('FAV-07-1 상세보기를 누르면 책이 펼쳐지고, 구매하기를 �
   await expectOrders(page, [1])
 })
 
-test('COMMON-10-13 표지, 제목, 저자, 출판사, 책 소개, 가격, 구매 링크가 없는 책도 찜할 수 있고, 내가 찜한 책에서도 검색 결과와 같은 문구와 기본 표지가 보인다', async ({
+test('COMMON-10-13 표지, 저자, 출판사, 책 소개, 가격, 구매 링크가 없는 책도 찜할 수 있고, 내가 찜한 책에서도 검색 결과와 같은 문구와 기본 표지가 보인다', async ({
   page,
 }) => {
   const missing = {
     thumbnail: null,
-    title: null,
     authors: [],
     publisher: null,
     contents: null,
@@ -565,7 +564,7 @@ test('COMMON-10-13 표지, 제목, 저자, 출판사, 책 소개, 가격, 구매
     )
     const price = book.getByText('가격 정보 없음', { exact: true })
     const expectCommon = async () => {
-      for (const text of ['제목 정보 없음', '저자 정보 없음', '출판사 정보 없음']) {
+      for (const text of ['저자 정보 없음', '출판사 정보 없음']) {
         await expect(book.getByText(text, { exact: true })).toBeVisible()
       }
       await expect(price).toHaveCount(1)
@@ -590,20 +589,78 @@ test('COMMON-10-13 표지, 제목, 저자, 출판사, 책 소개, 가격, 구매
   await toggleHeart(page, 1, true)
   await toggleHeart(page, 2, true)
 
-  const expectMissingFavorite = async () => {
-    await expect(getFavorites(page).getByRole('heading', { level: 2 })).toHaveText([
-      '하루키 2권',
-      '제목 정보 없음',
-    ])
-    await expectMissing(getFavorites(page).nth(1), getFavorite(page, 2))
-  }
   await openFavorites(page)
   await expectCount(page, 2)
-  await expectMissingFavorite()
+  await expectOrders(page, [2, 1])
+  await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
 
   // 저장된 값을 다시 읽어도 같다.
   await page.reload()
-  await expectMissingFavorite()
+  await expectOrders(page, [2, 1])
+  await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
+})
+
+test('COMMON-18-8 정보가 하나도 없는 책은 정한 문구로 보이고 찜 버튼, 판매처 없음, 상세보기를 누를 수 없다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => {
+    const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
+    const missing = {
+      thumbnail: null,
+      title: null,
+      authors: [],
+      publisher: null,
+      contents: null,
+      price: null,
+      salePrice: null,
+      url: null,
+    }
+    return {
+      ...rest,
+      books: books.map((book, index) => (index === 0 ? { ...book, ...missing } : book)),
+    }
+  })
+  await openSearch(page)
+  const [empty, full] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+  for (const text of ['제목', '저자', '출판사', '가격']) {
+    await expect(empty.getByText(`${text} 정보 없음`, { exact: true })).toBeVisible()
+  }
+  await expectDefaultCover(empty, full)
+  for (const name of ['찜하기', '판매처 없음', '상세보기']) {
+    await expect(empty.getByRole('button', { name })).toBeDisabled()
+  }
+  // 나머지 책은 그대로 쓸 수 있다.
+  await toggleHeart(page, 2, true)
+  await expect(full.getByRole('button', { name: '상세보기' })).toBeEnabled()
+})
+
+test('COMMON-18-9 구분할 수 없는 책 중 첫 번째 책만 찜하고 펼칠 수 있고, 두 번째 책은 누를 수 없다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => {
+    const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
+    const same = { title: '같은 책', url: null }
+    return {
+      ...rest,
+      books: books.map((book, index) => {
+        if (index === 0) return { ...book, ...same }
+        return index === 1 ? { ...book, ...same, isDuplicate: true } : book
+      }),
+    }
+  })
+  await openSearch(page)
+  const [first, second] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+  await expect(getHeart(getBooks(page), 2)).toBeDisabled()
+  await expect(second.getByRole('button', { name: '상세보기' })).toBeDisabled()
+  await expect(second.getByRole('button', { name: '판매처 없음' })).toBeDisabled()
+
+  await toggleHeart(page, 1, true)
+  await expectFavorite(getHeart(getBooks(page), 2), false)
+  await first.getByRole('button', { name: '상세보기' }).click()
+  await expect(page.getByText('하루키 1권의 책 소개')).toBeVisible()
+
+  await openFavorites(page)
+  await expectCount(page, 1)
 })
 
 test('COMMON-11-1 찜을 해제한 책은 검색 결과에서 빈 하트로 보이고 찜 목록에 없다', async ({

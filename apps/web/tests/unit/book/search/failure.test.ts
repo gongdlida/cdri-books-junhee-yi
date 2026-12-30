@@ -3,7 +3,6 @@ import { expect, test, vi } from 'vitest'
 
 import { classifyFailure } from '@/features/book/search/transform'
 import {
-  createKakaoBody,
   kakao,
   log,
   mockKakao,
@@ -119,12 +118,6 @@ test.each([
     name: '형식이 다른 내용',
     status: 200,
     body: { message: '비밀검색어 test-key' },
-    cause: 'ZodError',
-  },
-  {
-    name: '책이 아닌 값',
-    status: 200,
-    body: createKakaoBody({ documents: ['비밀검색어 test-key'] }),
     cause: 'ZodError',
   },
 ])(

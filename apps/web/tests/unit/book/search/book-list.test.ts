@@ -51,23 +51,28 @@ test.each([
   expect(body.books).toMatchObject([{ id }])
 })
 
-test('ISBN과 도서 링크가 모두 없으면 제목, 저자, 출판사가 모두 같은 책만 같은 책이다', async () => {
+test('COMMON-18-9 ISBN과 도서 링크가 모두 없고 제목, 저자, 출판사가 같은 책은 두 번째부터 구분할 수 없는 책으로 알린다', async () => {
   const book = { ...createDocument(1), isbn: '', url: '' }
+  const others = [
+    { ...book, title: '다른 제목' },
+    { ...book, authors: ['다른 저자'] },
+    { ...book, publisher: '다른 출판사' },
+  ]
   mockKakao(
     createKakaoBody({
-      documents: [
-        book,
-        { ...book, contents: '다른 책 소개' },
-        { ...book, title: '다른 제목' },
-        { ...book, authors: ['다른 저자'] },
-        { ...book, publisher: '다른 출판사' },
-      ],
+      documents: [book, ...others, { ...book, contents: '다른 책 소개' }, book],
     }),
   )
   const { body } = await requestBookList()
-  const [id, sameId, ...otherIds] = body.books.map((other: { id: string }) => other.id)
-  expect(sameId).toBe(id)
-  expect(new Set([id, ...otherIds]).size).toBe(4)
+  expect(
+    body.books.map(({ isDuplicate = false }: { isDuplicate?: boolean }) => isDuplicate),
+  ).toEqual([false, false, false, false, true, true])
+  const ids = body.books.map(({ id }: { id: string }) => id)
+  expect(new Set(ids).size).toBe(6)
+
+  // 다시 받아도 첫 번째 책의 id는 같다.
+  mockKakao(createKakaoBody({ documents: [book] }))
+  expect((await requestBookList()).body.books[0].id).toBe(ids[0])
 })
 
 test('결과가 없으면 빈 목록을 준다', async () => {

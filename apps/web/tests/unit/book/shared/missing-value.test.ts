@@ -81,23 +81,26 @@ test('빈 이름이 섞인 저자는 빈 이름만 빼고 내려준다', async (
   expect(body.books).toMatchObject([{ authors: ['저자', '옮긴이'] }])
 })
 
-test('아무 정보가 없는 책도 빠지지 않는다', async () => {
-  mockKakao(createKakaoBody({ documents: [createDocument(1), {}] }))
-  const { status, body } = await requestBookList()
-  expect(status).toBe(200)
-  expect(body.books).toEqual([
-    BOOK_1,
-    {
-      id: expect.stringMatching(/./),
-      thumbnail: null,
-      originalCover: null,
-      title: null,
-      authors: [],
-      publisher: null,
-      contents: null,
-      price: null,
-      salePrice: null,
-      url: null,
-    },
-  ])
-})
+test.each([{ value: {} }, { value: null }, { value: '책이 아닌 값' }, { value: 3 }])(
+  'COMMON-18-8 책 대신 $value 값이 와도 빠지지 않고 정보가 없는 책으로 내려준다',
+  async ({ value }) => {
+    mockKakao(createKakaoBody({ documents: [createDocument(1), value] }))
+    const { status, body } = await requestBookList()
+    expect(status).toBe(200)
+    expect(body.books).toEqual([
+      BOOK_1,
+      {
+        id: expect.stringMatching(/./),
+        thumbnail: null,
+        originalCover: null,
+        title: null,
+        authors: [],
+        publisher: null,
+        contents: null,
+        price: null,
+        salePrice: null,
+        url: null,
+      },
+    ])
+  },
+)

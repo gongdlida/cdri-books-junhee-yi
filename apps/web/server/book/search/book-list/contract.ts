@@ -32,6 +32,8 @@ export type Book = {
   salePrice: number | null
   /** 구매 링크. 없으면 null이다 */
   url: string | null
+  /** 같은 페이지에 있는 앞의 책과 구분할 수 없으면 true다 (COMMON-18) */
+  isDuplicate?: boolean
 }
 
 export type BookListResponse = {
