@@ -17,6 +17,7 @@ import {
   getHeart,
   getPageButton,
   getPagination,
+  getResetButton,
   getSearchInput,
   mockBookList,
   openFavorites,
@@ -35,9 +36,6 @@ const AFTERNOON = { title: '창가의 오후', authors: ['한여름'], publisher
 
 const getFavoriteInput = (page: Page) =>
   page.getByRole('textbox', { name: '찜한 책 검색어' })
-
-const getResetButton = (page: Page) =>
-  page.getByRole('main').getByRole('button', { name: '초기화' })
 
 const goToSearch = async (page: Page) => {
   await page.getByRole('link', { name: '도서 검색' }).click()

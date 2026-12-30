@@ -1,9 +1,9 @@
-import { Button } from '@repo/ui/button'
-import { CloseIcon } from '@repo/ui/icons/closeIcon'
 import { SearchIcon } from '@repo/ui/icons/searchIcon'
 import { Input } from '@repo/ui/input'
 import { useEffect, useRef } from 'react'
 import type { ComponentProps } from 'react'
+
+import { SearchResetButton } from '@/features/book/shared/components/elements/SearchResetButton'
 
 interface FavoriteSearchBarProps {
   /** 지금 보여주는 책을 찾은 검색어. 찜한 책 전체를 보여주면 비어 있다 */
@@ -43,18 +43,7 @@ export const FavoriteSearchBar = ({ query, onSearch }: FavoriteSearchBarProps) =
         autoComplete='off'
         enterKeyHint='search'
       />
-      {query !== '' && (
-        <Button
-          variant='text'
-          size='xs'
-          aria-label='초기화'
-          onClick={handleReset}
-          // 버튼을 키우면 선택 테두리가 검색창 밖으로 나간다. 누르는 영역만 after로 넓힌다.
-          className='absolute top-1/2 right-25 -translate-y-1/2 after:absolute after:-inset-13'
-        >
-          <CloseIcon />
-        </Button>
-      )}
+      {query !== '' && <SearchResetButton onReset={handleReset} />}
     </form>
   )
 }
