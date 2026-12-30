@@ -261,7 +261,7 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 | 규칙 | 근거 |
 | --- | --- |
 | 공용 컴포넌트는 값과 동작을 props로만 받고, 데이터를 직접 요청하지 않는다 | 우리 결정 |
-| 버튼과 입력창은 앱에서 새로 만들지 않고 공용 패키지의 것을 쓴다 | 우리 결정 |
+| 화면을 만들 때 `packages/ui`의 컴포넌트를 먼저 쓰고, 없으면 [두는 곳](#두는-곳)의 기준에 따라 만든다 | 우리 결정 |
 | Base UI에 있는 컴포넌트는 Base UI로 만든다 | 우리 결정 |
 | `variant`와 `size`의 스타일은 cva로 정의한다 | 우리 결정 |
 | 버튼 모양의 링크는 `Button`이 아니라 링크에 `buttonVariants`를 입혀 만든다 | [shadcn/ui](https://ui.shadcn.com/docs/components/base/button)와 [Base UI](https://base-ui.com/react/components/button)의 권장. Base UI의 `Button`은 항상 `role="button"`을 붙여 화면 낭독기가 링크를 버튼으로 읽는다 |
