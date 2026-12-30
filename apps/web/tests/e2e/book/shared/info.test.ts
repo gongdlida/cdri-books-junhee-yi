@@ -249,3 +249,30 @@ for (const width of [1440, 768, 390, 320]) {
     await expectNoHorizontalScroll(page, width)
   })
 }
+
+for (const width of [1440, 768]) {
+  test(`COMMON-13-7 화면 폭 ${width}px에서 제목이 두 줄인 책과 한 줄인 책의 표지, 금액, 버튼의 자리가 같다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const title = '아주 긴 책 제목 '.repeat(20).trim()
+    await openTenBooks(page, { title })
+    expect((await readBox(getBook(page, title))).height).toBe(48)
+
+    const readPlaces = async (book: Locator) => {
+      const { y: top } = await readBox(book)
+      const boxes = await Promise.all(
+        [
+          getCover(book),
+          book.getByText(/^[\d,]+원$/),
+          getBuyLink(book),
+          getExpandButton(book),
+        ].map(readBox),
+      )
+      return boxes.map(({ y }) => y - top)
+    }
+    expect(await readPlaces(getBooks(page).nth(0))).toEqual(
+      await readPlaces(getBooks(page).nth(1)),
+    )
+  })
+}

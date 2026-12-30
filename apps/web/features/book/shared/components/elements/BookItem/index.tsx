@@ -14,6 +14,7 @@ import {
   detailButtonVariants,
   headingVariants,
   infoVariants,
+  priceVariants,
   textVariants,
   titleVariants,
 } from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
@@ -120,7 +121,9 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
               </p>
             </div>
           ) : (
-            <BookPrices prices={prices} isExpanded={false} />
+            <div className={priceVariants()}>
+              <BookPrices prices={prices} isExpanded={false} />
+            </div>
           )}
         </div>
       </div>

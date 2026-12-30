@@ -5,6 +5,7 @@ import {
   bookItemVariants,
   headingVariants,
   infoVariants,
+  priceVariants,
   textVariants,
 } from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
 
@@ -35,7 +36,9 @@ export const BookListSkeleton = () => {
                 <div className='h-14 w-2/5 rounded-lg bg-secondary' />
                 <div className='h-14 w-1/5 rounded-lg bg-secondary' />
               </div>
-              <div className='h-18 w-75 rounded-lg bg-secondary' />
+              <div className={priceVariants()}>
+                <div className='h-18 w-75 rounded-lg bg-secondary' />
+              </div>
             </div>
           </div>
           <div
@@ -44,8 +47,8 @@ export const BookListSkeleton = () => {
               className: 'animate-pulse motion-reduce:animate-none',
             })}
           >
-            <div className='h-control-md rounded-lg bg-secondary md:w-122' />
-            <div className='h-control-md rounded-lg bg-secondary md:w-122' />
+            <div className='h-control-md rounded-lg bg-secondary md:mt-10 md:w-122' />
+            <div className='h-control-md rounded-lg bg-secondary md:mt-10 md:w-122' />
           </div>
         </li>
       ))}
