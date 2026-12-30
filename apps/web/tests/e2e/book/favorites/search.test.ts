@@ -9,6 +9,7 @@ import {
   expectFavorite,
   expectFavoriteCount,
   expectHistory,
+  expectInitialScreen,
   getBooks,
   getEmptyText,
   getFavorites,
@@ -21,7 +22,8 @@ import {
   openFavorites,
   openSearch,
 } from '@/tests/e2e/book/helper'
-import { getRetryButton } from '@/tests/e2e/helper'
+import { getRetryButton, readBox } from '@/tests/e2e/helper'
+import { resetFromLogo } from '@/tests/e2e/shell/helper'
 
 const JAVASCRIPT = {
   title: 'JavaScript 완벽 가이드',
@@ -33,6 +35,14 @@ const AFTERNOON = { title: '창가의 오후', authors: ['한여름'], publisher
 
 const getFavoriteInput = (page: Page) =>
   page.getByRole('textbox', { name: '찜한 책 검색어' })
+
+const getResetButton = (page: Page) =>
+  page.getByRole('main').getByRole('button', { name: '초기화' })
+
+const goToSearch = async (page: Page) => {
+  await page.getByRole('link', { name: '도서 검색' }).click()
+  await expect(getBooks(page)).toHaveCount(10)
+}
 
 const search = async (page: Page, query: string) => {
   await getFavoriteInput(page).fill(query)
@@ -67,6 +77,22 @@ const addThreeFavorites = async (page: Page) => {
   await expectAll(page)
 }
 
+/** `하루키 1권`부터 `하루키 12권`까지 찜하고 찜 목록을 연다. */
+const addTwelveFavorites = async (page: Page) => {
+  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
+  await openSearch(page)
+  for (let order = 1; order <= 12; order += 1) {
+    if (order === 11) {
+      await getPageButton(page, '2페이지').click()
+      await expect(getBooks(page).first()).toContainText('하루키 11권')
+    }
+    const heart = getHeart(page, order > 10 ? order - 10 : order)
+    await heart.click()
+    await expectFavorite(heart, true)
+  }
+  await openFavorites(page)
+}
+
 test('FAV-08-1 제목, 저자, 출판사에 검색어가 들어 있는 책만 보이고, 영문 대소문자가 달라도 찾는다', async ({
   page,
 }) => {
@@ -85,18 +111,7 @@ test('FAV-08-1 제목, 저자, 출판사에 검색어가 들어 있는 책만 �
 test('FAV-08-2 2페이지에서 검색하면 찾은 책이 1페이지부터 보이고, 페이지를 옮겨도 검색어가 남는다', async ({
   page,
 }) => {
-  await mockBookList(page, (request) => createBooks({ ...request, totalCount: 21 }))
-  await openSearch(page)
-  for (let order = 1; order <= 12; order += 1) {
-    if (order === 11) {
-      await getPageButton(page, '2페이지').click()
-      await expect(getBooks(page).first()).toContainText('하루키 11권')
-    }
-    const heart = getHeart(page, order > 10 ? order - 10 : order)
-    await heart.click()
-    await expectFavorite(heart, true)
-  }
-  await openFavorites(page)
+  await addTwelveFavorites(page)
   await getPageButton(page, '2페이지').click()
   await expect(getFavorites(page)).toHaveCount(2)
 
@@ -219,9 +234,108 @@ test('FAV-08-9 찜한 책을 검색해도 도서 검색의 화면과 검색 기�
   await search(page, '바다')
   await expectTitles(page, [AFTERNOON.title, SEA.title])
 
-  await page.getByRole('link', { name: '도서 검색' }).click()
-  await expect(getBooks(page)).toHaveCount(10)
+  await goToSearch(page)
   await expect(getSearchInput(page)).toHaveValue('하루키')
   await getSearchInput(page).press('Enter')
   await expectHistory(page, ['하루키'])
+})
+
+test('FAV-08-10 검색한 채로 검색어가 없는 책을 찜하고 돌아오면 보이지 않고, 초기화하면 보인다', async ({
+  page,
+}) => {
+  await addThreeFavorites(page)
+  await search(page, '바다')
+  await expectTitles(page, [AFTERNOON.title, SEA.title])
+
+  await goToSearch(page)
+  await getHeart(page, 4).click()
+  await expectFavorite(getHeart(page, 4), true)
+  await openFavorites(page)
+  await expectTitles(page, [AFTERNOON.title, SEA.title])
+  await expect(getFavoriteInput(page)).toHaveValue('바다')
+
+  await getResetButton(page).click()
+  await expectTitles(page, ['하루키 4권', AFTERNOON.title, SEA.title, JAVASCRIPT.title])
+})
+
+test('FAV-09-1 FAV-09-2 초기화 버튼은 검색한 뒤에만 보이고, 누르면 전체가 보이고 바로 입력할 수 있다. 뒤로 가면 검색 결과가 보인다', async ({
+  page,
+}) => {
+  await addThreeFavorites(page)
+  await getFavoriteInput(page).fill('바다')
+  await expect(getResetButton(page)).toBeHidden()
+  await getFavoriteInput(page).press('Enter')
+  await expectTitles(page, [AFTERNOON.title, SEA.title])
+
+  // 검색하지 않고 입력만 한 글자도 지운다.
+  await getFavoriteInput(page).fill('고양이')
+  await getResetButton(page).click()
+  await expectAll(page)
+  await expect(getResetButton(page)).toBeHidden()
+  await expect(getFavoriteInput(page)).toHaveValue('')
+  await expect(getFavoriteInput(page)).toBeFocused()
+
+  await page.goBack()
+  await expectTitles(page, [AFTERNOON.title, SEA.title])
+  await expect(getFavoriteInput(page)).toHaveValue('바다')
+})
+
+test('FAV-09-3 화면 폭 320px에서 검색어가 길어도 초기화 버튼과 겹치지 않는다', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await addThreeFavorites(page)
+  await search(page, '바다'.repeat(30))
+  const [input, button] = [
+    await readBox(getFavoriteInput(page)),
+    await readBox(getResetButton(page)),
+  ]
+  expect(input.x + input.width).toBeLessThanOrEqual(button.x)
+})
+
+test('COMMON-01-10 찜한 책을 검색한 결과의 2페이지에서 도서 검색에 다녀와도 같은 화면이 보이고, 뒤로 가면 도서 검색이 보인다', async ({
+  page,
+}) => {
+  await addTwelveFavorites(page)
+  await search(page, '하루키')
+  await getPageButton(page, '2페이지').click()
+  await expect(getFavorites(page)).toHaveCount(2)
+  const address = page.url()
+
+  await goToSearch(page)
+  await openFavorites(page)
+  await expect(page).toHaveURL(address)
+  await expect(getFavorites(page)).toHaveCount(2)
+  await expectCurrentPage(page, 2)
+  await expect(getFavoriteInput(page)).toHaveValue('하루키')
+
+  await page.goBack()
+  await expect(getBooks(page)).toHaveCount(10)
+})
+
+test('COMMON-01-11 찜한 책을 검색한 뒤 도서 검색에서 새로고침하고 돌아오면 찜한 책 전체가 보인다', async ({
+  page,
+}) => {
+  await addThreeFavorites(page)
+  await search(page, '바다')
+  await expectTitles(page, [AFTERNOON.title, SEA.title])
+  await goToSearch(page)
+  await page.reload()
+  await expect(getBooks(page)).toHaveCount(10)
+  await openFavorites(page)
+  await expectAll(page)
+  await expect(getFavoriteInput(page)).toHaveValue('')
+})
+
+test('COMMON-02-14 로고로 도서 검색을 초기화해도 찜한 책의 검색은 그대로다', async ({
+  page,
+}) => {
+  await addThreeFavorites(page)
+  await search(page, '바다')
+  await expectTitles(page, [AFTERNOON.title, SEA.title])
+  await resetFromLogo(page)
+  await expectInitialScreen(page)
+  await openFavorites(page)
+  await expectTitles(page, [AFTERNOON.title, SEA.title])
+  await expect(getFavoriteInput(page)).toHaveValue('바다')
 })

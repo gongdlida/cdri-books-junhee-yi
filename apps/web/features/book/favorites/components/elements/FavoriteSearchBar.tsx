@@ -1,3 +1,5 @@
+import { Button } from '@repo/ui/button'
+import { CloseIcon } from '@repo/ui/icons/closeIcon'
 import { SearchIcon } from '@repo/ui/icons/searchIcon'
 import { Input } from '@repo/ui/input'
 import { useEffect, useRef } from 'react'
@@ -23,17 +25,36 @@ export const FavoriteSearchBar = ({ query, onSearch }: FavoriteSearchBarProps) =
     onSearch(inputRef.current?.value.trim() ?? '')
   }
 
+  const handleReset = () => {
+    onSearch('')
+    // 누른 버튼이 사라지면 키보드로 선택한 자리를 잃는다. (FAV-09)
+    inputRef.current?.focus()
+  }
+
   return (
-    <form role='search' onSubmit={handleSubmit} className='mt-16'>
+    <form role='search' onSubmit={handleSubmit} className='relative mt-16'>
       <Input
         ref={inputRef}
         aria-label='찜한 책 검색어'
         placeholder='제목, 저자, 출판사로 검색하세요'
         defaultValue={query}
+        hasButton={query !== ''}
         icon={<SearchIcon />}
         autoComplete='off'
         enterKeyHint='search'
       />
+      {query !== '' && (
+        <Button
+          variant='text'
+          size='xs'
+          aria-label='초기화'
+          onClick={handleReset}
+          // 버튼을 키우면 선택 테두리가 검색창 밖으로 나간다. 누르는 영역만 after로 넓힌다.
+          className='absolute top-1/2 right-25 -translate-y-1/2 after:absolute after:-inset-13'
+        >
+          <CloseIcon />
+        </Button>
+      )}
     </form>
   )
 }
