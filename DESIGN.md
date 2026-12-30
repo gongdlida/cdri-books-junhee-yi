@@ -4,9 +4,9 @@
 
 값은 [Figma 스타일 가이드](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=753-96)를 따르고, 같은 값을 [`packages/config-tailwind/theme.css`](./packages/config-tailwind/theme.css)에 정의한다. 값을 바꿀 때는 두 곳을 함께 고친다.
 
-- [토큰](#토큰): 색, 글자, 그림자, 모서리, 스켈레톤, 다이얼로그, 토스트
+- [토큰](#토큰): 색, 글자, 그림자, 모서리, 스켈레톤
 - [배치](#배치): Figma를 화면 구조로 옮기는 방법, 간격과 높이
-- [공용 컴포넌트](#공용-컴포넌트)
+- [공용 컴포넌트](#공용-컴포넌트): 컴포넌트 목록과 스펙 문서, 만드는 규칙
 - [접근성](#접근성)
 - [Tailwind](#tailwind)
 
@@ -103,10 +103,9 @@
 ### 그림자, 모서리, 버튼 상태
 
 - 팝업, 다이얼로그, 선택 목록의 그림자는 `--shadow-popup`이다. #979797 15%, 아래로 4px, 흐림 14px, 퍼짐 6px.
-- 모서리는 버튼, 팝업, 다이얼로그, 선택 목록 `rounded-lg`(8px), 둥근 입력창 `rounded-full`이다.
-- 버튼에 마우스를 올리면 투명도를 80%로, 누를 수 없으면 40%로 바꾼다. 색은 바꾸지 않는다. 시안에 없어 정했다.
-- 키보드로 선택한 것은 2px 띄운 파란색 2px 테두리로 보여준다. `theme.css`에서 모든 화면에 적용하므로 컴포넌트마다 정하지 않는다. 시안에 없어 정했다.
-- 입력창에는 테두리를 두지 않고 글자를 넣는 자리의 커서로 보여준다. 입력창 아래로 목록이 열렸을 때 테두리가 어색해 요청자가 정했다. WCAG의 설명은 글자 입력창의 커서를 [포커스가 보이는 예](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)로 든다.
+- 모서리는 `rounded-lg`(8px)다. 다른 모서리를 쓰는 컴포넌트는 그 스펙에 적는다.
+- 누를 수 있는 것에 마우스를 올리면 투명도를 80%로, 누를 수 없으면 40%로 바꾼다. 색은 바꾸지 않는다. 시안에 없어 정했다.
+- 키보드로 선택한 것은 2px 띄운 파란색 2px 테두리로 보여준다. `theme.css`에서 모든 화면에 적용하므로 컴포넌트마다 정하지 않는다. 입력창만 [다르게](packages/ui/components/Input/spec.md#동작) 보여준다. 시안에 없어 정했다.
 - 시안의 색은 글자 대비가 모자라도 그대로 쓴다.
 - 값은 2026-12-26에 Figma의 `Style`과 화면에서 확인했다.
 
@@ -127,36 +126,6 @@ Figma에서 내보낸 파일을 쓰고, 색도 내보낸 파일의 색을 그대
 | 움직임 | Tailwind의 `animate-pulse`. 2초마다 투명도가 50%로 낮아졌다가 돌아온다 |
 
 - 기기에서 움직임 줄이기를 켰으면 `motion-reduce:animate-none`으로 움직이지 않게 한다.
-
-### 다이얼로그
-
-화면 가운데에 띄워 계속할지 묻는다. 시안에 없어 정했다. 문장은 해요체로 쓴다. 언제 무엇을 묻는지는 각 기능정의서를 따른다.
-
-| 항목 | 값 |
-| --- | --- |
-| 폭 | 최대 320px이다. 좁은 화면에서는 양옆에 16px을 남긴다 |
-| 글자 | `text-title-sm-bold`에 `leading-24`를 더해 가운데에 둔다 |
-| 버튼 | 왼쪽에 지금 상태를 지키는 버튼(`취소`, `유지`)을 `secondary`로, 오른쪽에 계속하는 버튼을 `primary`로 둔다. 폭은 같다 |
-| 간격 | 안쪽 여백 24px, 문장의 위아래 여백 10px, 문장과 버튼 사이 24px, 버튼 사이 8px |
-| 뒤의 화면 | `bg-overlay/45`로 덮는다 |
-| 움직임 | 없다. 바로 나타나고 사라진다 |
-
-- 열면 왼쪽 버튼을 선택해 둔다. Enter를 이어서 눌러도 계속하지 않는다.
-
-### 토스트
-
-시안에 없어 요청자가 정했다. 문구와 사라지는 때는 각 기능정의서를 따른다.
-
-| 항목 | 값 |
-| --- | --- |
-| 자리 | 화면 아래의 가운데. 아래 끝에서 24px 띄운다 |
-| 폭 | 글자 길이에 맞추고 최대 480px이다. 좁은 화면에서는 양옆에 16px을 남긴다 |
-| 글자 | `text-body-md-regular`에 `leading-24`를 더해 행간 24px로 쓴다 |
-| 긴 문구 | 줄을 바꿔 전부 보여준다. 뒤를 자르면 무엇이 일어났는지 보이지 않는다 |
-| 버튼 | 문구 오른쪽에 밑줄 있는 `text-inverse` 글자로 둔다 |
-| 모서리 | `rounded-lg`(8px) |
-| 간격 | 안쪽 여백은 위아래 16px, 양옆 20px. 문구와 버튼 사이 16px |
-| 움직임 | 없다. 바로 나타나고 사라진다 |
 
 ## 배치
 
@@ -207,23 +176,33 @@ Figma의 `x`, `y`, `width`, `height`는 디자인을 이해하는 근거로만 �
 
 ## 공용 컴포넌트
 
+컴포넌트의 모양과 동작은 각 폴더의 `spec.md`에 적고, 여기에는 찾을 수 있게 경로만 둔다. 컴포넌트를 고치면 스펙도 함께 고치고, 새로 만들면 이 표에 추가한다.
+
+| 컴포넌트 | 쓰는 때 | 스펙 |
+| --- | --- | --- |
+| Button | 누르면 동작하는 곳 | [버튼](packages/ui/components/Button/spec.md) |
+| Input | 글자를 한 줄로 입력받는 곳 | [입력창](packages/ui/components/Input/spec.md) |
+| Select | 정해진 항목 중 하나를 고르는 곳 | [선택 목록](packages/ui/components/Select/spec.md) |
+| Popover | 버튼 아래에 겹쳐 내용을 보여주는 곳 | [팝업](packages/ui/components/Popover/spec.md) |
+| Dialog | 계속할지 묻는 곳 | [다이얼로그](packages/ui/components/Dialog/spec.md) |
+| Toast | 동작의 결과를 잠깐 알리는 곳 | [토스트](packages/ui/components/Toast/spec.md) |
+| Pagination | 목록을 여러 페이지로 나누는 곳 | [페이지 이동](packages/ui/components/Pagination/spec.md) |
+
+### 만드는 규칙
+
 | 규칙 | 근거 |
 | --- | --- |
 | 공용 컴포넌트는 값과 동작을 props로만 받고, 데이터를 직접 요청하지 않는다 | 우리 결정 |
 | 버튼과 입력창은 앱에서 새로 만들지 않고 공용 패키지의 것을 쓴다 | 우리 결정 |
 | Base UI에 있는 컴포넌트는 Base UI로 만든다 | 우리 결정 |
 | `variant`와 `size`의 스타일은 cva로 정의한다 | 우리 결정 |
-| 버튼 모양의 링크는 `Button`이 아니라 링크에 `buttonVariants`를 입혀 만든다 | [shadcn/ui](https://ui.shadcn.com/docs/components/base/button)와 [Base UI](https://base-ui.com/react/components/button)의 권장. Base UI의 `Button`은 항상 `role="button"`을 붙여 화면 낭독기가 링크를 버튼으로 읽는다 |
 | 열림, 선택 같은 상태의 모양은 Base UI의 `data-*` 속성으로 정한다 | [Base UI 스타일링](https://base-ui.com/react/handbook/styling) |
 | 공용 컴포넌트는 `className`을 받고 `cn`으로 합친다. 겹치면 쓰는 쪽의 클래스가 남는다 | 우리 결정 |
 | 글자, 높이, 그림자 토큰을 추가하면 `cn`의 설정에도 추가한다 | 우리 결정. 등록하지 않은 글자 크기는 글자색과 같은 종류로 처리되어 둘 중 하나가 사라진다 |
 | 공용 컴포넌트에 페이지의 바깥 여백, 화면 크기, 부모의 배치를 정해 두지 않는다 | 우리 결정 |
-| 입력창은 글자를 조합하는 중에 눌린 Enter를 넘기지 않는다 | 우리 결정. 한글의 마지막 글자가 한 번 더 입력되는 것을 막는다 |
 
 - `packages/ui`가 Next.js에 의존하는 것은 ESLint가 막는다.
 - `cn`의 설정에 빠진 토큰이 있으면 `check:tokens`가 막는다.
-- 입력창의 이름은 `label`로 위에 보여준다. 시안처럼 이름이 보이지 않는 입력창에는 `aria-label`을 넣는다. `label`의 모양은 시안에 없어 정했다.
-- 버튼의 폭은 놓는 화면에서 `className`으로 정한다. 예) `className='w-full'`
 
 ### 폴더
 
@@ -235,7 +214,8 @@ packages/ui/
 │   └── Button/
 │       ├── Button.tsx            컴포넌트
 │       ├── button.variants.ts    모양의 종류 (cva)
-│       └── Button.stories.tsx    Storybook
+│       ├── Button.stories.tsx    Storybook
+│       └── spec.md               모양과 동작
 ├── icons/                        아이콘
 └── lib/cn.ts                     클래스 합치기
 ```
