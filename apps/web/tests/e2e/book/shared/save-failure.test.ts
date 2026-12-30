@@ -56,6 +56,32 @@ test('COMMON-10-2 찜하지 못하면 빈 하트로 돌아가고 책 제목이 �
   await expectFavorite(getHeart(page, 1), false)
 })
 
+test('COMMON-10-14 제목이 없는 책을 찜하거나 해제하지 못하면 토스트에 제목 없이 알린다', async ({
+  page,
+}) => {
+  await slowDownSaving(page, [
+    { method: 'put', bookKey: '하루키-1' },
+    { method: 'delete', bookKey: '하루키-1' },
+  ])
+  await openBooks(page, { title: null })
+
+  await getHeart(page, 1).click()
+  await expect(
+    getToast(page).getByText('책을 찜하지 못했어요', { exact: true }),
+  ).toBeVisible()
+  await expectFavorite(getHeart(page, 1), false)
+
+  // 다시 시도해 찜한 뒤에 해제한다.
+  await getToastRetry(page).click()
+  await expectFavorite(getHeart(page, 1), true)
+  await page.waitForTimeout(600)
+  await getHeart(page, 1).click()
+  await expect(
+    getToast(page).getByText('찜을 해제하지 못했어요', { exact: true }),
+  ).toBeVisible()
+  await expectFavorite(getHeart(page, 1), true)
+})
+
 test('COMMON-10-3 토스트의 다시 시도를 눌러 저장되면 채워진 하트로 바뀌고 토스트가 사라진다', async ({
   page,
 }) => {

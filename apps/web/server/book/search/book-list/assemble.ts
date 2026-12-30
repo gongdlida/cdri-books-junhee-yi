@@ -11,8 +11,8 @@ const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   return meta.is_end && documents.length > 0 ? Math.min(page, lastPage) : lastPage
 }
 
-/** ISBN13이 없으면 ISBN10, 둘 다 없으면 도서 링크를 쓴다. (D-17) */
-const createBookId = ({ isbn, url }: KakaoBook) => {
+/** ISBN13, ISBN10, 도서 링크 순서로 있는 것을 쓴다. (D-17) */
+const findBookId = ({ isbn, url }: KakaoBook) => {
   const isbns = isbn.split(' ')
   return (
     isbns.find(({ length }) => length === 13) ??
@@ -20,6 +20,10 @@ const createBookId = ({ isbn, url }: KakaoBook) => {
     url
   )
 }
+
+/** ISBN과 도서 링크가 모두 없는 책의 id. 제목, 저자, 출판사가 같은 책은 id도 같다. (D-17) */
+const createFallbackId = ({ title, authors, publisher }: KakaoBook) =>
+  JSON.stringify([title, authors, publisher])
 
 /** Kakao 문서에 없는 방법이다. `fname`은 http로 오고, https로도 같은 그림을 받는다. (COMMON-14) */
 const findOriginalCover = ({ thumbnail }: KakaoBook) => {
@@ -30,8 +34,8 @@ const findOriginalCover = ({ thumbnail }: KakaoBook) => {
   return address?.startsWith('https://') ? address : null
 }
 
-const createBook = (book: KakaoBook): Book => ({
-  id: createBookId(book),
+const createBook = (book: KakaoBook, id: string): Book => ({
+  id,
   thumbnail: book.thumbnail,
   originalCover: findOriginalCover(book),
   title: book.title,
@@ -44,11 +48,23 @@ const createBook = (book: KakaoBook): Book => ({
   url: book.url,
 })
 
+/** 앞의 책과 구분할 수 없으면 그 책의 찜과 섞이지 않게 id를 다르게 한다. (COMMON-18) */
+const createBooks = (documents: KakaoBook[]) => {
+  const ids = documents.map((book) => findBookId(book) ?? createFallbackId(book))
+  return documents.map((book, index) => {
+    const id = ids[index] ?? ''
+    const isDuplicate = findBookId(book) === null && ids.indexOf(id) < index
+    return isDuplicate
+      ? { ...createBook(book, `${id} ${index}`), isDuplicate }
+      : createBook(book, id)
+  })
+}
+
 export const createBookListResponse = (
   result: KakaoBookSearch,
   page: number,
 ): BookListResponse => ({
   totalCount: result.meta.total_count,
   lastPage: getLastPage(result, page),
-  books: result.documents.map(createBook),
+  books: createBooks(result.documents),
 })

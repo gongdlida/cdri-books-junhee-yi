@@ -126,20 +126,25 @@ test('APP-01-2 표지, 저자, 책 소개, 가격이 없는 책이 섞여 있어
   await expect(getBooks(page).nth(4)).toContainText('가격 정보 없음')
 })
 
-test('SEARCH-01-10 제목이나 출판사, 구매 링크가 없는 책이 빠져 9권만 와도 9권과 총 건수가 그대로 보인다', async ({
+test('SEARCH-01-10 제목이나 출판사, 구매 링크가 없는 책이 섞여 있어도 10권과 총 건수가 모두 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => {
     const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
-    return { ...rest, books: books.filter(({ title }) => title !== '하루키 3권') }
+    const missing = [{ title: null }, { publisher: null }, { url: null }]
+    return {
+      ...rest,
+      books: books.map((book, index) => ({ ...book, ...missing[index] })),
+    }
   })
   await page.goto('/')
   await search(page, '하루키')
 
-  await expect(getBooks(page)).toHaveCount(9)
-  await expect(getBook(page, '하루키 2권')).toBeVisible()
-  await expect(getBook(page, '하루키 3권')).toBeHidden()
-  await expect(getBook(page, '하루키 4권')).toBeVisible()
+  await expect(getBooks(page)).toHaveCount(10)
+  await expect(getBooks(page).getByRole('heading', { level: 2 })).toHaveText([
+    '제목 정보 없음',
+    ...Array.from({ length: 9 }, (_, index) => `하루키 ${index + 2}권`),
+  ])
   await expect(page.getByText('총 21건')).toBeVisible()
 })
 

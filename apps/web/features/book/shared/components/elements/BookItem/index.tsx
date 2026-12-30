@@ -18,7 +18,7 @@ import {
   titleVariants,
 } from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
 import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
-import { getPrices } from '@/features/book/shared/transform'
+import { getPrices, isUsable } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookItemProps {
@@ -83,12 +83,16 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
         </BookCover>
         <div className={textVariants({ isExpanded })}>
           <div className={headingVariants({ isExpanded })}>
-            <h2 className={titleVariants({ isExpanded })}>{title}</h2>
+            <h2 className={titleVariants({ isExpanded, isMissing: title === null })}>
+              {title ?? '제목 정보 없음'}
+            </h2>
             {/* 세로까지 숨기는 truncate를 쓰면 쉼표와 g의 아래쪽이 잘린다. */}
             <p className={creditVariants({ isExpanded })}>
               {authors.length > 0 ? authors.join(', ') : '저자 정보 없음'}
             </p>
-            <p className={creditVariants({ isExpanded })}>{publisher}</p>
+            <p className={creditVariants({ isExpanded })}>
+              {publisher ?? '출판사 정보 없음'}
+            </p>
           </div>
           {isExpanded ? (
             <div className='flex flex-col gap-18'>
@@ -109,15 +113,22 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
       )}
       {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 요소를 두고 자리만 바꾼다. */}
       <div ref={isExpanded ? markStuck : null} className={actionVariants({ isExpanded })}>
-        <a
-          href={url}
-          target='_blank'
-          className={buttonVariants({ className: buyLinkVariants({ isExpanded }) })}
-        >
-          {prices ? '구매하기' : '판매처 확인'}
-        </a>
+        {url === null ? (
+          <Button disabled className={buyLinkVariants({ isExpanded })}>
+            판매처 없음
+          </Button>
+        ) : (
+          <a
+            href={url}
+            target='_blank'
+            className={buttonVariants({ className: buyLinkVariants({ isExpanded }) })}
+          >
+            {prices ? '구매하기' : '판매처 확인'}
+          </a>
+        )}
         <Button
           variant='secondary'
+          disabled={!isUsable(book)}
           aria-expanded={isExpanded}
           onClick={handleToggle}
           className={detailButtonVariants({ isExpanded })}

@@ -3,7 +3,6 @@ import { expect, test, vi } from 'vitest'
 
 import { classifyFailure } from '@/features/book/search/transform'
 import {
-  createKakaoBody,
   kakao,
   log,
   mockKakao,
@@ -120,12 +119,6 @@ test.each([
     status: 200,
     body: { message: '비밀검색어 test-key' },
     cause: 'ZodError',
-  },
-  {
-    name: '모두 잘못된 책',
-    status: 200,
-    body: createKakaoBody({ documents: [{ contents: '비밀검색어 test-key' }] }),
-    cause: '-',
   },
 ])(
   'Kakao가 $status 상태로 $name을 답하면 그 상태와 원인($cause)을 로그에 남기고, 로그와 응답에 검색어와 키를 담지 않는다',

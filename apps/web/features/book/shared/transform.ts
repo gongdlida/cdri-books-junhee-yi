@@ -10,6 +10,15 @@ export const getPrices = ({ price, salePrice }: Pick<Book, 'price' | 'salePrice'
   return { price, salePrice: hasSalePrice ? salePrice : null }
 }
 
+/** 찜하고 펼칠 수 있는 책인지 확인한다. 정보가 하나도 없거나 앞의 책과 구분할 수 없으면 막는다. (COMMON-18) */
+export const isUsable = ({ isDuplicate = false, ...book }: Book) => {
+  const { thumbnail, title, authors, publisher, contents, price, url } = book
+  const hasInfo =
+    authors.length > 0 ||
+    [thumbnail, title, publisher, contents, price, url].some((value) => value !== null)
+  return hasInfo && !isDuplicate
+}
+
 export const formatPrice = (price: number) => `${formatNumber(price)}원`
 
 /** 1보다 작거나 숫자가 아닌 페이지 번호는 1로 본다. (APP-08) */
@@ -36,5 +45,9 @@ export const replaceFavorite = (
 }
 
 /** 찜하거나 해제한 것을 저장하지 못했을 때 토스트에 보여줄 문구 */
-export const createSaveFailureMessage = (title: string, isAdding: boolean) =>
-  isAdding ? `'${title}' 책을 찜하지 못했어요` : `'${title}'의 찜을 해제하지 못했어요`
+export const createSaveFailureMessage = (title: string | null, isAdding: boolean) => {
+  if (title === null) return isAdding ? '책을 찜하지 못했어요' : '찜을 해제하지 못했어요'
+  return isAdding
+    ? `'${title}' 책을 찜하지 못했어요`
+    : `'${title}'의 찜을 해제하지 못했어요`
+}

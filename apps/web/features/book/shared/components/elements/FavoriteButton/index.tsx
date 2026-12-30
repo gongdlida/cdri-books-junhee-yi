@@ -7,7 +7,7 @@ import {
 } from '@/features/book/shared/components/elements/FavoriteButton/favoriteButton.variants'
 import { useSaveFavoriteMutation } from '@/features/book/shared/hooks/mutations'
 import { useIsFavoriteQuery } from '@/features/book/shared/hooks/queries'
-import { createFavorite } from '@/features/book/shared/transform'
+import { createFavorite, isUsable } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 interface FavoriteButtonProps {
@@ -26,6 +26,7 @@ export const FavoriteButton = ({ book, isLarge }: FavoriteButtonProps) => {
     <Button
       variant='text'
       size='xs'
+      disabled={!isUsable(book)}
       aria-label='찜하기'
       aria-pressed={isFavorite}
       onClick={() =>

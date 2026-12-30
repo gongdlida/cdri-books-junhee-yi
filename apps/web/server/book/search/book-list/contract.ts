@@ -18,17 +18,22 @@ export type Book = {
   thumbnail: string | null
   /** 원본 표지의 주소. 알 수 없으면 null이다 (COMMON-14) */
   originalCover: string | null
-  title: string
+  /** 없으면 null이다 */
+  title: string | null
   /** 없으면 빈 배열이다 */
   authors: string[]
-  publisher: string
+  /** 없으면 null이다 */
+  publisher: string | null
   /** 책 소개. 없으면 null이다 */
   contents: string | null
   /** 정가. 없으면 null이다 */
   price: number | null
   /** API가 준 값 그대로라 0 이하이거나 정가 이상일 수 있다 */
   salePrice: number | null
-  url: string
+  /** 구매 링크. 없으면 null이다 */
+  url: string | null
+  /** 같은 페이지에 있는 앞의 책과 구분할 수 없으면 true다 (COMMON-18) */
+  isDuplicate?: boolean
 }
 
 export type BookListResponse = {
