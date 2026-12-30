@@ -126,12 +126,21 @@ test('APP-01-2 표지, 저자, 책 소개, 가격이 없는 책이 섞여 있어
   await expect(getBooks(page).nth(4)).toContainText('가격 정보 없음')
 })
 
-test('SEARCH-01-10 제목이나 출판사, 구매 링크가 없는 책이 섞여 있어도 10권과 총 건수가 모두 보인다', async ({
+test('SEARCH-01-10 COMMON-18-5 정보가 하나씩 없는 책이 섞여 있어도 10권과 총 건수가 모두 보인다', async ({
   page,
 }) => {
   await mockBookList(page, (request) => {
     const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
-    const missing = [{ title: null }, { publisher: null }, { url: null }]
+    const missing = [
+      { title: null },
+      { publisher: null },
+      { url: null },
+      { thumbnail: null },
+      { authors: [] },
+      { contents: null },
+      { price: null },
+      { salePrice: null },
+    ]
     return {
       ...rest,
       books: books.map((book, index) => ({ ...book, ...missing[index] })),
