@@ -32,10 +32,14 @@ for (const saleStatus of ['품절', '절판'] as const) {
 
     const expectUnavailable = async () => {
       await expect(getSaleStatus(book)).toHaveText(saleStatus)
-      // 표지 전체를 덮는다.
-      expect(await readBox(getSaleStatus(book))).toEqual(
+      // 표지의 그림을 덮는다. 그림은 비율이 120:174이고 칸의 가운데에 있다.
+      const [status, cover] = [
+        await readBox(getSaleStatus(book)),
         await readBox(getCover(book).first()),
-      )
+      ]
+      expect(status.height).toBeCloseTo(cover.height, 0)
+      expect(status.width).toBeCloseTo((cover.height * 120) / 174, 0)
+      expect(status.x + status.width / 2).toBeCloseTo(cover.x + cover.width / 2, 0)
       await expect(getBuyLink(book)).toHaveCount(0)
       await expect(getSellerLink(book)).toHaveCSS('color', BLUE)
       const opened = page.context().waitForEvent('page')

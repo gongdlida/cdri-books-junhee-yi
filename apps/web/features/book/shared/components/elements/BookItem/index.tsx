@@ -89,8 +89,9 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           originalCover={originalCover}
           isLarge={isExpanded}
         >
+          {/* 접힌 표지는 칸보다 조금 좁다. 칸 전체를 덮으면 그림의 양옆에 회색 선이 생긴다. */}
           {saleStatus && (
-            <span className='absolute inset-0 flex items-center justify-center bg-overlay/65 text-body-sm-bold text-inverse'>
+            <span className='absolute inset-y-0 left-1/2 flex aspect-120/174 -translate-x-1/2 items-center justify-center bg-overlay/65 text-body-sm-bold text-inverse'>
               {saleStatus}
             </span>
           )}
