@@ -105,7 +105,8 @@ for (const width of [1440, 390]) {
         expect((height - (heights[index] ?? 0)) * direction).toBeGreaterThanOrEqual(0)
       }
       expect(moving.at(-1)?.time).toBeLessThan(300)
-      expect(frames[moving.length]?.time).toBeGreaterThan(199)
+      // Safari는 시각을 1ms 단위로 알려 줘 200ms가 199ms로 보일 수 있다.
+      expect(frames[moving.length]?.time).toBeGreaterThanOrEqual(199)
       return direction
     }
 
