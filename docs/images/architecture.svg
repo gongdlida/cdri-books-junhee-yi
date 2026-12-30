@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 496" role="img" aria-labelledby="architecture-t architecture-d" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif">
+<title id="architecture-t">시스템 구조: 브라우저, 서버, 외부 API로 나눈 데이터의 흐름</title>
+<desc id="architecture-d">검색은 컴포넌트, hooks, service.ts, API 경로, server/book, upstream/kakao, 외부 책 검색 API의 순서로 부른다. 찜과 검색 기록은 컴포넌트, hooks, service.ts, database, IndexedDB의 순서로 부른다. 공통 패키지는 packages/ui, packages/http, packages/react-query다.</desc>
+<defs><marker id="architecture-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#6d7582"/></marker></defs>
+<rect x="0.5" y="0.5" width="799" height="495" rx="12" fill="#ffffff" stroke="#d2d6da"/>
+<rect x="275" y="12" width="250" height="402" rx="8" fill="#4880ee" fill-opacity="0.07"/>
+<rect x="525" y="12" width="250" height="402" rx="8" fill="#f2f4f6"/>
+<text x="150" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1e27">브라우저</text>
+<text x="150" y="60" text-anchor="middle" font-size="11.5" fill="#6d7582">React, React Query</text>
+<text x="400" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1e27">서버</text>
+<text x="400" y="60" text-anchor="middle" font-size="11.5" fill="#6d7582">Next.js의 API 경로(BFF)</text>
+<text x="650" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1e27">외부</text>
+<text x="650" y="60" text-anchor="middle" font-size="11.5" fill="#6d7582">책 검색 API</text>
+<line x1="25" y1="74" x2="775" y2="74" stroke="#d2d6da"/>
+<line x1="150" y1="138" x2="150" y2="156" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<line x1="150" y1="204" x2="150" y2="222" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<line x1="150" y1="270" x2="150" y2="288" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<text x="160" y="284" font-size="11" fill="#6d7582">찜, 검색 기록</text>
+<line x1="150" y1="336" x2="150" y2="354" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<line x1="257.0" y1="247.0" x2="291.0" y2="247.0" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<text x="274.0" y="239.0" text-anchor="middle" font-size="11" fill="#6d7582">검색</text>
+<line x1="400" y1="270" x2="400" y2="288" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<line x1="400" y1="336" x2="400" y2="354" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<line x1="507.0" y1="379.0" x2="541.0" y2="379.0" stroke="#6d7582" stroke-width="1.5" marker-end="url(#architecture-arrow)"/>
+<rect x="43.0" y="92" width="214" height="46" rx="10" fill="#ffffff" stroke="#353c49" stroke-width="1.5"/>
+<text x="61.0" y="112" font-size="13.5" font-weight="700" fill="#1a1e27">컴포넌트</text>
+<text x="61.0" y="128" font-size="11.5" fill="#6d7582">features의 화면</text>
+<rect x="43.0" y="158" width="214" height="46" rx="10" fill="#ffffff" stroke="#353c49" stroke-width="1.5"/>
+<text x="61.0" y="178" font-size="13.5" font-weight="700" fill="#1a1e27">hooks</text>
+<text x="61.0" y="194" font-size="11.5" fill="#6d7582">React Query로 읽고 저장</text>
+<rect x="43.0" y="224" width="214" height="46" rx="10" fill="#ffffff" stroke="#353c49" stroke-width="1.5"/>
+<text x="61.0" y="244" font-size="13.5" font-weight="700" fill="#1a1e27">service.ts</text>
+<text x="61.0" y="260" font-size="11.5" fill="#6d7582">API와 저장소를 부르는 함수</text>
+<rect x="43.0" y="290" width="214" height="46" rx="10" fill="#ffffff" stroke="#353c49" stroke-width="1.5"/>
+<text x="61.0" y="310" font-size="13.5" font-weight="700" fill="#1a1e27">database</text>
+<text x="61.0" y="326" font-size="11.5" fill="#6d7582">idb는 여기서만 사용</text>
+<rect x="43.0" y="356" width="214" height="46" rx="10" fill="#f2f4f6" stroke="#353c49" stroke-width="1.5"/>
+<text x="61.0" y="376" font-size="13.5" font-weight="700" fill="#1a1e27">IndexedDB</text>
+<text x="61.0" y="392" font-size="11.5" fill="#6d7582">찜, 검색 기록</text>
+<rect x="293.0" y="224" width="214" height="46" rx="10" fill="#4880ee"/>
+<text x="311.0" y="244" font-size="13.5" font-weight="700" fill="#ffffff">API 경로</text>
+<text x="311.0" y="260" font-size="10.5" fill="#ffffff" fill-opacity="0.9">/api/book/search/book-list</text>
+<rect x="293.0" y="290" width="214" height="46" rx="10" fill="#4880ee"/>
+<text x="311.0" y="310" font-size="13.5" font-weight="700" fill="#ffffff">server/book</text>
+<text x="311.0" y="326" font-size="11.5" fill="#ffffff" fill-opacity="0.9">화면에 필요한 값만 골라 줌</text>
+<rect x="293.0" y="356" width="214" height="46" rx="10" fill="#4880ee"/>
+<text x="311.0" y="376" font-size="13.5" font-weight="700" fill="#ffffff">upstream/kakao</text>
+<text x="311.0" y="392" font-size="11.5" fill="#ffffff" fill-opacity="0.9">응답을 zod로 확인, 3초 제한</text>
+<rect x="543.0" y="356" width="214" height="46" rx="10" fill="#ffffff" stroke="#8d94a0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="561.0" y="376" font-size="13.5" font-weight="700" fill="#1a1e27">외부 책 검색 API</text>
+<text x="561.0" y="392" font-size="11.5" fill="#6d7582">API 키는 서버에서만 사용</text>
+<rect x="25" y="422" width="750" height="58" rx="8" fill="#ffffff" stroke="#d2d6da"/>
+<text x="43" y="445" font-size="12.5" font-weight="700" fill="#1a1e27">packages</text>
+<text x="108" y="445" font-size="11.5" fill="#6d7582">도서를 몰라도 되는 공통 코드</text>
+<text x="43" y="466" font-size="11.5" fill="#1a1e27"><tspan font-weight="700">packages/ui</tspan><tspan fill="#6d7582" dx="8">공용 컴포넌트</tspan></text>
+<text x="225" y="466" font-size="11.5" fill="#1a1e27"><tspan font-weight="700">packages/http</tspan><tspan fill="#6d7582" dx="8">요청, 제한 시간, 오류의 종류</tspan></text>
+<text x="480" y="466" font-size="11.5" fill="#1a1e27"><tspan font-weight="700">packages/react-query</tspan><tspan fill="#6d7582" dx="8">React Query의 공통 설정</tspan></text>
+</svg>

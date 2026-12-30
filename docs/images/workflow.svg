@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 624" role="img" aria-labelledby="workflow-t workflow-d" font-family="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif">
+<title id="workflow-t">작업 방식: 사람이 정하고 확인하며, 에이전트가 만든다</title>
+<desc id="workflow-d">1. 요구사항 전달 (사람) → 2. GitHub Project에 이슈 발행 (에이전트) → 3. 기능정의서 작성 (에이전트) → 4. 기능정의서 확인 (사람) → 5. 구현과 테스트 (에이전트) → 6. 자동 검사와 규칙 검토 (자동 검사) → 7. 최종 확인 (사람) → 8. 병합 (사람)</desc>
+<defs><marker id="workflow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#6d7582"/></marker></defs>
+<rect x="0.5" y="0.5" width="799" height="623" rx="12" fill="#ffffff" stroke="#d2d6da"/>
+<rect x="25" y="12" width="250" height="600" rx="8" fill="#4880ee" fill-opacity="0.07"/>
+<rect x="525" y="12" width="250" height="600" rx="8" fill="#f2f4f6"/>
+<text x="150" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1e27">사람</text>
+<text x="150" y="60" text-anchor="middle" font-size="11.5" fill="#6d7582">정하고, 확인하고, 병합합니다</text>
+<text x="400" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1e27">에이전트</text>
+<text x="400" y="60" text-anchor="middle" font-size="11.5" fill="#6d7582">질문하고, 만들고, 테스트합니다</text>
+<text x="650" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1e27">자동 검사</text>
+<text x="650" y="60" text-anchor="middle" font-size="11.5" fill="#6d7582">PR마다 CI가 실행합니다</text>
+<line x1="25" y1="74" x2="775" y2="74" stroke="#d2d6da"/>
+<polyline points="150,138 150,148.0 400,148.0 400,156" fill="none" stroke="#6d7582" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#workflow-arrow)"/>
+<polyline points="400,204 400,222" fill="none" stroke="#6d7582" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#workflow-arrow)"/>
+<polyline points="400,270 400,280.0 150,280.0 150,288" fill="none" stroke="#6d7582" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#workflow-arrow)"/>
+<polyline points="150,336 150,346.0 400,346.0 400,354" fill="none" stroke="#6d7582" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#workflow-arrow)"/>
+<polyline points="400,402 400,412.0 650,412.0 650,420" fill="none" stroke="#6d7582" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#workflow-arrow)"/>
+<polyline points="650,468 650,478.0 150,478.0 150,486" fill="none" stroke="#6d7582" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#workflow-arrow)"/>
+<polyline points="150,534 150,552" fill="none" stroke="#6d7582" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#workflow-arrow)"/>
+<rect x="43.0" y="92" width="214" height="46" rx="10" fill="#4880ee"/>
+<circle cx="66.0" cy="115.0" r="10.5" fill="#ffffff"/>
+<text x="66.0" y="119.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4880ee">1</text>
+<text x="86.0" y="112" font-size="13.5" font-weight="700" fill="#ffffff">요구사항 전달</text>
+<text x="86.0" y="128" font-size="11.5" fill="#ffffff" fill-opacity="0.88">Figma 시안, 기능 정의</text>
+<rect x="293.0" y="158" width="214" height="46" rx="10" fill="#ffffff" stroke="#353c49" stroke-width="1.5"/>
+<circle cx="316.0" cy="181.0" r="10.5" fill="#353c49"/>
+<text x="316.0" y="185.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">2</text>
+<text x="336.0" y="178" font-size="13.5" font-weight="700" fill="#1a1e27">이슈 발행</text>
+<text x="336.0" y="194" font-size="11.5" fill="#6d7582">GitHub Project에 등록</text>
+<rect x="293.0" y="224" width="214" height="46" rx="10" fill="#ffffff" stroke="#353c49" stroke-width="1.5"/>
+<circle cx="316.0" cy="247.0" r="10.5" fill="#353c49"/>
+<text x="316.0" y="251.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3</text>
+<text x="336.0" y="244" font-size="13.5" font-weight="700" fill="#1a1e27">기능정의서 작성</text>
+<text x="336.0" y="260" font-size="11.5" fill="#6d7582">PR로 올림</text>
+<rect x="43.0" y="290" width="214" height="46" rx="10" fill="#4880ee"/>
+<circle cx="66.0" cy="313.0" r="10.5" fill="#ffffff"/>
+<text x="66.0" y="317.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4880ee">4</text>
+<text x="86.0" y="310" font-size="13.5" font-weight="700" fill="#ffffff">기능정의서 확인</text>
+<text x="86.0" y="326" font-size="11.5" fill="#ffffff" fill-opacity="0.88">병합하면 구현의 기준</text>
+<rect x="293.0" y="356" width="214" height="46" rx="10" fill="#ffffff" stroke="#353c49" stroke-width="1.5"/>
+<circle cx="316.0" cy="379.0" r="10.5" fill="#353c49"/>
+<text x="316.0" y="383.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">5</text>
+<text x="336.0" y="376" font-size="13.5" font-weight="700" fill="#1a1e27">구현과 테스트</text>
+<text x="336.0" y="392" font-size="11.5" fill="#6d7582">완료 조건마다 테스트, PR</text>
+<rect x="543.0" y="422" width="214" height="46" rx="10" fill="#ffffff" stroke="#8d94a0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="566.0" cy="445.0" r="10.5" fill="#6d7582"/>
+<text x="566.0" y="449.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">6</text>
+<text x="586.0" y="442" font-size="13.5" font-weight="700" fill="#1a1e27">자동 검사와 규칙 검토</text>
+<text x="586.0" y="458" font-size="11.5" fill="#6d7582">검사를 통과해야 병합</text>
+<rect x="43.0" y="488" width="214" height="46" rx="10" fill="#4880ee"/>
+<circle cx="66.0" cy="511.0" r="10.5" fill="#ffffff"/>
+<text x="66.0" y="515.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4880ee">7</text>
+<text x="86.0" y="508" font-size="13.5" font-weight="700" fill="#ffffff">최종 확인</text>
+<text x="86.0" y="524" font-size="11.5" fill="#ffffff" fill-opacity="0.88">화면, 완료 조건, 코드</text>
+<rect x="43.0" y="554" width="214" height="46" rx="10" fill="#4880ee"/>
+<circle cx="66.0" cy="577.0" r="10.5" fill="#ffffff"/>
+<text x="66.0" y="581.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4880ee">8</text>
+<text x="86.0" y="574" font-size="13.5" font-weight="700" fill="#ffffff">병합</text>
+<text x="86.0" y="590" font-size="11.5" fill="#ffffff" fill-opacity="0.88">에이전트는 병합하지 않음</text>
+</svg>

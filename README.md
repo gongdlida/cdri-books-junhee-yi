@@ -1,82 +1,212 @@
 # CERTICOS BOOKS
 
-Kakao 책 검색 API로 책을 찾고, 마음에 드는 책을 찜해 모아 보는 웹 서비스입니다.
+## 1. 프로젝트 개요
 
-스펙을 먼저 정하면 같은 규격의 화면과 코드가 나오도록 모노레포, 규칙, 디자인 시스템을 갖추고, 그 위에서 이 서비스를 만들었습니다.
+원하는 책을 찾고, 찾은 책을 다시 볼 수 있게 모아 두는 도서 검색 서비스입니다.
 
-| 화면 | 할 수 있는 일 |
+| 해결하려는 문제 | 한 것 |
 | --- | --- |
-| 도서 검색 `/` | 전체 검색과 상세 검색(제목, 저자명, 출판사), 최근 검색어 8개, 10권씩 나눈 페이지 |
-| 책 항목 | 상세보기로 펼치기, 구매하기, 찜하기 |
-| 내가 찜한 책 `/favorites` | 최근에 찜한 순서로 보기, 찜 해제 |
+| 검색 결과가 많으면 원하는 책을 찾기 어렵다 | 제목, 저자명, 출판사로 좁혀 찾는 상세 검색을 두고, 결과에 어떤 조건으로 찾았는지 보여줍니다 |
+| 마음에 드는 책을 나중에 다시 찾아야 한다 | 하트를 눌러 찜하고, `내가 찜한 책`에서 최근에 찜한 순서로 모아 봅니다 |
+| 새로고침하거나 다시 접속하면 하던 검색을 잃는다 | 검색 조건을 주소에 남기고, 최근 검색어 8개를 저장합니다 |
 
-검색어, 검색 조건, 페이지 번호를 주소에 두어 새로고침하거나 주소를 공유해도 같은 결과가 보입니다. 화면 폭 320px부터 지원하고, 모든 기능을 키보드로 쓸 수 있습니다.
+Kakao 책 검색 API를 사용합니다. 모바일 화면도 지원하며, 폭 320px부터 쓸 수 있습니다.
 
-## 실행 방법
+AI 에이전트와 함께 개발했습니다. 에이전트가 따르는 규칙과 검사(하네스)를 먼저 갖추고 구현했습니다. ([4-1. 하네스](#4-1-에이전트가-만든-산출물을-예측할-수-있게-하는-하네스))
 
-Node.js 24(24.14.1 이상)와 pnpm 10(10.28.2 이상)이 필요합니다.
+## 2. 실행 방법
 
-1. `apps/web/.env` 파일을 만들고 [Kakao REST API 키](https://developers.kakao.com/docs/ko/app-setting/app#rest-api-key)를 넣습니다.
+- 필요한 환경: Node.js 24(24.14.1 이상), pnpm 10(10.28.2 이상)
+- 환경 변수: 메일로 받은 `.env` 파일을 `apps/web` 폴더에 배치
 
-   ```
-   KAKAO_REST_API_KEY=발급받은 키
-   ```
+```bash
+# apps/web/.env
+KAKAO_REST_API_KEY=키
+```
 
-2. 설치하고 실행합니다.
+- 실행: 아래 명령어 실행 후 http://localhost:3000 접속
 
-   ```bash
-   pnpm install
-   pnpm dev
-   ```
+```bash
+pnpm install
+pnpm dev
+```
 
-3. http://localhost:3000 을 엽니다.
+- 테스트: 화면 테스트는 처음 한 번 브라우저를 받은 뒤 실행
 
-| 명령어 | 하는 일 |
+```bash
+pnpm check:unit                                      # 단위 테스트
+pnpm --filter web exec playwright install chromium   # 처음 한 번
+pnpm check:e2e                                       # 화면 테스트 (Chromium)
+```
+
+## 3. 라이브러리를 선택한 이유
+
+React, TypeScript, React Query는 과제의 필수 스택입니다. 그 밖에 직접 고른 라이브러리와 이유입니다.
+
+<table>
+  <tr><th colspan="2" align="left">서버와 데이터</th></tr>
+  <tr>
+    <td>Next.js</td>
+    <td>
+      <b>책임 분리:</b> React 생태계를 유지하면서 BFF(Route Handler)로 서버와 화면의 책임을 분리<br>
+      <b>예외 흡수:</b> 외부 API 검증·정규화와 예외 처리를 서버에서 맡아 클라이언트 렌더링 오류와 복잡도를 축소<br>
+      <b>키 보호:</b> API 키 등 민감한 인증 정보를 서버 환경에 격리해 브라우저 노출 방지
+    </td>
+  </tr>
+  <tr>
+    <td>IndexedDB<br><code>idb</code></td>
+    <td>
+      <b>레코드 단위 저장:</b> localStorage의 문자열 직렬화 대신 실제 DB와 유사한 방식으로 저장<br>
+      <b>일관된 상태 관리:</b> <code>idb</code>로 <code>Promise</code> 기반으로 다뤄, 찜하기를 서버 상태와 동일하게 React Query로 관리<br>
+      <b>쉬운 교체:</b> 저장소 접근을 <code>service.ts</code>로 추상화해, 서버 DB 도입 시 UI 수정 없이 서비스 계층만 교체<br>
+      <b>데이터 유실 방지:</b> 도서 ID 단위로 저장해, 여러 탭에서 서로 다른 책을 동시에 찜해도 전체 목록을 덮어쓰지 않음
+    </td>
+  </tr>
+  <tr>
+    <td>zod</td>
+    <td>
+      <b>런타임 검증:</b> TypeScript 타입은 런타임에 제거되므로, 외부 API 응답을 BFF 경계에서 검증해 예측 가능성과 타입 안정성을 확보
+    </td>
+  </tr>
+  <tr><th colspan="2" align="left">화면</th></tr>
+  <tr>
+    <td>Base UI</td>
+    <td>
+      <b>복잡한 동작 위임:</b> Select, Popover, Dialog, Toast 등의 키보드 내비게이션, 포커스 트랩, ARIA 속성, 팝업 위치 계산을 헤드리스 컴포넌트에 위임<br>
+      <b>스타일링에 집중:</b> 디자인 토큰 기반 스타일링만 직접 담당
+    </td>
+  </tr>
+  <tr>
+    <td>Tailwind CSS</td>
+    <td>
+      <b>작은 번들:</b> 소스 코드에서 실제 사용된 클래스만 추출<br>
+      <b>관리 비용 절감:</b> 별도 CSS 파일과 네이밍을 관리하는 비용을 낮춤
+    </td>
+  </tr>
+  <tr>
+    <td><code>class-variance-authority</code></td>
+    <td>
+      <b>조건별 스타일 정리:</b> 조건에 따른 스타일 분기(variants)를 선언적으로 정리
+    </td>
+  </tr>
+  <tr>
+    <td><code>tailwind-merge</code></td>
+    <td>
+      <b>충돌 없는 병합:</b> 외부에서 전달한 <code>className</code>이 기본 스타일과 충돌 없이 덮어씌워지도록 병합
+    </td>
+  </tr>
+  <tr><th colspan="2" align="left">테스트</th></tr>
+  <tr>
+    <td>Vitest</td>
+    <td>
+      <b>설정 공유:</b> 앱의 TypeScript 설정과 경로 별칭(alias)을 그대로 공유해 BFF와 유틸리티 변환 함수를 검증<br>
+      <b>빠른 실행:</b> 단위 테스트 179개를 약 4초에 실행
+    </td>
+  </tr>
+  <tr>
+    <td>Playwright</td>
+    <td>
+      <b>크로스 브라우저:</b> Chromium, Firefox, WebKit 테스트를 단일 코드로 수행<br>
+      <b>예외 상황 재현:</b> 네트워크와 시간을 제어해 저장 실패, 오프라인, 응답 지연을 재현
+    </td>
+  </tr>
+</table>
+
+그 밖의 결정과 이유는 [기술 결정](docs/decisions.md)에 있습니다.
+
+## 4. 강조하고 싶은 기능
+
+### 4-1. 에이전트가 만든 산출물을 예측할 수 있게 하는 하네스
+
+AI 에이전트가 만든 산출물을 예측할 수 있도록 하네스를 두었습니다. 하네스는 에이전트가 따르는 규칙과 검사입니다.
+
+- **문제:** 규격이 없으면 에이전트는 기존 코드를 그대로 참조해 만들고, 작업 지침만으로는 세부 규칙이 지켜지지 않습니다.
+- **해결:** 기능마다 [기능정의서](apps/web/docs/README.md)를 먼저 쓰고, 에이전트가 그 문서와 규칙을 담은 스킬(작업 지침)을 읽고 작업하게 했습니다(Spec-Driven Development). ([`AGENTS.md`](AGENTS.md), [`.agents/skills`](.agents/skills)) 작업 뒤에는 자동 검사([`scripts`](scripts))와 테스트(단위 179개, 화면 411개, Chromium 기준), 다른 AI 모델(Gemini)의 규칙 검토를 거치고, 사람이 확인한 뒤에만 병합합니다(Human in the Loop).
+- **결과:** 디렉토리가 역할과 목적별로 구별되어, 어느 화면이든 같은 자리에 같은 종류의 산출물이 놓입니다. 형식과 구조는 검사가 확인하므로, 사람의 리뷰는 요구사항과 사용자 경험 확인에 집중합니다.
+
+![작업 방식: 사람이 정하고 확인하며, 에이전트가 만든다](docs/images/workflow.svg)
+
+| 검사가 막는 것 | 검사 |
 | --- | --- |
-| `pnpm build`, `pnpm start` | 배포용으로 빌드하고 실행 |
-| `pnpm check` | 모든 검사. 화면 테스트에는 `pnpm --filter web exec playwright install chromium`이 먼저 필요합니다 |
-| `pnpm lighthouse` | 성능과 접근성을 재고 결과를 표와 보고서로 보여줍니다. API 키 없이도 잴 수 있습니다 |
-| `pnpm --filter @repo/ui dev` | 공용 컴포넌트를 Storybook으로 보기 |
+| 정한 자리에 없는 파일 | `check-structure` |
+| 문서와 코드가 서로 다른 디자인 토큰 | `check-tokens` |
+| PR에 적은 기능에서 테스트가 없는 완료 조건, 없어진 테스트 | `check-specs` |
+| 기능 코드와 규칙, 검사 설정을 한 PR에서 함께 고치는 것. 검사를 통과하려고 검사를 고치는 일을 막습니다 | `check-scope` |
+| `database` 밖의 `idb`, `server` 밖의 `zod`, 공용 패키지의 Next.js | ESLint |
 
-## 강조하고 싶은 기능
+기능정의서의 완료 조건과 테스트는 같은 번호(예: `COMMON-10-2`)를 써서, 테스트가 실패하면 정한 동작을 바로 찾을 수 있습니다. 테스트로 찾지 못하는 불편은 목적이 다른 AI 페르소나 5명에게 과제를 주고 앱을 쓰게 해 찾았습니다. ([이슈 #116](https://github.com/gongdlida/cdri-books-junhee-yi/issues/116))
 
-### 1. 누르면 바로 바뀌고, 실패하면 되돌리는 찜하기
+### 4-2. 앱과 분리해 다시 쓸 수 있는 공용 컴포넌트
 
-하트를 누르면 저장이 끝나기를 기다리지 않고 화면을 먼저 바꿉니다. 저장하지 못하면 그 책만 누르기 전으로 되돌리고, 토스트의 `다시 시도`로 처음에 원한 상태를 다시 저장합니다. 자동으로 다시 시도하지는 않습니다. 그동안 찜이 된 줄 알고 페이지를 떠날 수 있기 때문입니다.
+같은 디자인 시스템으로 여러 프로젝트를 만들 수 있도록, 컴포넌트를 둘 곳의 기준을 정했습니다.
 
-- 하트는 자기 책의 찜 여부만 구독합니다. 한 권을 찜해도 다른 책은 다시 그려지지 않습니다.
-- 같은 책을 잇달아 누르면 누른 순서대로 저장합니다.
-- 코드: [`mutations.ts`](apps/web/features/book/shared/hooks/mutations.ts), [`queries.ts`](apps/web/features/book/shared/hooks/queries.ts)
+- **문제:** 컴포넌트가 앱의 기능이나 Next.js에 묶이면 다른 프로젝트에서 다시 쓸 수 없습니다. 색과 글자 크기를 화면마다 직접 적으면 디자인도 조금씩 어긋납니다.
+- **해결:** 독립적으로 쓸 수 있는지에 따라 아래 표처럼 둘 곳을 나눴습니다. `packages/ui`가 앱이나 Next.js에 의존하면 ESLint가 막고, Tailwind의 기본 색, 글자, 그림자를 꺼서 디자인 토큰만 쓰게 했습니다. ([`theme.css`](packages/config-tailwind/theme.css))
+- **결과:** `packages/ui`의 컴포넌트는 앱 없이 Storybook에서 열어 확인할 수 있고(`pnpm --filter @repo/ui dev`), 두 화면은 같은 책 항목과 찜 버튼을 씁니다. 키보드 탐색·포커스 관리·ARIA 속성을 갖춘 헤드리스 컴포넌트(Base UI)와 명확한 레이블로 기본 접근성도 맞췄습니다. ([`keyboard.test.ts`](apps/web/tests/e2e/book/shared/keyboard.test.ts)) 폭 320px에서 가로 스크롤이 생기지 않는 것도 화면 테스트로 확인합니다. ([`layout.test.ts`](apps/web/tests/e2e/book/shared/layout.test.ts))
 
-### 2. 페이지를 옮겨도 흔들리지 않는 검색 결과
+| 기준 | 두는 곳 | 컴포넌트 |
+| --- | --- | --- |
+| 애플리케이션의 기능과 별개로 독립적으로 기능을 사용할 수 있다 | 디자인 시스템 [`packages/ui`](packages/ui/components) | Button, Input, Select, Popover, Dialog, Toast, Pagination |
+| 도서 기능에 속하고 두 화면 이상에서 쓴다 | [`features/book/shared`](apps/web/features/book/shared/components/elements) | 책 항목, 책 목록, 건수, 찜 버튼 |
+| 한 화면에서만 쓴다 | 그 화면의 폴더 | 검색창, 상세 검색 팝업 |
 
-페이지를 옮기는 동안 총 건수와 페이지 번호는 그대로 두고 목록 자리에만 스켈레톤을 보여줍니다. 스켈레톤은 책 한 권의 높이와 표지, 금액, 버튼의 자리까지 맞춰, 제목이 한 줄이면 결과가 올 때 페이지 번호가 움직이지 않습니다.
+### 4-3. 서버와 화면의 목적을 나눠 사용자 화면의 이슈를 줄이는 BFF
 
-- 결과 없음, 인터넷 끊김, 그 밖의 실패를 구분해 알립니다. 한도 초과처럼 다시 해도 소용없는 오류에는 `다시 시도`를 보여주지 않습니다.
-- 코드: [`SearchContent.tsx`](apps/web/features/book/search/components/elements/SearchContent.tsx), [`queries.ts`](apps/web/features/book/search/hooks/queries.ts)
+외부 API의 데이터와 예외를 BFF에서 처리해, 사용자 화면에 생기는 이슈를 최소화합니다.
 
-### 3. 스펙에서 시작해 같은 규격으로 나오는 개발 방식
+- **문제:** 외부 API는 실패하거나 늦어질 수 있고, 제목이나 출판사가 없는 책도 내려줍니다. 화면이 직접 부르면 이 예외를 화면마다 처리해야 하고, API 키도 브라우저에 노출됩니다.
+- **해결:** 서버와 화면의 목적을 명확하게 나눴습니다. 외부 API 데이터의 확인과 가공은 서버에서 처리하고, 화면에는 노출에 필요한 로직만 둡니다. 외부 API의 실패 5가지와 잘못된 요청, 내부 오류를 공통 에러 코드로 정규화하고, 3초 안에 답이 없는 것도 실패로 처리합니다.
+- **결과:** 화면은 정리된 상태만 보고 정한 안내를 보여주며, 예상하지 못한 오류가 나도 내부 정보가 나가지 않습니다. 값이 없는 책도 빠지지 않고 `제목 정보 없음`처럼 정한 문구로 보입니다. API 키는 서버에서만 씁니다.
 
-화면과 동작을 [기능정의서](apps/web/docs/README.md)에 먼저 적고, 그 문서대로 만들고 확인합니다. 기능정의서, 이슈, 테스트, PR이 같은 번호로 이어집니다. 찜을 저장하지 못했을 때의 안내는 이렇게 만들었습니다.
+```ts
+// apps/web/server/common/error.ts
+const ERROR_STATUS = {
+  INVALID_REQUEST: 400,
+  QUOTA_EXCEEDED: 503,
+  SERVICE_UNAVAILABLE: 503,
+  UPSTREAM_FAILED: 502,
+  UPSTREAM_TIMEOUT: 504,
+  INTERNAL_ERROR: 500,
+} satisfies Record<Exclude<ErrorCode, 'UPSTREAM_REJECTED'>, number>
 
-| 단계 | 남은 것 |
+/** 우리가 만든 오류가 아니면 내부 정보가 나가지 않게 500으로 바꾼다. */
+export const convertToBffError = (error: unknown) =>
+  error instanceof BffError ? error : new BffError('INTERNAL_ERROR', { cause: error })
+```
+
+### 4-4. 기준을 정해 측정하고, 원인을 찾아 고친 성능
+
+화면의 성능을 [Core Web Vitals](https://web.dev/articles/vitals) 기준으로 재고, 값으로 원인을 확인한 뒤 고쳤습니다.
+
+- **문제:** 모바일에서 가장 큰 내용이 보이는 시간(LCP)이 3.3~3.6초로, 기준인 2.5초를 넘었습니다.
+- **해결:** 세 화면을 5번씩 재는 스크립트(`pnpm lighthouse`)를 만들고, 한 번에 하나만 바꿔 가며 원인을 찾았습니다. 원인은 책이나 표지가 아니라 헤더를 처음 그린 직후 다시 만드는 것이었고, 링크의 주소만 바꾸게 고쳤습니다. ([이슈 #111](https://github.com/gongdlida/cdri-books-junhee-yi/issues/111))
+- **결과:** Lighthouse 모바일 측정에서 LCP 0.9초, 성능 점수 90~92점에서 100점. 두 값 모두 느린 휴대폰을 가정한 계산값이며, 실제로 느리게 해서 재면 LCP는 고치기 전과 후가 모두 약 1.9초입니다. 사용자가 느끼는 속도보다 측정을 바로잡은 수정입니다. 측정값이 0.9초와 3초대를 오가면 나중에 정말 느려져도 알아채기 어렵기 때문입니다.
+
+그 밖에 하트는 자기 책의 찜 여부만 구독해 다른 책을 다시 그리지 않고, 큰 표지는 책을 펼쳤을 때만 받습니다. 수동 메모이제이션 의존을 줄이고 렌더링 최적화를 일관되게 유지하기 위해 React Compiler를 적용했습니다.
+
+## 5. 폴더 구조 및 주요 코드 설명
+
+### 5-1. 데이터의 흐름
+
+브라우저는 외부 API를 직접 부르지 않고 BFF가 정리한 값과 실패만 받습니다.
+
+![시스템 구조: 브라우저, 서버, 외부 API로 나눈 데이터의 흐름](docs/images/architecture.svg)
+
+| 상태 | 두는 곳 |
 | --- | --- |
-| 1. 동작을 정합니다 | [찜을 저장하지 못했을 때](apps/web/features/book/shared/spec.md#찜을-저장하지-못했을-때) |
-| 2. 할 일을 나눕니다 | [이슈 #91](https://github.com/gongdlida/cdri-books-junhee-yi/issues/91) |
-| 3. 완료 조건마다 테스트를 둡니다 | [`COMMON-10-2`부터 시작하는 테스트](apps/web/tests/e2e/book/shared/save-failure.test.ts) |
-| 4. 화면과 완료 조건을 확인합니다 | [PR #104](https://github.com/gongdlida/cdri-books-junhee-yi/pull/104) |
+| 검색어, 검색 조건, 페이지 번호 | 주소. 새로고침하거나 공유해도 같은 조건으로 검색합니다 |
+| 검색 결과 | React Query |
+| 찜, 검색 기록 | IndexedDB (React Query 연동, 찜은 낙관적 업데이트·롤백) |
 
-- **형식과 구조는 도구가 확인합니다.** `pnpm check`가 테스트 없는 완료 조건, 정한 자리에 없는 파일, 디자인 토큰과 문서의 차이를 찾습니다. 그래서 사람은 기능과 화면을 중심으로 리뷰합니다. 판단이 필요한 코드는 PR의 `개발자가 확인할 것`에 모읍니다.
-- **개발을 몰라도 요청할 수 있도록 설계했습니다.** 에이전트는 화면과 사용자에게 일어나는 일만 묻고, 개발에 관한 것은 규칙으로 미리 정해 둡니다.
-- AI 에이전트를 함께 썼습니다. 에이전트가 따를 규칙은 [`AGENTS.md`](AGENTS.md)에, 이슈부터 병합까지의 순서는 [작업 관리](docs/work-management.md)에 있습니다.
+클라이언트 상태 라이브러리는 쓰지 않았습니다. 찜하기는 버튼을 누르면 저장소를 호출하고 반영되어야 하는 상태라 React Query로 관리합니다. ([기술 결정](docs/decisions.md))
 
-## 폴더 구조
+### 5-2. 폴더 구조
 
 ```
 apps/web/
 ├── app/          주소와 레이아웃, API 경로
 ├── features/     화면. {도메인}/{화면 또는 shared}
-├── server/       Kakao를 부르는 서버 코드(BFF)
+├── server/       외부 API를 부르는 서버 코드(BFF)
 ├── database/     브라우저 저장소(IndexedDB)
 └── tests/        단위 테스트와 화면 테스트
 packages/
@@ -86,98 +216,27 @@ packages/
 └── config-*/     ESLint, Tailwind, TypeScript 설정
 ```
 
-`packages`에는 도서를 몰라도 되는 것만 둡니다. 같은 공통 로직과 디자인 시스템으로 여러 프로젝트를 만들 수 있게 하기 위해서입니다.
-
-### 데이터가 지나가는 길
+모든 화면이 동일한 폴더 규약을 따르며, `check-structure`가 위치를 강제합니다. 아래는 도서 검색의 폴더입니다.
 
 ```
-검색    컴포넌트 → hooks → service.ts → /api/book/search/book-list → server → Kakao
-찜      컴포넌트 → hooks → service.ts → database → IndexedDB
+features/book/search/
+├── spec.md        기능정의서
+├── components/
+│   ├── index.tsx  화면의 진입점. 화면 조각을 조립
+│   └── elements/  화면 조각
+├── hooks/         React Query 훅과 주소를 읽는 훅
+├── service.ts     API와 저장소를 부르는 함수
+├── transform.ts   값을 바꾸는 함수
+├── constant.ts    상수
+└── type.ts        타입
 ```
 
-`idb`는 `database`에서만, `zod`는 `server`에서만 쓰도록 ESLint가 막습니다. 자세한 규칙은 [아키텍처 규칙](apps/web/docs/rules/architecture.md)에 있습니다.
-
-### 주요 코드
+### 5-3. 주요 코드
 
 | 위치 | 하는 일 |
 | --- | --- |
-| [`server/upstream/kakao`](apps/web/server/upstream/kakao/call.ts) | Kakao를 부르고 응답을 확인합니다. API 키는 서버에서만 씁니다. 제목, 출판사, 구매 링크가 없는 책은 빼고 로그를 남깁니다 |
+| [`server/upstream/kakao`](apps/web/server/upstream/kakao/call.ts) | 외부 API를 부르고 응답과 실패를 정리합니다 |
 | [`server/book/search/book-list`](apps/web/server/book/search/book-list/handler.ts) | 화면에 필요한 값만 골라 내려줍니다 |
 | [`features/book/shared`](apps/web/features/book/shared/components/elements/BookItem/index.tsx) | 두 화면이 함께 쓰는 책 항목, 목록, 찜하기 |
+| [`features/book/shared/hooks/mutations.ts`](apps/web/features/book/shared/hooks/mutations.ts) | 찜하기와 해제의 낙관적 업데이트와 롤백·캐시 갱신을 담당합니다 |
 | [`database/shared/openDatabase.ts`](apps/web/database/shared/openDatabase.ts) | 저장소를 열고 버전을 올립니다 |
-| [`packages/ui`](packages/ui/components/Button/Button.tsx) | 버튼, 입력창, 페이지 번호, 팝업, 선택 목록, 다이얼로그, 토스트. 색과 글자는 [`DESIGN.md`](DESIGN.md)의 토큰만 씁니다 |
-
-## 라이브러리 선택 이유
-
-| 라이브러리 | 이유 |
-| --- | --- |
-| Next.js | 화면과 BFF를 함께 개발합니다 |
-| React Query | 필수 스택입니다. 찜도 버튼을 누르면 서버를 호출하고 반영하는 것으로 보고 같은 방식으로 관리합니다 |
-| IndexedDB(`idb`) | 찜과 검색 기록을 확장하기에 맞습니다 |
-| zod | TypeScript의 타입은 실행할 때 사라집니다. 밖에서 들어오는 Kakao 응답을 BFF에서 확인해 예측 가능성을 높입니다 |
-| Base UI | 헤드리스 컴포넌트로 동작을 맡기고 스타일링에 집중합니다. 모두 직접 만들면 드는 자원이 이 과제에 맞지 않습니다 |
-| `class-variance-authority`, `tailwind-merge` | 많아지는 스타일을 정리하고, 필요한 곳에서 `className`으로 조정합니다 |
-| Tailwind CSS | (작성 전) |
-| Vitest, Playwright | (작성 전) |
-
-그 밖의 결정과 이유는 [기술 결정](docs/decisions.md)에 있습니다.
-
-## 성능과 접근성
-
-[Core Web Vitals](https://web.dev/articles/vitals)와 [Lighthouse](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring)의 기준으로 쟀습니다. 배포용으로 빌드한 앱에서 검색 전, 검색 결과, 내가 찜한 책을 5번씩 잰 가운데 값입니다. `pnpm lighthouse`로 다시 잴 수 있습니다.
-
-| 모바일 | 기준 | 고치기 전 | 고친 뒤 |
-| --- | --- | --- | --- |
-| 가장 큰 내용이 보이는 시간(LCP) | 2.5초 이하 | 3.3~3.6초 | **0.9초** |
-| 성능 점수 | 90점 이상 | 90~92점 | **100점** |
-
-- **원인**: 헤더의 로고와 메뉴를 처음 그린 직후 똑같은 것으로 다시 만들었습니다. 링크의 주소만 바꾸게 고쳤습니다. ([이슈 #111](https://github.com/gongdlida/cdri-books-junhee-yi/issues/111))
-- **사용자가 느끼는 속도는 거의 같습니다.** 위의 값은 Lighthouse가 느린 휴대폰과 통신을 가정해 계산한 것입니다. 실제로 느리게 해서 재면 고치기 전과 후가 모두 약 1.9초입니다.
-- 데스크톱은 LCP 0.2초, 성능 100점입니다. 화면이 밀리는 정도(CLS)는 모바일과 데스크톱 모두 0입니다.
-- 접근성은 96~97점입니다. 점수를 깎은 것은 색 대비이고, 시안의 색을 따랐습니다.
-- 찜하고 페이지를 옮겨 책을 펼칠 때의 반응 시간(INP)은 모바일에서 64ms였습니다. 한 번만 잰 값이고, 다른 프로그램으로 컴퓨터가 바쁠 때는 기준인 200ms를 넘기도 했습니다.
-- 재는 동안 Kakao의 응답과 표지는 실제와 비슷하게 만든 더미를 씁니다.
-
-## 사용성
-
-AI 페르소나로 점검해 불편을 찾고, 직접 재현해 확인한 것만 고쳤습니다. 실제 사용자로 확인한 결과는 아닙니다. 조건 6개로 3번씩, 모두 18번 실행했습니다.
-
-| 검색한 뒤 처음 화면으로 돌아가기 | 고치기 전 | 고친 뒤 |
-| --- | --- | --- |
-| 성공 | 18번 중 17번 | **18번 중 18번** |
-| 필요한 행동 수 | 9~16번 | **2~5번** |
-
-- **원인**: 로고를 눌러도, 검색어를 지우고 Enter를 눌러도 마지막 검색이 그대로 나왔습니다. 둘 다 처음 화면으로 갈 수 있게 고쳤습니다. 로고를 누르면 검색을 초기화할지 먼저 묻습니다. ([이슈 #63](https://github.com/gongdlida/cdri-books-junhee-yi/issues/63))
-- 실험 방법과 찾은 불편은 [이슈 #116](https://github.com/gongdlida/cdri-books-junhee-yi/issues/116)에, 영상을 보고 고친 화면은 [이슈 #118](https://github.com/gongdlida/cdri-books-junhee-yi/issues/118)에 있습니다.
-
-## 시안과 다르게 한 것
-
-| 항목 | 다르게 한 것 | 이유 |
-| --- | --- | --- |
-| 데스크톱 헤더 | 로고와 메뉴를 책 목록의 양 끝에 맞췄습니다 | 메뉴 선택, 검색, 책 목록의 흐름이 끊기지 않아야 합니다 |
-| 데스크톱 검색창 | 폭을 480px로 두지 않고 책 목록의 폭을 채웁니다 | 헤더를 목록에 맞추니 검색창의 오른쪽이 비어 보여 어색했습니다 |
-| 저자 | 제목 옆이 아니라 아래에 둡니다 | 정보의 표기 위치가 예측 가능해야 합니다 |
-| 출판사 | 저자 아래에 더했습니다 | 출판사로 검색했을 때 맞게 찾았는지 목록에서 바로 확인합니다 |
-| 찜 버튼 | 하트에 흰 테두리를 두르고 접힌 책에서 조금 키웠습니다 | 찜이 잘 보이지 않았습니다 |
-| 펼친 책의 표지 | 폭을 210px에서 최대 193px로 줄였습니다 | 하트가 표지 그림 안에 들어와야 합니다 |
-| 상세 검색의 결과 | 건수 앞에 `도서 검색 결과` 대신 `제목 '달팽이' 검색 결과`처럼 조건과 검색어를 보여줍니다 | 상세 검색을 한 뒤 어떤 조건으로 찾았는지 알 수 없었습니다 |
-| 정보가 없는 책 | 빼지 않고 `가격 정보 없음` 같은 문구나 기본 표지를 보여줍니다. 가격이 없으면 버튼은 `판매처 확인`입니다 | 한 페이지에 10권이 모두 나와야 합니다 |
-| 결과가 없는 화면 | 책 그림과 문구를 남은 영역의 세로 가운데에 둡니다 | 화면의 중앙에 있지 않았습니다 |
-| 모바일 화면 | 768px보다 좁으면 세로로 쌓습니다 | 시안에 없지만 휴대폰으로도 쓸 수 있어야 합니다 |
-
-시안에 없어 정한 동작은 [기능정의서](apps/web/docs/README.md)에 `[결정]`으로 표시했습니다.
-
-## 알아 둘 것
-
-- 검색 결과는 500권까지 볼 수 있습니다. Kakao가 한 번에 10권씩 50페이지까지만 주기 때문입니다. 총 건수는 전체 수를 보여줍니다.
-- 제목, 출판사, 구매 링크 중 하나라도 없는 책만 목록에서 뺍니다. 이런 책이 있으면 한 페이지가 10권보다 적을 수 있습니다. 실제 검색으로 확인한 650권 남짓에는 없었습니다.
-- 찜과 검색 기록은 쓰던 브라우저에만 저장됩니다.
-- 로그인은 만들지 않았습니다. 찜을 책이 아니라 회원의 데이터로 보고 사용자별로 저장하므로, 지금은 모두 게스트의 찜입니다.
-
-### 확인하지 못한 것
-
-- 실제 Safari와 휴대폰. 화면 테스트는 `main`에 병합할 때 Chromium, Firefox, WebKit에서 실행하지만, WebKit이 Safari와 똑같지는 않습니다.
-- Firefox와 Safari에서 한글을 조합하는 중에 누른 `Enter`. Chromium에서만 자동으로 확인합니다.
-- 화면 낭독기로 실제로 읽는 것
-- 개발을 모르는 사람이 실제로 요청해 보는 것
-- Kakao의 실제 한도 초과와 서버 오류. 정해 둔 응답으로 확인했습니다.
