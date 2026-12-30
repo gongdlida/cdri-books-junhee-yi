@@ -76,7 +76,7 @@ export const SearchContent = () => {
       </div>
       {query === '' ? (
         <>
-          <BookCount label={RESULT_LABEL} isFailed={false} totalCount={0} />
+          <BookCount label={RESULT_LABEL} isHidden={false} totalCount={0} />
           <EmptyBooks message={EMPTY_MESSAGE} />
         </>
       ) : (

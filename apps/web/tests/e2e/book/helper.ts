@@ -13,6 +13,19 @@ import type { Box } from '@/tests/e2e/helper'
 export const getFavoritesTitle = (page: Page) =>
   page.getByRole('heading', { name: '내가 찜한 책' })
 
+export const openFavorites = async (page: Page) => {
+  await page.getByRole('link', { name: '내가 찜한 책' }).click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+}
+
+export const getFavoriteList = (page: Page) => page.getByRole('list', { name: '찜한 책' })
+
+export const getFavorites = (page: Page) => getFavoriteList(page).getByRole('listitem')
+
+/** 내가 찜한 책의 총 건수를 확인한다. */
+export const expectFavoriteCount = (page: Page, count: number) =>
+  expect(page.getByRole('main').getByRole('status')).toHaveText(`총 ${count}건`)
+
 export const getSearchInput = (page: Page) =>
   page.getByRole('textbox', { name: '검색어', exact: true })
 

@@ -7,7 +7,8 @@ interface BookCountProps {
   label: ReactNode
   /** 불러오는 동안 건수 대신 보여줄 글자 */
   loadingText?: string
-  isFailed: boolean
+  /** 화면에서 숨긴다. 화면 낭독기가 읽을 자리는 남는다 */
+  isHidden: boolean
   /** 불러오는 중이거나 실패하면 없다 */
   totalCount?: number
 }
@@ -15,12 +16,12 @@ interface BookCountProps {
 export const BookCount = ({
   label,
   loadingText,
-  isFailed,
+  isHidden,
   totalCount,
 }: BookCountProps) => {
   return (
-    <div className={isFailed ? 'sr-only' : 'mt-24 flex gap-16 text-body-md-regular'}>
-      {!isFailed && <p className='flex min-w-0'>{label}</p>}
+    <div className={isHidden ? 'sr-only' : 'mt-24 flex gap-16 text-body-md-regular'}>
+      {!isHidden && <p className='flex min-w-0'>{label}</p>}
       {/* 글자와 함께 새로 생기면 화면 낭독기가 읽지 않을 수 있어, 알릴 것이 없어도 남겨 둔다. */}
       <p role='status' className='shrink-0'>
         {loadingText}

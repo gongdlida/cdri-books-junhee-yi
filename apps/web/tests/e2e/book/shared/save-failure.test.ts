@@ -6,8 +6,10 @@ import {
   createBooks,
   expectFavorite,
   getBooks,
+  getFavorites,
   getHeart,
   mockBookList,
+  openFavorites,
   slowDownSaving,
 } from '@/tests/e2e/book/helper'
 import { readBox, toRgb, WHITE } from '@/tests/e2e/helper'
@@ -31,14 +33,6 @@ const openBooks = async (page: Page, first: Partial<Book> = {}) => {
   await page.goto('/?query=하루키')
   await expect(getBooks(page)).toHaveCount(10)
 }
-
-const openFavorites = async (page: Page) => {
-  await page.getByRole('link', { name: '내가 찜한 책' }).click()
-  await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
-}
-
-const getFavoriteBooks = (page: Page) =>
-  page.getByRole('list', { name: '찜한 책' }).getByRole('listitem')
 
 const getToastRetry = (page: Page) =>
   getToast(page).getByRole('button', { name: '다시 시도' })
@@ -140,13 +134,13 @@ test('COMMON-10-5 하트를 누른 뒤 다른 페이지로 이동해도 토스�
   // 옮긴 뒤에 실패해야 이 조건을 확인할 수 있다.
   await expect(getToast(page)).toHaveCount(0)
   await expect(getToast(page)).toContainText("'하루키 1권' 책을 찜하지 못했어요")
-  await expect(getFavoriteBooks(page)).toHaveCount(0)
+  await expect(getFavorites(page)).toHaveCount(0)
 
   await getToastRetry(page).click()
-  await expect(getFavoriteBooks(page)).toHaveCount(1)
+  await expect(getFavorites(page)).toHaveCount(1)
   await page.waitForTimeout(2000)
   await page.reload()
-  await expect(getFavoriteBooks(page)).toHaveCount(1)
+  await expect(getFavorites(page)).toHaveCount(1)
 })
 
 test('COMMON-10-8 토스트는 5초 뒤에 사라진다', async ({ page }) => {
@@ -233,12 +227,12 @@ test('내가 찜한 책에서 해제하지 못하면 토스트가 보이고, 다
   await page.waitForTimeout(600)
   await openFavorites(page)
 
-  await getFavoriteBooks(page).getByRole('button', { name: '찜하기' }).click()
+  await getFavorites(page).getByRole('button', { name: '찜하기' }).click()
   await expect(getToast(page)).toContainText("'하루키 1권'의 찜을 해제하지 못했어요")
-  await expect(getFavoriteBooks(page)).toHaveCount(1)
+  await expect(getFavorites(page)).toHaveCount(1)
 
   await getToastRetry(page).click()
-  await expect(getFavoriteBooks(page)).toHaveCount(0)
+  await expect(getFavorites(page)).toHaveCount(0)
   await page.waitForTimeout(600)
   await page.reload()
   await expect(page.getByText('찜한 책이 없습니다.')).toBeVisible()
