@@ -7,13 +7,11 @@ import {
   getBuyLink,
   getExpandButton,
   getIntroduction,
+  getSellerLink,
   openTenBooks,
   waitForMotion,
 } from '@/tests/e2e/book/helper'
 import { readBox } from '@/tests/e2e/helper'
-
-/** 가격이 없는 책은 `구매하기` 대신 이 이름이다. */
-const getSellerLink = (book: Locator) => book.getByRole('link', { name: '판매처 확인' })
 
 /** 구매 링크가 없는 책은 링크 대신 누를 수 없는 버튼이다. */
 const getNoSellerButton = (book: Locator) =>
@@ -87,7 +85,7 @@ for (const { width, name, changed, getSeller } of [1440, 768].flatMap((width) =>
     const seller = await readBox(getSeller(missing))
     const buy = await readBox(getBuyLink(priced))
     expect([seller.x, seller.width]).toEqual([buy.x, buy.width])
-    expect(seller.width).toBeGreaterThanOrEqual(120)
+    expect(seller.width).toBeGreaterThanOrEqual(122)
     const [missingDetail, pricedDetail] = [
       await readBox(getExpandButton(missing)),
       await readBox(getExpandButton(priced)),

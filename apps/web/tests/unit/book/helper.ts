@@ -27,6 +27,7 @@ export const BOOK_1 = {
   price: 16000,
   salePrice: 14400,
   url: 'https://example.com/1',
+  saleStatus: '정상판매',
 }
 
 export const createKakaoBody = ({

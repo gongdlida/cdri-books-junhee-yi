@@ -6,6 +6,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-primary text-inverse',
+        primaryOutline: 'border border-primary bg-page text-accent',
         secondary: 'bg-secondary text-secondary',
         outline: 'border border-secondary text-subtitle',
         text: 'text-subtitle',

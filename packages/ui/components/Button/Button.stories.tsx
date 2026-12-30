@@ -16,6 +16,11 @@ export const Primary: Story = { name: '파란색' }
 
 export const PrimarySmall: Story = { name: '파란색, 작은 크기', args: { size: 'sm' } }
 
+export const PrimaryOutline: Story = {
+  name: '파란 테두리',
+  args: { variant: 'primaryOutline' },
+}
+
 export const Secondary: Story = { name: '회색', args: { variant: 'secondary' } }
 
 export const Outline: Story = { name: '테두리', args: { variant: 'outline', size: 'sm' } }

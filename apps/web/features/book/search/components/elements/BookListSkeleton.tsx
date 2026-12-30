@@ -44,8 +44,8 @@ export const BookListSkeleton = () => {
               className: 'animate-pulse motion-reduce:animate-none',
             })}
           >
-            <div className='h-control-md rounded-lg bg-secondary md:w-120' />
-            <div className='h-control-md rounded-lg bg-secondary md:w-120' />
+            <div className='h-control-md rounded-lg bg-secondary md:w-122' />
+            <div className='h-control-md rounded-lg bg-secondary md:w-122' />
           </div>
         </li>
       ))}

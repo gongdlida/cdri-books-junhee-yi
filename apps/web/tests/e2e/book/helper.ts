@@ -213,6 +213,7 @@ export const createBooks = ({ query, page, totalCount }: BooksOptions) => {
       price: 16000,
       salePrice: 13300,
       url: `https://book.example/${start + index + 1}`,
+      saleStatus: '정상판매',
     })),
   } satisfies BookListResponse
 }
@@ -381,6 +382,10 @@ export const openTenBooks = async (page: Page, changed: Partial<Book> = {}) => {
 }
 
 export const getBuyLink = (book: Locator) => book.getByRole('link', { name: '구매하기' })
+
+/** 가격이 없거나 품절, 절판된 책은 `구매하기` 대신 이 이름이다. */
+export const getSellerLink = (book: Locator) =>
+  book.getByRole('link', { name: '판매처 확인' })
 
 export const getExpandButton = (book: Locator) =>
   book.getByRole('button', { name: '상세보기' })

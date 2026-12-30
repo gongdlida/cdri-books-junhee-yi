@@ -46,6 +46,7 @@ const createBook = (book: KakaoBook, id: string): Book => ({
   price: book.price,
   salePrice: book.sale_price,
   url: book.url,
+  saleStatus: book.status ?? '정상판매',
 })
 
 /** 앞의 책과 구분할 수 없으면 그 책의 찜과 섞이지 않게 id를 다르게 한다. (COMMON-18) */
