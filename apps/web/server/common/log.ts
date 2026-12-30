@@ -28,10 +28,3 @@ export const logFailure = (request: Request, error: unknown, startedAt: number) 
 
   console.error([summary, ...locations].join('\n'))
 }
-
-/** 실패한 요청의 로그와 달리 검색어와 받은 값을 적는다. JSON이라 값에 줄바꿈이 있어도 한 줄이다. (COMMON-18) */
-export const logDropped = (upstream: string, query: string, dropped: unknown[]) => {
-  console.warn(
-    `${upstream} upstream=200 dropped=${dropped.length} ${JSON.stringify({ query, dropped })}`,
-  )
-}

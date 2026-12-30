@@ -1,19 +1,12 @@
 import { QueryProvider } from '@repo/react-query'
 import { ToastRegion } from '@repo/ui/toast'
 import type { Metadata } from 'next'
-import { Noto_Sans_KR } from 'next/font/google'
 import type { ReactNode } from 'react'
 
+import { notoSansKr } from '@/app/font'
 import { Header } from '@/features/shell/components/elements/Header'
 
 import '@/app/globals.css'
-
-// 원가에 쓰는 굵기 350을 표현하려고 가변 글꼴로 불러온다.
-const notoSansKr = Noto_Sans_KR({
-  weight: 'variable',
-  subsets: ['latin'],
-  variable: '--font-noto-sans-kr',
-})
 
 export const metadata: Metadata = {
   title: 'CERTICOS BOOKS',

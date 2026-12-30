@@ -352,6 +352,55 @@ test('버전 1의 저장소를 쓰던 브라우저에서도 검색 기록이 남
   await expectHistory(page, ['하루키', '김영하'])
 })
 
+const DATA_CLEARINGS = [
+  {
+    name: '저장소',
+    clear: (page: Page) =>
+      page.evaluate(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            const request = indexedDB.deleteDatabase('certicos-books')
+            request.onsuccess = () => resolve()
+            request.onerror = () => reject(request.error)
+          }),
+      ),
+  },
+  {
+    name: '사이트 데이터',
+    clear: async (page: Page) => {
+      const session = await page.context().newCDPSession(page)
+      const { origin } = new URL(page.url())
+      await session.send('Storage.clearDataForOrigin', {
+        origin,
+        storageTypes: 'indexeddb',
+      })
+    },
+  },
+]
+
+for (const { name, clear } of DATA_CLEARINGS) {
+  test(`페이지를 연 채로 브라우저의 ${name}를 지워도 새로고침 없이 찜할 수 있다`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      name === '사이트 데이터' && browserName !== 'chromium',
+      '사이트 데이터는 Chromium에서만 테스트로 지울 수 있다.',
+    )
+    await mockBooks(page)
+    await openSearch(page)
+    await getHeart(page, 1).click()
+    await expectFavorites(page, [1])
+
+    await clear(page)
+    await getHeart(page, 2).click()
+    await expectFavorites(page, [2])
+
+    await page.reload()
+    await expectFavorites(page, [2])
+  })
+}
+
 test('예상하지 못한 오류 화면에서 다시 시도해도 찜한 책은 채워진 하트로 보인다', async ({
   page,
 }) => {

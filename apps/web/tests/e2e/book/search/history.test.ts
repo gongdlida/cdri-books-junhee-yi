@@ -13,6 +13,7 @@ import {
   getDetailButton,
   getEmptyText,
   getHistory,
+  getResetButton,
   getSearchInput,
   mockBookList,
   search,
@@ -184,6 +185,34 @@ test('SEARCH-07-1 검색창을 누르면 최근 검색어부터 보이고, 기�
   await expectHistory(page, ['한강', '김영하', '하루키'])
 })
 
+test('SEARCH-07-1 저장소가 늦게 열려도 나중에 검색한 검색어가 위에 보인다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  // 저장소를 붙잡아 두었다가 두 번 검색한 뒤에 연다.
+  await page.addInitScript(() => {
+    const open = IDBFactory.prototype.open
+    const opened = new Promise<void>((resolve) => {
+      Object.assign(window, { openStorage: () => resolve() })
+    })
+    IDBFactory.prototype.open = function (...args) {
+      const request = open.apply(this, args)
+      request.addEventListener('success', (event) => {
+        if (!event.isTrusted) return
+        event.stopImmediatePropagation()
+        void opened.then(() => request.dispatchEvent(new Event('success')))
+      })
+      return request
+    }
+  })
+  await page.goto('/')
+  await searchAll(page, ['하루키', '김영하'])
+  await page.evaluate('window.openStorage()')
+
+  // 시각이 같으면 글자 순서의 반대인 하루키가 위에 온다.
+  await expectHistory(page, ['김영하', '하루키'])
+})
+
 test('SEARCH-07-2 검색어를 입력하는 동안에도 기록이 모두 그대로 보인다', async ({
   page,
 }) => {
@@ -349,6 +378,8 @@ test('SEARCH-07-9 Tab으로 마지막 기록까지 옮기면 옮길 때마다 �
   await expectHistory(page, FULL_HISTORY)
   const list = await readBox(getHistory(page))
 
+  await page.keyboard.press('Tab')
+  await expect(getResetButton(page)).toBeFocused()
   // Firefox는 스크롤되는 목록도 Tab으로 선택한다.
   if (browserName === 'firefox') await page.keyboard.press('Tab')
   for (const query of FULL_HISTORY) {
@@ -468,12 +499,16 @@ test('검색창을 선택해도 테두리가 보이지 않고, Tab으로 옮긴 
   await expectHistory(page, ['하루키'])
   await expectNoOutline()
 
-  for (const name of ['하루키', '하루키 삭제']) {
+  for (const button of [
+    getResetButton(page),
+    getHistoryButton(page, '하루키'),
+    getHistoryButton(page, '하루키 삭제'),
+  ]) {
     await page.keyboard.press('Tab')
-    await expect(getHistoryButton(page, name)).toBeFocused()
-    await expect(getHistoryButton(page, name)).toHaveCSS('outline-width', '2px')
-    await expect(getHistoryButton(page, name)).toHaveCSS('outline-style', 'solid')
-    await expect(getHistoryButton(page, name)).toHaveCSS('outline-color', BLUE)
+    await expect(button).toBeFocused()
+    await expect(button).toHaveCSS('outline-width', '2px')
+    await expect(button).toHaveCSS('outline-style', 'solid')
+    await expect(button).toHaveCSS('outline-color', BLUE)
   }
 })
 
@@ -504,7 +539,7 @@ test('다른 글자를 입력하다가 지금 검색어와 같은 기록을 누�
   await expect(getBook(page, '하루키 1권')).toBeVisible()
 })
 
-test('SEARCH-08-2 Tab으로 기록의 검색어로 옮겨 Enter를 누르면 그 검색어의 결과가 보인다', async ({
+test('SEARCH-08-2 SEARCH-19-6 Tab으로 초기화 버튼을 지나 기록의 검색어로 옮겨 Enter를 누르면 그 검색어의 결과가 보인다', async ({
   page,
 }) => {
   await mockBooks(page)
@@ -512,6 +547,8 @@ test('SEARCH-08-2 Tab으로 기록의 검색어로 옮겨 Enter를 누르면 그
   await searchAll(page, ['하루키', '김영하'])
 
   await expectHistory(page, ['김영하', '하루키'])
+  await page.keyboard.press('Tab')
+  await expect(getResetButton(page)).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(getHistoryButton(page, '김영하')).toBeFocused()
   await page.keyboard.press('Tab')

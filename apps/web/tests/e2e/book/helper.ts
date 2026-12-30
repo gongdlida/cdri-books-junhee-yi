@@ -13,6 +13,19 @@ import type { Box } from '@/tests/e2e/helper'
 export const getFavoritesTitle = (page: Page) =>
   page.getByRole('heading', { name: '내가 찜한 책' })
 
+export const openFavorites = async (page: Page) => {
+  await page.getByRole('link', { name: '내가 찜한 책' }).click()
+  await expect(getFavoritesTitle(page)).toBeVisible()
+}
+
+export const getFavoriteList = (page: Page) => page.getByRole('list', { name: '찜한 책' })
+
+export const getFavorites = (page: Page) => getFavoriteList(page).getByRole('listitem')
+
+/** 내가 찜한 책의 총 건수를 확인한다. */
+export const expectFavoriteCount = (page: Page, count: number) =>
+  expect(page.getByRole('main').getByRole('status')).toHaveText(`총 ${count}건`)
+
 export const getSearchInput = (page: Page) =>
   page.getByRole('textbox', { name: '검색어', exact: true })
 
@@ -33,6 +46,10 @@ export const openSearch = async (page: Page) => {
   await page.goto('/?query=하루키')
   await expect(getBooks(page)).toHaveCount(10)
 }
+
+/** 검색창 안의 X다. 로고를 누르면 뜨는 다이얼로그의 `초기화`와 다르다. */
+export const getResetButton = (page: Page) =>
+  page.getByRole('main').getByRole('button', { name: '초기화' })
 
 /** 스켈레톤은 화면 낭독기가 읽지 않는, 글자 없는 줄이다. */
 export const getSkeletonRows = (page: Page) =>
@@ -213,6 +230,7 @@ export const createBooks = ({ query, page, totalCount }: BooksOptions) => {
       price: 16000,
       salePrice: 13300,
       url: `https://book.example/${start + index + 1}`,
+      saleStatus: '정상판매',
     })),
   } satisfies BookListResponse
 }
@@ -381,6 +399,10 @@ export const openTenBooks = async (page: Page, changed: Partial<Book> = {}) => {
 }
 
 export const getBuyLink = (book: Locator) => book.getByRole('link', { name: '구매하기' })
+
+/** 가격이 없거나 품절, 절판된 책은 `구매하기` 대신 이 이름이다. */
+export const getSellerLink = (book: Locator) =>
+  book.getByRole('link', { name: '판매처 확인' })
 
 export const getExpandButton = (book: Locator) =>
   book.getByRole('button', { name: '상세보기' })

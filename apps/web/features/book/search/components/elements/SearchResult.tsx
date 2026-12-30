@@ -52,7 +52,7 @@ export const SearchResult = ({
       <BookCount
         label={<SearchLabel query={condition.query} target={condition.target} />}
         loadingText={isCountLoading ? '검색 중…' : undefined}
-        isFailed={isFailed}
+        isHidden={isFailed}
         totalCount={totalCount}
       />
       {/* 건수를 그대로 두는 동안에는 화면 낭독기에만 알린다. (SEARCH-17) */}

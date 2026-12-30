@@ -27,6 +27,7 @@ export const BOOK_1 = {
   price: 16000,
   salePrice: 14400,
   url: 'https://example.com/1',
+  saleStatus: '정상판매',
 }
 
 export const createKakaoBody = ({
@@ -57,18 +58,16 @@ export const requestBookList = async (search = 'query=하루키&page=1') => {
 }
 
 export const log = vi.fn()
-export const warn = vi.fn()
 
 export const setUpBff = () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', kakao)
     vi.stubEnv('KAKAO_REST_API_KEY', 'test-key')
     vi.spyOn(console, 'error').mockImplementation(log)
-    vi.spyOn(console, 'warn').mockImplementation(warn)
   })
 
   afterEach(() => {
-    for (const mock of [kakao, log, warn]) mock.mockReset()
+    for (const mock of [kakao, log]) mock.mockReset()
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
     vi.restoreAllMocks()

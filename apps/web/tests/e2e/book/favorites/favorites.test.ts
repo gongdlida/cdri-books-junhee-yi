@@ -10,11 +10,15 @@ import {
   expectCurrentPage,
   expectDefaultCover,
   expectFavorite,
+  expectFavoriteCount,
   getBook,
   getBooks,
+  getFavoriteList,
+  getFavorites,
   getPageButton,
   getPagination,
   mockBookList,
+  openFavorites,
   openSearch,
   slowDownOpening,
   slowDownSaving,
@@ -30,17 +34,8 @@ const mockBooks = (page: Page, readChanged: () => Partial<Book> = () => ({})) =>
     return { ...rest, books: books.map((book) => ({ ...book, ...readChanged() })) }
   })
 
-const getFavoriteList = (page: Page) => page.getByRole('list', { name: '찜한 책' })
-
-const getFavorites = (page: Page) => getFavoriteList(page).getByRole('listitem')
-
 const getFavorite = (page: Page, order: number) =>
   getFavorites(page).filter({ has: getBook(page, `하루키 ${order}권`) })
-
-const openFavorites = async (page: Page) => {
-  await getMenu(page, '내가 찜한 책').click()
-  await expect(page.getByRole('heading', { name: '내가 찜한 책' })).toBeVisible()
-}
 
 const goToSearch = async (page: Page) => {
   await getMenu(page, '도서 검색').click()
@@ -66,14 +61,11 @@ const addFavorites = async (page: Page, count: number) => {
     await toggleHeart(page, order > 10 ? order - 10 : order, true)
   }
   await openFavorites(page)
-  await expectCount(page, count)
+  await expectFavoriteCount(page, count)
 }
 
 const removeFavorite = (page: Page, order: number) =>
   getFavorite(page, order).getByRole('button', { name: '찜하기' }).click()
-
-const expectCount = (page: Page, count: number) =>
-  expect(page.getByRole('main').getByRole('status')).toHaveText(`총 ${count}건`)
 
 /** 목록에 이 순번의 책만 이 순서로 보이는지 확인한다. */
 const expectOrders = (page: Page, orders: number[]) =>
@@ -124,7 +116,7 @@ test('FAV-01-1 찜한 책이 없으면 찜한 책이 없습니다.와 총 0건�
   await page.goto('/favorites')
   await expect(getEmptyText(page)).toBeVisible()
   await expect(page.getByRole('main').getByText('찜한 책', { exact: true })).toBeVisible()
-  await expectCount(page, 0)
+  await expectFavoriteCount(page, 0)
   await expect(getPagination(page)).toBeHidden()
 })
 
@@ -138,7 +130,7 @@ test('FAV-01-2 COMMON-10-1 검색 결과에서 찜한 책이 이 페이지에 �
   await goToSearch(page)
   await toggleHeart(page, 2, true)
   await openFavorites(page)
-  await expectCount(page, 2)
+  await expectFavoriteCount(page, 2)
   await expectOrders(page, [2, 1])
 })
 
@@ -151,7 +143,7 @@ test('FAV-01-3 찜한 책이 있으면 읽는 데 오래 걸려도 총 0건과 �
   await slowDownOpening(page)
   const readSeen = await watchTexts(page, ['총 0건', '찜한 책이 없습니다.', '총 1건'])
   await page.reload()
-  await expectCount(page, 1)
+  await expectFavoriteCount(page, 1)
   await expectOrders(page, [1])
   expect(await readSeen()).toEqual(['총 1건'])
 })
@@ -170,7 +162,7 @@ test('FAV-01-4 찜 목록을 읽지 못하면 빈 상태가 아니라 오류가 
 
   await getRetryButton(page).click()
   await expectOrders(page, [2, 1])
-  await expectCount(page, 2)
+  await expectFavoriteCount(page, 2)
   await expect(getFailedText(page)).toBeHidden()
   expect(await readSeen()).toEqual([])
 })
@@ -188,7 +180,7 @@ test('FAV-01-4 저장소를 열지 못하면 오류가 보이고, 열 수 있게
   await fixOpening()
   await getRetryButton(page).click()
   await expectOrders(page, [2, 1])
-  await expectCount(page, 2)
+  await expectFavoriteCount(page, 2)
   await expect(getFailedText(page)).toBeHidden()
 })
 
@@ -320,7 +312,7 @@ test('FAV-03-1 브라우저를 다시 열어도 찜한 책이 남아 있다', as
   const second = await openBrowser()
   await second.page.goto('/favorites')
   await expectOrders(second.page, [2, 1])
-  await expectCount(second.page, 2)
+  await expectFavoriteCount(second.page, 2)
   await second.context.close()
 })
 
@@ -333,7 +325,7 @@ test('FAV-04-1 FAV-05-1 11권을 찜하면 나중에 찜한 책부터 1페이지
 
   await getPageButton(page, '2페이지').click()
   await expectOrders(page, [1])
-  await expectCount(page, 11)
+  await expectFavoriteCount(page, 11)
   await expectCurrentPage(page, 2)
   await expect(page).toHaveURL('/favorites?page=2')
 
@@ -431,7 +423,7 @@ test('FAV-06-1 11권 중 1페이지에서 한 권을 해제하면 다음 책이 
   await addFavorites(page, 11)
   await removeFavorite(page, 5)
   await expectOrders(page, [11, 10, 9, 8, 7, 6, 4, 3, 2, 1])
-  await expectCount(page, 10)
+  await expectFavoriteCount(page, 10)
 
   await page.reload()
   await expectOrders(page, [11, 10, 9, 8, 7, 6, 4, 3, 2, 1])
@@ -447,7 +439,7 @@ test('FAV-06-2 2페이지에 한 권만 있을 때 해제하면 1페이지가 �
 
   await removeFavorite(page, 1)
   await expectOrders(page, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2])
-  await expectCount(page, 10)
+  await expectFavoriteCount(page, 10)
   await expect(page).toHaveURL('/favorites?page=1')
   await page.reload()
   await expect(getFavorites(page)).toHaveCount(10)
@@ -460,7 +452,7 @@ test('마지막 책을 해제하면 빈 상태가 보이고, 저장이 끝난 �
   await addFavorites(page, 1)
   await removeFavorite(page, 1)
   await expect(getEmptyText(page)).toBeVisible()
-  await expectCount(page, 0)
+  await expectFavoriteCount(page, 0)
   await page.reload()
   await expect(getEmptyText(page)).toBeVisible()
 })
@@ -484,10 +476,10 @@ test('FAV-06-3 해제한 내용을 저장하지 못하면 책이 처음부터 �
   })
   await removeFavorite(page, 2)
   await expectOrders(page, [3, 1])
-  await expectCount(page, 2)
+  await expectFavoriteCount(page, 2)
 
   await expectOrders(page, [3, 2, 1])
-  await expectCount(page, 3)
+  await expectFavoriteCount(page, 3)
   // 저장된 값을 다시 읽은 뒤에도 같은 순서인지 확인한다.
   await page.waitForTimeout(500)
   expect(await orders.jsonValue()).toEqual(['3,1', '3,2,1'])
@@ -537,15 +529,17 @@ test('FAV-07-1 상세보기를 누르면 책이 펼쳐지고, 구매하기를 �
   await expectOrders(page, [1])
 })
 
-test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 수 있고, 내가 찜한 책에서도 검색 결과와 같은 문구와 기본 표지가 보인다', async ({
+test('COMMON-10-13 표지, 저자, 출판사, 책 소개, 가격, 구매 링크가 없는 책도 찜할 수 있고, 내가 찜한 책에서도 검색 결과와 같은 문구와 기본 표지가 보인다', async ({
   page,
 }) => {
   const missing = {
     thumbnail: null,
     authors: [],
+    publisher: null,
     contents: null,
     price: null,
     salePrice: -1,
+    url: null,
   }
   // 첫 책만 정보가 없다. 둘째 책은 표지의 자리를 비교하는 데 쓴다.
   await mockBookList(page, (request) => {
@@ -562,12 +556,14 @@ test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 �
     )
     const price = book.getByText('가격 정보 없음', { exact: true })
     const expectCommon = async () => {
-      await expect(book.getByText('저자 정보 없음', { exact: true })).toBeVisible()
+      for (const text of ['저자 정보 없음', '출판사 정보 없음']) {
+        await expect(book.getByText(text, { exact: true })).toBeVisible()
+      }
       await expect(price).toHaveCount(1)
       await expect(price).toBeVisible()
       await expect(book.getByText(/원$/)).toHaveCount(0)
-      await expect(book.getByRole('link', { name: '판매처 확인' })).toBeVisible()
-      await expect(book.getByRole('link', { name: '구매하기' })).toHaveCount(0)
+      await expect(book.getByRole('button', { name: '판매처 없음' })).toBeDisabled()
+      await expect(book.getByRole('link')).toHaveCount(0)
       await expectDefaultCover(book, full)
     }
 
@@ -586,7 +582,7 @@ test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 �
   await toggleHeart(page, 2, true)
 
   await openFavorites(page)
-  await expectCount(page, 2)
+  await expectFavoriteCount(page, 2)
   await expectOrders(page, [2, 1])
   await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
 
@@ -594,6 +590,35 @@ test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 �
   await page.reload()
   await expectOrders(page, [2, 1])
   await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
+})
+
+test('COMMON-18-9 구분할 수 없는 책 중 첫 번째 책만 찜하고 펼칠 수 있고, 두 번째 책은 누를 수 없다', async ({
+  page,
+}) => {
+  await mockBookList(page, (request) => {
+    const { books, ...rest } = createBooks({ ...request, totalCount: 21 })
+    const same = { title: '같은 책', url: null }
+    return {
+      ...rest,
+      books: books.map((book, index) => {
+        if (index === 0) return { ...book, ...same }
+        return index === 1 ? { ...book, ...same, isDuplicate: true } : book
+      }),
+    }
+  })
+  await openSearch(page)
+  const [first, second] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+  await expect(getHeart(getBooks(page), 2)).toBeDisabled()
+  await expect(second.getByRole('button', { name: '상세보기' })).toBeDisabled()
+  await expect(second.getByRole('button', { name: '판매처 없음' })).toBeDisabled()
+
+  await toggleHeart(page, 1, true)
+  await expectFavorite(getHeart(getBooks(page), 2), false)
+  await first.getByRole('button', { name: '상세보기' }).click()
+  await expect(page.getByText('하루키 1권의 책 소개')).toBeVisible()
+
+  await openFavorites(page)
+  await expectFavoriteCount(page, 1)
 })
 
 test('COMMON-11-1 찜을 해제한 책은 검색 결과에서 빈 하트로 보이고 찜 목록에 없다', async ({
@@ -605,7 +630,7 @@ test('COMMON-11-1 찜을 해제한 책은 검색 결과에서 빈 하트로 보�
   await toggleHeart(page, 1, false)
   await openFavorites(page)
   await expectOrders(page, [2])
-  await expectCount(page, 1)
+  await expectFavoriteCount(page, 1)
 })
 
 test('두 페이지를 오가도 같은 책의 하트가 같은 상태로 보인다', async ({ page }) => {

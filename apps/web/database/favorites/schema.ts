@@ -7,13 +7,13 @@ type FavoriteBook = {
   thumbnail: string | null
   /** 원본 그림의 주소를 알 수 없으면 null이다 */
   originalCover: string | null
-  title: string
+  title: string | null
   authors: string[]
-  publisher: string
+  publisher: string | null
   contents: string | null
   price: number | null
   salePrice: number | null
-  url: string
+  url: string | null
 }
 
 export type Favorite = {

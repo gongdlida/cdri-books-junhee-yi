@@ -325,11 +325,7 @@ for (const width of [1440, 768, 390, 320]) {
     await expect(getIntroduction(page)).toBeVisible()
     if (width >= 768) {
       expect(await readBox(getBuyLink(book))).toMatchObject({ width: 240, height: 48 })
-      expect(await readBox(getExpandButton(book))).toMatchObject({
-        width: 115,
-        height: 48,
-      })
-      // 상세보기는 맨 위에, 금액과 구매하기는 맨 아래에 있다.
+      // 상세보기는 접었을 때의 자리에, 금액과 구매하기는 맨 아래에 있다.
       const [item, detail, price, buy] = await Promise.all(
         [
           book,
@@ -338,7 +334,7 @@ for (const width of [1440, 768, 390, 320]) {
           getBuyLink(book),
         ].map(readBox),
       )
-      expect(detail.y - item.y).toBe(26)
+      expect(detail).toEqual(detailBox)
       expect(price.y).toBeGreaterThan(detail.y + detail.height)
       expect(buy.y).toBeGreaterThan(price.y + price.height)
       expect(item.y + item.height - (buy.y + buy.height)).toBe(41)
@@ -350,4 +346,30 @@ for (const width of [1440, 768, 390, 320]) {
     }
     await expectNoHorizontalScroll(page, width)
   })
+}
+
+for (const width of [1440, 768]) {
+  for (const [name, title] of [
+    ['한 줄', '하루키 1권'],
+    ['두 줄', '아주 긴 책 제목 '.repeat(20).trim()],
+  ] as const) {
+    test(`COMMON-03-6 화면 폭 ${width}px에서 제목이 ${name}인 책을 펼치고 접어도 상세보기의 자리와 폭이 그대로다`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await openTenBooks(page, { title })
+      const book = getBooks(page).first()
+      const closed = await readBox(getExpandButton(book))
+
+      await getExpandButton(book).click()
+      await waitForMotion(book)
+      await expect(getIntroduction(page)).toBeVisible()
+      expect(await readBox(getExpandButton(book))).toEqual(closed)
+
+      await getExpandButton(book).click()
+      await waitForMotion(book)
+      await expect(getIntroduction(page)).toBeHidden()
+      expect(await readBox(getExpandButton(book))).toEqual(closed)
+    })
+  }
 }

@@ -7,13 +7,15 @@ import {
   getBuyLink,
   getExpandButton,
   getIntroduction,
+  getSellerLink,
   openTenBooks,
   waitForMotion,
 } from '@/tests/e2e/book/helper'
 import { readBox } from '@/tests/e2e/helper'
 
-/** 가격이 없는 책은 `구매하기` 대신 이 이름이다. */
-const getSellerLink = (book: Locator) => book.getByRole('link', { name: '판매처 확인' })
+/** 구매 링크가 없는 책은 링크 대신 누를 수 없는 버튼이다. */
+const getNoSellerButton = (book: Locator) =>
+  book.getByRole('button', { name: '판매처 없음' })
 
 /** Kakao는 정가가 없는 책의 할인가를 -1로 준다. */
 const NO_PRICE = { price: null, salePrice: -1 }
@@ -69,18 +71,21 @@ test('COMMON-06-2 가격이 없는 책은 접었을 때와 펼쳤을 때 모두 
   await expect(getSellerLink(getBooks(page).nth(1))).toHaveCount(0)
 })
 
-for (const width of [1440, 768]) {
-  test(`COMMON-06-3 화면 폭 ${width}px에서 판매처 확인이 있는 책과 구매하기가 있는 책의 접힌 버튼 자리와 폭이 같다`, async ({
+for (const { width, name, changed, getSeller } of [1440, 768].flatMap((width) => [
+  { width, name: '판매처 확인', changed: NO_PRICE, getSeller: getSellerLink },
+  { width, name: '판매처 없음', changed: { url: null }, getSeller: getNoSellerButton },
+])) {
+  test(`COMMON-06-3 화면 폭 ${width}px에서 ${name}이 있는 책과 구매하기가 있는 책의 접힌 버튼 자리와 폭이 같다`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
-    await openTenBooks(page, NO_PRICE)
+    await openTenBooks(page, changed)
     const [missing, priced] = [getBooks(page).nth(0), getBooks(page).nth(1)]
 
-    const seller = await readBox(getSellerLink(missing))
+    const seller = await readBox(getSeller(missing))
     const buy = await readBox(getBuyLink(priced))
     expect([seller.x, seller.width]).toEqual([buy.x, buy.width])
-    expect(seller.width).toBeGreaterThanOrEqual(120)
+    expect(seller.width).toBeGreaterThanOrEqual(122)
     const [missingDetail, pricedDetail] = [
       await readBox(getExpandButton(missing)),
       await readBox(getExpandButton(priced)),
@@ -93,11 +98,35 @@ for (const width of [1440, 768]) {
     // 이름이 잘리지 않고 한 줄에 모두 보인다.
     expect(seller.height).toBe(buy.height)
     expect(
-      await getSellerLink(missing).evaluate(
-        (link) => link.scrollWidth <= link.clientWidth,
-      ),
+      await getSeller(missing).evaluate((link) => link.scrollWidth <= link.clientWidth),
     ).toBe(true)
   })
+}
+
+for (const width of [1440, 390]) {
+  for (const [name, changed] of [
+    ['구매 링크가 없는 책은', { url: null }],
+    ['구매 링크와 가격이 모두 없는 책도', { ...NO_PRICE, url: null }],
+  ] as const) {
+    test(`COMMON-06-4 화면 폭 ${width}px에서 ${name} 접었을 때와 펼쳤을 때 모두 판매처 없음이 보이고 누를 수 없다`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await openTenBooks(page, changed)
+      const book = getBooks(page).first()
+      const expectNoSeller = async () => {
+        await expect(getNoSellerButton(book)).toBeVisible()
+        await expect(getNoSellerButton(book)).toBeDisabled()
+        await expect(book.getByRole('link')).toHaveCount(0)
+      }
+
+      await expectNoSeller()
+      await getExpandButton(book).click()
+      await waitForMotion(book)
+      await expect(getIntroduction(page)).toBeVisible()
+      await expectNoSeller()
+    })
+  }
 }
 
 test('APP-04-1 금액에 천 단위 쉼표와 원을 붙인다', async ({ page }) => {

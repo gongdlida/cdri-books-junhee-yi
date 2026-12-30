@@ -106,7 +106,7 @@ test('SEARCH-18-5 2페이지로 옮기다 실패하면 오류가 보이고, 다�
   await expect(getFailedText(page)).toBeHidden()
 })
 
-test('SEARCH-18-6 받은 책의 정보가 모두 잘못됐으면 결과 없음이 아니라 오류가 보인다', async ({
+test('SEARCH-18-6 응답의 형식이 잘못됐으면 결과 없음이 아니라 오류가 보인다', async ({
   page,
 }) => {
   await mockBookList(page, () => createServerError())

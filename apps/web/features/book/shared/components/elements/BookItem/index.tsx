@@ -14,11 +14,12 @@ import {
   detailButtonVariants,
   headingVariants,
   infoVariants,
+  priceVariants,
   textVariants,
   titleVariants,
 } from '@/features/book/shared/components/elements/BookItem/bookItem.variants'
 import { BookPrices } from '@/features/book/shared/components/elements/BookPrices'
-import { getPrices } from '@/features/book/shared/transform'
+import { getPrices, isUsable } from '@/features/book/shared/transform'
 import type { Book } from '@/server/book/search/book-list/contract'
 
 interface BookItemProps {
@@ -44,9 +45,21 @@ const markStuck = (actions: HTMLDivElement) => {
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const itemRef = useRef<HTMLLIElement>(null)
-  const { thumbnail, originalCover, title, authors, publisher, contents, url } = book
+  const {
+    thumbnail,
+    originalCover,
+    title,
+    authors,
+    publisher,
+    contents,
+    url,
+    saleStatus,
+  } = book
   // 가격이 없는 책인지는 여기서만 판단한다. 금액과 버튼의 이름이 함께 따른다. (COMMON-18)
   const prices = getPrices(book)
+  // Kakao 문서에 모든 값의 목록이 없어, 두 값과 정확히 같을 때만 살 수 없는 책으로 본다. (D-30)
+  const isUnavailable = saleStatus === '품절' || saleStatus === '절판'
+  const canBuy = prices !== null && !isUnavailable
 
   const handleToggle = () => {
     const item = itemRef.current
@@ -79,16 +92,26 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           originalCover={originalCover}
           isLarge={isExpanded}
         >
+          {/* 접힌 표지는 칸보다 조금 좁다. 칸 전체를 덮으면 그림의 양옆에 회색 선이 생긴다. */}
+          {isUnavailable && (
+            <span className='absolute inset-y-0 left-1/2 flex aspect-120/174 -translate-x-1/2 items-center justify-center bg-overlay/65 text-body-sm-bold text-inverse'>
+              {saleStatus}
+            </span>
+          )}
           {renderOnCover(isExpanded)}
         </BookCover>
         <div className={textVariants({ isExpanded })}>
           <div className={headingVariants({ isExpanded })}>
-            <h2 className={titleVariants({ isExpanded })}>{title}</h2>
+            <h2 className={titleVariants({ isExpanded, isMissing: title === null })}>
+              {title ?? '제목 정보 없음'}
+            </h2>
             {/* 세로까지 숨기는 truncate를 쓰면 쉼표와 g의 아래쪽이 잘린다. */}
             <p className={creditVariants({ isExpanded })}>
               {authors.length > 0 ? authors.join(', ') : '저자 정보 없음'}
             </p>
-            <p className={creditVariants({ isExpanded })}>{publisher}</p>
+            <p className={creditVariants({ isExpanded })}>
+              {publisher ?? '출판사 정보 없음'}
+            </p>
           </div>
           {isExpanded ? (
             <div className='flex flex-col gap-18'>
@@ -98,7 +121,9 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
               </p>
             </div>
           ) : (
-            <BookPrices prices={prices} isExpanded={false} />
+            <div className={priceVariants()}>
+              <BookPrices prices={prices} isExpanded={false} />
+            </div>
           )}
         </div>
       </div>
@@ -109,15 +134,25 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
       )}
       {/* 버튼을 다시 만들면 키보드로 선택한 자리를 잃어, 펼쳐도 같은 요소를 두고 자리만 바꾼다. */}
       <div ref={isExpanded ? markStuck : null} className={actionVariants({ isExpanded })}>
-        <a
-          href={url}
-          target='_blank'
-          className={buttonVariants({ className: buyLinkVariants({ isExpanded }) })}
-        >
-          {prices ? '구매하기' : '판매처 확인'}
-        </a>
+        {url === null ? (
+          <Button disabled className={buyLinkVariants({ isExpanded })}>
+            판매처 없음
+          </Button>
+        ) : (
+          <a
+            href={url}
+            target='_blank'
+            className={buttonVariants({
+              variant: canBuy ? 'primary' : 'primaryOutline',
+              className: buyLinkVariants({ isExpanded }),
+            })}
+          >
+            {canBuy ? '구매하기' : '판매처 확인'}
+          </a>
+        )}
         <Button
           variant='secondary'
+          disabled={!isUsable(book)}
           aria-expanded={isExpanded}
           onClick={handleToggle}
           className={detailButtonVariants({ isExpanded })}

@@ -19,6 +19,14 @@ export const RoundWithIcon: Story = {
   args: { icon: <span aria-hidden>●</span> },
 }
 
+export const RoundWithButton: Story = {
+  name: '둥근 모양, 버튼 자리',
+  args: {
+    hasButton: true,
+    defaultValue: '긴 검색어가 오른쪽 끝의 버튼 자리를 넘지 않는다',
+  },
+}
+
 export const WithLabel: Story = {
   name: '이름이 보이는 입력창',
   args: { label: '검색어', 'aria-label': undefined },
