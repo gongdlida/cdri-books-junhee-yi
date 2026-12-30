@@ -1,4 +1,6 @@
-import { chromium, expect, test } from '@playwright/test'
+import { join } from 'node:path'
+
+import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import type { Book } from '@/server/book/search/book-list/contract'
@@ -297,11 +299,14 @@ test('검색 결과의 출판사가 바뀌어도 찜한 책에는 찜한 시점�
 })
 
 test('FAV-03-1 브라우저를 다시 열어도 찜한 책이 남아 있다', async ({
+  playwright,
+  browserName,
   baseURL,
 }, testInfo) => {
   const openBrowser = async () => {
-    const context = await chromium.launchPersistentContext(
-      testInfo.outputPath('browser-profile'),
+    const context = await playwright[browserName].launchPersistentContext(
+      // Linux의 WebKit은 한글이 든 폴더를 열지 못해, 테스트 이름이 들어가는 outputPath를 쓰지 않는다.
+      join(testInfo.project.outputDir, `profile-${testInfo.testId}`),
       { baseURL },
     )
     return { context, page: await context.newPage() }
@@ -343,6 +348,17 @@ test('찜한 책이 10권이면 페이지 번호가 보이지 않는다', async 
   await expect(getPagination(page)).toBeHidden()
 })
 
+/** 사람은 스크롤이 끝난 화면을 보고 누른다. 스크롤한 직후에 바로 누르면 Firefox는 그 뒤의 스크롤을 멈춘다. */
+const scrollTo = async (target: Locator) => {
+  await target.scrollIntoViewIfNeeded()
+  await target.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      }),
+  )
+}
+
 test('페이지를 옮기면 도서 검색처럼 맨 위로 올라가고, 펼친 책은 접히고, 뒤로 가면 보던 페이지가 보인다', async ({
   page,
 }) => {
@@ -352,6 +368,7 @@ test('페이지를 옮기면 도서 검색처럼 맨 위로 올라가고, 펼친
   await getFavorite(page, 11).getByRole('button', { name: '상세보기' }).click()
   await expect(page.getByText('하루키 11권의 책 소개')).toBeVisible()
 
+  await scrollTo(getPageButton(page, '2페이지'))
   await getPageButton(page, '2페이지').click()
   await expectOrders(page, [1])
   await expectAtTop(page)

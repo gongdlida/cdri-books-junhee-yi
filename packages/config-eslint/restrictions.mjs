@@ -124,6 +124,11 @@ export const syntax = {
         'CallExpression[callee.object.name="page"][callee.property.name=/^(click|dblclick|tap|hover|focus|fill|press|check|uncheck|selectOption|textContent|innerText|innerHTML|inputValue|getAttribute|isVisible|isHidden|isEnabled|isDisabled|isChecked)$/]',
       message: '요소를 getByRole, getByLabel, getByText로 찾은 뒤에 동작합니다.',
     },
+    {
+      selector:
+        'CallExpression[callee.property.name=/^(querySelector|querySelectorAll)$/]',
+      message: '요소는 역할, 이름, 글자로 찾습니다. CSS 선택자를 쓰지 않습니다.',
+    },
   ],
 }
 

@@ -26,7 +26,6 @@ export const watchText = async (page: Page, text: string) => {
   return async () => (await missed.jsonValue()).value
 }
 
-/** 요소의 자리와 크기를 읽는다. */
 export const readBox = async (locator: Locator) => {
   const box = await locator.boundingBox()
   if (!box) throw new Error('화면에 보이지 않습니다.')
@@ -52,7 +51,9 @@ export const paintOnWhite = (page: Page, color: string) =>
   page.evaluate((painted) => {
     const context = document.createElement('canvas').getContext('2d')
     if (!context) throw new Error('색을 읽을 수 없습니다.')
-    for (const layer of ['white', painted]) {
+    // Safari는 rgb로 적은 반투명한 색만 조금 다르게 칠해, 모두 같은 형식으로 바꾼다.
+    const unified = `color-mix(in srgb, ${painted}, transparent 0%)`
+    for (const layer of ['white', unified]) {
       context.fillStyle = layer
       context.fillRect(0, 0, 1, 1)
     }
@@ -64,11 +65,17 @@ export const expectNoHorizontalScroll = async (page: Page, width: number) =>
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(width)
 
+/** Safari는 Tab으로 링크를 선택하지 않고, Option을 함께 눌러야 선택한다. */
+export const pressTab = (page: Page) =>
+  page.keyboard.press(
+    page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab',
+  )
+
 /** Tab만 눌러 요소를 선택한다. */
 export const tabTo = async (page: Page, target: Locator) => {
   for (let count = 0; count < 100; count += 1) {
     if (await target.evaluate((element) => element === document.activeElement)) return
-    await page.keyboard.press('Tab')
+    await pressTab(page)
   }
   throw new Error('Tab으로 선택할 수 없습니다.')
 }

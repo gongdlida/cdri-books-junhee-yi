@@ -1,14 +1,14 @@
 name: Specs
 
-# 본문의 `기능 번호`를 고치면 이 검사만 다시 실행한다. ci.yml에 두면 본문을 고쳐도 앞의 실패가 남는다.
+# 본문을 고칠 때는 실행하지 않는다. 체크박스만 눌러도 실행되기 때문이다.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   # main에서는 새 병합이 앞의 검사를 취소하지 않게 실행마다 나눈다.
@@ -27,6 +27,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - run: node scripts/check-specs.mjs
+      # 다시 실행해도 이벤트에는 처음의 본문이 들어 있어, 지금의 본문을 읽는다.
+      - run: |
+          if [ -n "$PR_URL" ]; then
+            PR_BODY=$(gh pr view "$PR_URL" --json body --jq .body)
+            export PR_BODY
+          fi
+          node scripts/check-specs.mjs
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
