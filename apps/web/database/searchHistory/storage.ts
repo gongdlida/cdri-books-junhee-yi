@@ -17,12 +17,14 @@ export const getSearchHistory = async (userId: string) => {
 
 /** 이미 있는 검색어는 검색한 시각만 바뀌어 맨 위로 올라간다. (D-05) */
 export const addSearchKeyword = async (userId: string, keyword: string) => {
+  // 저장소가 늦게 열려도 검색한 순서가 남게 먼저 잰다.
+  const searchedAt = Date.now()
   const database = await openDatabase()
   const transaction = database.transaction(SEARCH_HISTORY_STORE, 'readwrite')
   const { store } = transaction
 
   const save = async () => {
-    await store.put({ userId, keyword, searchedAt: Date.now() })
+    await store.put({ userId, keyword, searchedAt })
     const keys = await store.index(SEARCHED_AT_INDEX).getAllKeys(createUserRange(userId))
     await Promise.all(keys.slice(0, -MAX_KEYWORDS).map((key) => store.delete(key)))
   }

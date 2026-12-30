@@ -184,6 +184,34 @@ test('SEARCH-07-1 검색창을 누르면 최근 검색어부터 보이고, 기�
   await expectHistory(page, ['한강', '김영하', '하루키'])
 })
 
+test('SEARCH-07-1 저장소가 늦게 열려도 나중에 검색한 검색어가 위에 보인다', async ({
+  page,
+}) => {
+  await mockBooks(page)
+  // 저장소를 붙잡아 두었다가 두 번 검색한 뒤에 연다.
+  await page.addInitScript(() => {
+    const open = IDBFactory.prototype.open
+    const opened = new Promise<void>((resolve) => {
+      Object.assign(window, { openStorage: () => resolve() })
+    })
+    IDBFactory.prototype.open = function (...args) {
+      const request = open.apply(this, args)
+      request.addEventListener('success', (event) => {
+        if (!event.isTrusted) return
+        event.stopImmediatePropagation()
+        void opened.then(() => request.dispatchEvent(new Event('success')))
+      })
+      return request
+    }
+  })
+  await page.goto('/')
+  await searchAll(page, ['하루키', '김영하'])
+  await page.evaluate('window.openStorage()')
+
+  // 시각이 같으면 글자 순서의 반대인 하루키가 위에 온다.
+  await expectHistory(page, ['김영하', '하루키'])
+})
+
 test('SEARCH-07-2 검색어를 입력하는 동안에도 기록이 모두 그대로 보인다', async ({
   page,
 }) => {
