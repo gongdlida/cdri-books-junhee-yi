@@ -16,7 +16,7 @@
 
 | 결정 | 이유 |
 | --- | --- |
-| Next.js | 풀스택 개발을 해야 한다. 범위는 BFF까지로 한다 |
+| Next.js | 민감정보인 API 키를 노출하지 않고, 외부 API를 다루는 일(호출, 응답 확인, 실패 정리)을 화면에서 떼어 내기 위해 BFF를 둔다. React를 필수로 써야 하고 BFF가 필요하므로 Next.js를 쓴다. 범위는 BFF까지로 한다 |
 | React Query로 찜 관리 | 찜하기 버튼을 누르면 서버를 호출하고 반영되어야 한다. 드래프트 기능이 있다면 클라이언트 상태가 따로 필요했을 것이다 |
 | zod를 BFF에서만 사용 | TypeScript의 타입은 실행할 때 사라진다. 밖에서 들어오는 Kakao 응답을 BFF에서 검사해 예측 가능성을 높인다. 화면 코드에서는 쓰지 않는다 |
 | Agent Skills | 에이전트 종류와 상관없이 규칙과 프로젝트를 참조할 수 있게 한다 |
@@ -72,5 +72,5 @@
 
 정해졌지만 작업자가 이유를 정리하지 않은 것이다.
 
-- 도구: pnpm, TypeScript, Tailwind CSS, `idb`, ESLint, Prettier, Vitest, Playwright, Lighthouse(`lighthouse`, `puppeteer-core`), Storybook, husky, commitlint, GitHub Actions
+- 도구: pnpm, ESLint, Prettier, Lighthouse(`lighthouse`, `puppeteer-core`), Storybook, husky, commitlint, GitHub Actions
 - CI는 문서나 검사 설정만 바뀌면 화면 테스트를 건너뛴다. 그 밖에는 4묶음으로 나눠 모두 실행한다. 기준은 [`select-e2e.mjs`](../scripts/select-e2e.mjs)에 있다.

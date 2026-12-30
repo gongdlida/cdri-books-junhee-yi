@@ -42,7 +42,7 @@ metadata:
 | `architecture` | 서버 데이터, URL, 화면의 state 중 정한 자리에 두었는가 |
 | `testing` | 테스트가 완료 조건의 결과를 실제로 확인하는가 |
 | `testing` | 기존 테스트를 지우거나 약하게 고치지 않았는가 |
-| `DESIGN.md` | 토큰에 없는 값을 쓰거나 공용 버튼, 입력창을 새로 만들지 않았는가 |
+| `DESIGN.md` | 토큰에 없는 값을 쓰거나 `packages/ui`에 있는 컴포넌트를 새로 만들지 않았는가 |
 | `DESIGN.md` | Figma의 크기와 좌표를 화면 구조로 옮기지 않았는가. 남은 `absolute`와 `fixed`에 겹치기, 장식, 컴포넌트 안쪽 정렬이라는 목적이 있는가 |
 | `DESIGN.md` | 접근성과 Tailwind 경고가 새로 생기지 않았는가 |
 

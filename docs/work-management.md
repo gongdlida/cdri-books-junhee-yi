@@ -74,7 +74,7 @@ gh issue create --parent 9 --type Feature --label book-search --title "검색창
    gh issue view 9 --json body,comments --jq '.body, .comments[].body'
    ```
 
-2. 맡은 기능 번호의 기능정의서와, [에이전트 안내](../AGENTS.md)의 표에서 고른 규칙을 읽는다.
+2. 맡은 기능 번호의 기능정의서와, [에이전트 안내](../AGENTS.md)의 표에서 고른 규칙을 읽는다. 화면이 있으면 필요한 컴포넌트가 `packages/ui`에 있는지 확인한다. 있으면 그것을 쓰고, 없으면 만든다.
 3. 이슈에서 브랜치를 만들고, 세션마다 작업 폴더를 따로 쓴다. 세션을 여는 도구가 폴더를 이미 만들었으면 그 폴더에서 브랜치로 옮긴다.
 
    ```bash
