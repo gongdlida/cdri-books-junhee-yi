@@ -44,9 +44,19 @@ const markStuck = (actions: HTMLDivElement) => {
 export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const itemRef = useRef<HTMLLIElement>(null)
-  const { thumbnail, originalCover, title, authors, publisher, contents, url } = book
+  const {
+    thumbnail,
+    originalCover,
+    title,
+    authors,
+    publisher,
+    contents,
+    url,
+    saleStatus,
+  } = book
   // 가격이 없는 책인지는 여기서만 판단한다. 금액과 버튼의 이름이 함께 따른다. (COMMON-18)
   const prices = getPrices(book)
+  const canBuy = prices !== null && saleStatus === undefined
 
   const handleToggle = () => {
     const item = itemRef.current
@@ -79,6 +89,11 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           originalCover={originalCover}
           isLarge={isExpanded}
         >
+          {saleStatus && (
+            <span className='absolute inset-0 flex items-center justify-center bg-overlay/65 text-body-sm-bold text-inverse'>
+              {saleStatus}
+            </span>
+          )}
           {renderOnCover(isExpanded)}
         </BookCover>
         <div className={textVariants({ isExpanded })}>
@@ -121,9 +136,12 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           <a
             href={url}
             target='_blank'
-            className={buttonVariants({ className: buyLinkVariants({ isExpanded }) })}
+            className={buttonVariants({
+              variant: canBuy ? 'primary' : 'primaryOutline',
+              className: buyLinkVariants({ isExpanded }),
+            })}
           >
-            {prices ? '구매하기' : '판매처 확인'}
+            {canBuy ? '구매하기' : '판매처 확인'}
           </a>
         )}
         <Button

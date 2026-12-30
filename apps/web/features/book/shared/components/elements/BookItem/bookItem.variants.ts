@@ -73,12 +73,12 @@ export const actionVariants = cva('grid grid-cols-2 gap-8', {
   },
 })
 
-// 접힌 버튼이 120px보다 좁으면 이름이 긴 `판매처 확인`이 있는 책만 버튼의 자리가 어긋난다. (COMMON-06)
+// 접힌 버튼이 122px보다 좁으면 이름이 긴 `판매처 확인`이 있는 책만 버튼의 자리가 어긋난다. (COMMON-06)
 export const buyLinkVariants = cva('', {
   variants: {
     isExpanded: {
       true: 'md:col-start-2 md:row-start-3 md:w-240',
-      false: 'md:min-w-120',
+      false: 'md:min-w-122',
     },
   },
 })
@@ -87,7 +87,7 @@ export const detailButtonVariants = cva('', {
   variants: {
     isExpanded: {
       true: 'md:col-start-2 md:row-start-1 md:mt-2 md:w-115 md:self-start md:justify-self-end',
-      false: 'md:min-w-120',
+      false: 'md:min-w-122',
     },
   },
 })
