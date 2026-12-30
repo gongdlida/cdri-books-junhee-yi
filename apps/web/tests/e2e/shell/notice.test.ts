@@ -35,6 +35,41 @@ test('COMMON-17-1 예상하지 못한 오류가 나면 안내와 다시 시도�
   await expect(getRetryButton(page)).toBeVisible()
 })
 
+for (const viewport of [
+  { width: 1280, height: 900 },
+  { width: 320, height: 640 },
+]) {
+  test(`COMMON-17-2 화면 폭 ${viewport.width}px에서 헤더에 오류가 나도 안내가 가운데에 보이고, 다시 시도를 누르면 보던 화면이 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    // 내가 찜한 책에서 주소의 `query`를 읽는 것은 헤더뿐이다.
+    await page.addInitScript(() => {
+      const get = URLSearchParams.prototype.get
+      URLSearchParams.prototype.get = function (name) {
+        if (name === 'query') throw new Error('헤더를 그릴 수 없습니다.')
+        return get.call(this, name)
+      }
+      Object.assign(window, {
+        repairHeader: () => {
+          URLSearchParams.prototype.get = get
+        },
+      })
+    })
+    await page.goto('/favorites')
+    const text = getUnexpectedErrorText(page)
+    await expect(text).toBeVisible()
+    await expect(page).toHaveTitle('CERTICOS BOOKS')
+    await expectCentered(page, { top: 0, first: text, last: getRetryButton(page) })
+
+    await page.evaluate('window.repairHeader()')
+    await getRetryButton(page).click()
+    await expect(getFavoritesTitle(page)).toBeVisible()
+    await expect(getMenu(page, '내가 찜한 책')).toBeVisible()
+    await expect(text).toBeHidden()
+  })
+}
+
 test('예상하지 못한 오류에서 다시 시도를 누르면 결과를 새로 받아온다', async ({
   page,
 }) => {
