@@ -105,7 +105,8 @@ for (const width of [1440, 390]) {
         expect((height - (heights[index] ?? 0)) * direction).toBeGreaterThanOrEqual(0)
       }
       expect(moving.at(-1)?.time).toBeLessThan(300)
-      expect(frames[moving.length]?.time).toBeGreaterThan(199)
+      // Safari는 시각을 1ms 단위로 알려 줘 200ms가 199ms로 보일 수 있다.
+      expect(frames[moving.length]?.time).toBeGreaterThanOrEqual(199)
       return direction
     }
 
@@ -154,7 +155,8 @@ for (const width of [390, 320]) {
     )
     await expectButtonsAtBottom(second)
     const [item, button] = [await readBox(first), await readBox(getExpandButton(first))]
-    expect(item.y + item.height).toBeCloseTo(300, 0)
+    // 브라우저에 따라 스크롤한 자리가 1px보다 작게 다르다.
+    expect(Math.abs(item.y + item.height - 300)).toBeLessThan(1)
     expect(button.y + button.height).toBeLessThan(300)
 
     // 둘째 책도 지나면 아무 버튼도 따라오지 않는다.

@@ -1,4 +1,6 @@
-import { chromium, expect, test } from '@playwright/test'
+import { join } from 'node:path'
+
+import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import {
@@ -21,7 +23,9 @@ import {
   expectAtTop,
   getBackButton,
   paintOnWhite,
+  pressTab,
   readBox,
+  tabTo,
 } from '@/tests/e2e/helper'
 
 const getHistoryButton = (page: Page, name: string) =>
@@ -270,6 +274,7 @@ test('SEARCH-07-5 검색 결과가 있을 때 기록 목록을 열어도 건수�
 
 test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮기면 목록이 닫힌다. 기록을 지운 뒤에도 같다', async ({
   page,
+  browserName,
 }) => {
   await mockBooks(page)
   await page.goto('/')
@@ -281,13 +286,13 @@ test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮�
   await expectHistory(page, ['김영하', '하루키'])
   await getHistoryButton(page, '하루키 삭제').focus()
   await expect(getHistory(page)).toBeVisible()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(getDetailButton(page)).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(heart).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(buyLink).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
 
@@ -295,13 +300,15 @@ test('SEARCH-07-6 Tab으로 기록 목록을 지나 책의 구매하기로 옮�
   await expectHistory(page, ['김영하', '하루키'])
   await getHistoryButton(page, '하루키 삭제').press('Enter')
   await expect(getHistory(page).getByRole('listitem')).toHaveText(['김영하'])
-  await page.keyboard.press('Tab')
+  // Safari는 지운 뒤에 남은 기록부터 다시 선택한다.
+  if (browserName === 'webkit') await tabTo(page, getHistoryButton(page, '김영하 삭제'))
+  await pressTab(page)
   await expect(getDetailButton(page)).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(heart).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
-  await page.keyboard.press('Tab')
+  await pressTab(page)
   await expect(buyLink).toBeFocused()
   await expect(getHistory(page)).toBeHidden()
 })
@@ -320,12 +327,13 @@ for (const width of [1440, 320]) {
     const list = await readBox(getHistory(page))
     const sixth = await readBox(rows.nth(5))
     expect(list.y + list.height).toBe(sixth.y + sixth.height / 2)
-    await expect(rows.nth(4)).toBeInViewport({ ratio: 1 })
+    // 브라우저에 따라 1px보다 작은 차이가 난다.
+    await expect(rows.nth(4)).toBeInViewport({ ratio: 0.99 })
     await expect(rows.nth(6)).not.toBeInViewport()
 
     await rows.first().hover()
     await page.mouse.wheel(0, 400)
-    await expect(rows.last()).toBeInViewport({ ratio: 1 })
+    await expect(rows.last()).toBeInViewport({ ratio: 0.99 })
     expect(await readBox(getHistory(page))).toEqual(list)
     await expectAtTop(page)
   })
@@ -333,6 +341,7 @@ for (const width of [1440, 320]) {
 
 test('SEARCH-07-9 Tab으로 마지막 기록까지 옮기면 옮길 때마다 그 기록과 선택한 테두리가 잘리지 않고 보인다', async ({
   page,
+  browserName,
 }) => {
   await mockBooks(page)
   await page.goto('/')
@@ -340,6 +349,8 @@ test('SEARCH-07-9 Tab으로 마지막 기록까지 옮기면 옮길 때마다 �
   await expectHistory(page, FULL_HISTORY)
   const list = await readBox(getHistory(page))
 
+  // Firefox는 스크롤되는 목록도 Tab으로 선택한다.
+  if (browserName === 'firefox') await page.keyboard.press('Tab')
   for (const query of FULL_HISTORY) {
     for (const name of [query, `${query} 삭제`]) {
       await page.keyboard.press('Tab')
@@ -358,6 +369,7 @@ test('SEARCH-07-9 Tab으로 마지막 기록까지 옮기면 옮길 때마다 �
 
 test('SEARCH-07-11 검색어나 삭제 버튼에 마우스를 올리면 그 기록의 줄 전체만 배경색이 바뀐다', async ({
   page,
+  browserName,
 }) => {
   await mockBooks(page)
   await page.goto('/')
@@ -390,7 +402,8 @@ test('SEARCH-07-11 검색어나 삭제 버튼에 마우스를 올리면 그 기�
     width: searchBar.width,
   })
 
-  // 목록의 둥근 모서리 밖에는 줄이 없다.
+  // 목록의 둥근 모서리 밖에는 줄이 없다. Safari는 모서리 밖도 줄로 본다.
+  if (browserName === 'webkit') return
   const list = await readBox(getHistory(page))
   await page.mouse.move(list.x + 2, list.y + list.height - 2)
   await expectOnlyHovered(null)
@@ -458,7 +471,9 @@ test('검색창을 선택해도 테두리가 보이지 않고, Tab으로 옮긴 
   for (const name of ['하루키', '하루키 삭제']) {
     await page.keyboard.press('Tab')
     await expect(getHistoryButton(page, name)).toBeFocused()
-    await expect(getHistoryButton(page, name)).toHaveCSS('outline', `2px solid ${BLUE}`)
+    await expect(getHistoryButton(page, name)).toHaveCSS('outline-width', '2px')
+    await expect(getHistoryButton(page, name)).toHaveCSS('outline-style', 'solid')
+    await expect(getHistoryButton(page, name)).toHaveCSS('outline-color', BLUE)
   }
 })
 
@@ -529,11 +544,14 @@ test('SEARCH-09-1 기록 하나를 지워도 나머지는 그대로이고 목록
 })
 
 test('SEARCH-10-1 브라우저를 다시 열어도 검색 기록이 남아 있다', async ({
+  playwright,
+  browserName,
   baseURL,
 }, testInfo) => {
   const openBrowser = async () => {
-    const context = await chromium.launchPersistentContext(
-      testInfo.outputPath('browser-profile'),
+    const context = await playwright[browserName].launchPersistentContext(
+      // Linux의 WebKit은 한글이 든 폴더를 열지 못해, 테스트 이름이 들어가는 outputPath를 쓰지 않는다.
+      join(testInfo.project.outputDir, `profile-${testInfo.testId}`),
       { baseURL },
     )
     const page = await context.newPage()

@@ -53,7 +53,12 @@ test('APP-02-2 총 건수에 천 단위 쉼표를 넣는다', async ({ page }) =
 
 test('SEARCH-01-2 한글을 조합하다 Enter를 눌러도 한 번만, 입력한 글자 그대로 검색한다', async ({
   page,
+  browserName,
 }) => {
+  test.skip(
+    browserName !== 'chromium',
+    '한글을 조합하는 입력은 Chromium만 흉내 낼 수 있다.',
+  )
   const requests = await mockBookList(page, (request) =>
     createBooks({ ...request, totalCount: 21 }),
   )
