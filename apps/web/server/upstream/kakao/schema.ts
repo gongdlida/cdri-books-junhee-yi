@@ -8,11 +8,7 @@ const textSchema = z.string().regex(/\S/)
 /** 없거나 잘못된 값이 있어도 책을 빼지 않고 없는 값으로 받는다. (COMMON-18) */
 const bookSchema = z.object({
   title: textSchema.nullable().catch(null),
-  // 빈 이름만 있으면 저자가 없는 책이다.
-  authors: z
-    .array(z.string())
-    .catch([])
-    .transform((names) => names.filter((name) => name.trim() !== '')),
+  authors: z.array(z.string()).catch([]),
   publisher: textSchema.nullable().catch(null),
   url: linkSchema.nullable().catch(null),
   thumbnail: linkSchema.nullable().catch(null),

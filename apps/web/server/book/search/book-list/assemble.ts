@@ -39,7 +39,8 @@ const createBook = (book: KakaoBook, id: string): Book => ({
   thumbnail: book.thumbnail,
   originalCover: findOriginalCover(book),
   title: book.title,
-  authors: book.authors,
+  // 빈 이름만 있으면 저자가 없는 책이다. (COMMON-18)
+  authors: book.authors.filter((name) => name.trim() !== ''),
   publisher: book.publisher,
   contents: book.contents,
   price: book.price,

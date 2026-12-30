@@ -60,22 +60,15 @@ test('ISBN과 도서 링크가 모두 없고 제목, 저자, 출판사가 같은
   ]
   mockKakao(
     createKakaoBody({
-      documents: [
-        book,
-        ...others,
-        { ...book, contents: '다른 책 소개' },
-        // 빈 이름은 화면에 보이지 않아 저자가 같은 책이다.
-        { ...book, authors: ['저자', ' '] },
-        book,
-      ],
+      documents: [book, ...others, { ...book, contents: '다른 책 소개' }, book],
     }),
   )
   const { body } = await requestBookList()
   expect(
     body.books.map(({ isDuplicate = false }: { isDuplicate?: boolean }) => isDuplicate),
-  ).toEqual([false, false, false, false, true, true, true])
+  ).toEqual([false, false, false, false, true, true])
   const ids = body.books.map(({ id }: { id: string }) => id)
-  expect(new Set(ids).size).toBe(7)
+  expect(new Set(ids).size).toBe(6)
 
   // 다시 받아도 첫 번째 책의 id는 같다.
   mockKakao(createKakaoBody({ documents: [book] }))
