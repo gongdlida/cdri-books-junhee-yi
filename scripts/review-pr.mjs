@@ -19,6 +19,7 @@ const RULES = [
   'docs/*.md',
   'apps/web/docs/**/*.md',
   'apps/web/features/**/spec.md',
+  'packages/ui/components/**/spec.md',
   'packages/config-tailwind/theme.css',
 ].map((pattern) => `:(glob)${pattern}`)
 const EXCLUDED = 'pnpm-lock.yaml'

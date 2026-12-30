@@ -16,7 +16,7 @@ const RULES = [
   /^packages\/config-(?:eslint|tailwind|typescript)\//,
   /^(?:apps|packages)\/[^/]+\/(?:eslint\.config\.mjs|tsconfig\.json)$/,
   /^apps\/web\/(?:vitest\.config\.mts|playwright\.config\.ts)$/,
-  /^apps\/web\/docs\/rules\//,
+  /^apps\/web\/docs\/(?:design\.md$|rules\/)/,
 ]
 
 const changed = listChangedFiles()
