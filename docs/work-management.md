@@ -216,7 +216,7 @@ gh issue develop 9 --base main --name feature/9-book-search-with-pagination
 ## PR
 
 - 이슈 하나에 PR 하나를 올린다. 부모 이슈는 기능정의서, 규칙과 검사를 나눠 올린다.
-- `기능 번호`에는 이 PR에서 끝내는 기능을 하나씩 적는다. 올리기 전에 `PR_BODY='기능 번호: SEARCH-01' pnpm check:specs`로 확인한다.
+- `기능 번호`에는 이 PR에서 끝내는 기능을 하나씩 적는다. 올리기 전에 `PR_BODY='기능 번호: SEARCH-01' pnpm check:specs`로 확인한다. 올린 뒤에 고쳤으면 실패한 `specs` 검사의 `Re-run`을 누른다.
 - 이슈에서 만든 브랜치는 `Refs`로 적어도 병합하면 이슈가 닫힌다. 부모 이슈에 남은 작업이 있으면 다시 연다.
 - `main`에 직접 푸시하지 않는다.
 - 제목은 커밋과 같은 형식으로 쓴다.
