@@ -13,6 +13,7 @@ import {
   getDetailButton,
   getEmptyText,
   getHistory,
+  getResetButton,
   getSearchInput,
   mockBookList,
   search,
@@ -377,6 +378,8 @@ test('SEARCH-07-9 Tab으로 마지막 기록까지 옮기면 옮길 때마다 �
   await expectHistory(page, FULL_HISTORY)
   const list = await readBox(getHistory(page))
 
+  await page.keyboard.press('Tab')
+  await expect(getResetButton(page)).toBeFocused()
   // Firefox는 스크롤되는 목록도 Tab으로 선택한다.
   if (browserName === 'firefox') await page.keyboard.press('Tab')
   for (const query of FULL_HISTORY) {
@@ -496,12 +499,16 @@ test('검색창을 선택해도 테두리가 보이지 않고, Tab으로 옮긴 
   await expectHistory(page, ['하루키'])
   await expectNoOutline()
 
-  for (const name of ['하루키', '하루키 삭제']) {
+  for (const button of [
+    getResetButton(page),
+    getHistoryButton(page, '하루키'),
+    getHistoryButton(page, '하루키 삭제'),
+  ]) {
     await page.keyboard.press('Tab')
-    await expect(getHistoryButton(page, name)).toBeFocused()
-    await expect(getHistoryButton(page, name)).toHaveCSS('outline-width', '2px')
-    await expect(getHistoryButton(page, name)).toHaveCSS('outline-style', 'solid')
-    await expect(getHistoryButton(page, name)).toHaveCSS('outline-color', BLUE)
+    await expect(button).toBeFocused()
+    await expect(button).toHaveCSS('outline-width', '2px')
+    await expect(button).toHaveCSS('outline-style', 'solid')
+    await expect(button).toHaveCSS('outline-color', BLUE)
   }
 })
 
@@ -532,7 +539,7 @@ test('다른 글자를 입력하다가 지금 검색어와 같은 기록을 누�
   await expect(getBook(page, '하루키 1권')).toBeVisible()
 })
 
-test('SEARCH-08-2 Tab으로 기록의 검색어로 옮겨 Enter를 누르면 그 검색어의 결과가 보인다', async ({
+test('SEARCH-08-2 SEARCH-19-6 Tab으로 초기화 버튼을 지나 기록의 검색어로 옮겨 Enter를 누르면 그 검색어의 결과가 보인다', async ({
   page,
 }) => {
   await mockBooks(page)
@@ -540,6 +547,8 @@ test('SEARCH-08-2 Tab으로 기록의 검색어로 옮겨 Enter를 누르면 그
   await searchAll(page, ['하루키', '김영하'])
 
   await expectHistory(page, ['김영하', '하루키'])
+  await page.keyboard.press('Tab')
+  await expect(getResetButton(page)).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(getHistoryButton(page, '김영하')).toBeFocused()
   await page.keyboard.press('Tab')
