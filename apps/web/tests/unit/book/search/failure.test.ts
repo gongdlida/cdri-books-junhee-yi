@@ -122,10 +122,10 @@ test.each([
     cause: 'ZodError',
   },
   {
-    name: '모두 잘못된 책',
+    name: '책이 아닌 값',
     status: 200,
-    body: createKakaoBody({ documents: [{ contents: '비밀검색어 test-key' }] }),
-    cause: '-',
+    body: createKakaoBody({ documents: ['비밀검색어 test-key'] }),
+    cause: 'ZodError',
   },
 ])(
   'Kakao가 $status 상태로 $name을 답하면 그 상태와 원인($cause)을 로그에 남기고, 로그와 응답에 검색어와 키를 담지 않는다',

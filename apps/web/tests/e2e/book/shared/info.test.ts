@@ -12,7 +12,7 @@ import {
   readCoverBox,
   waitForMotion,
 } from '@/tests/e2e/book/helper'
-import { expectNoHorizontalScroll, readBox } from '@/tests/e2e/helper'
+import { expectNoHorizontalScroll, readBox, toRgb } from '@/tests/e2e/helper'
 
 for (const width of [1440, 768, 390, 320]) {
   test(`COMMON-13-1 화면 폭 ${width}px에서 긴 제목은 두 줄, 긴 저자와 출판사는 각각 한 줄 말줄임으로 보이고 버튼은 밀려나지 않는다`, async ({
@@ -133,6 +133,46 @@ for (const width of [1440, 390]) {
       await waitForMotion(book)
     }
     await expect(getIntroduction(page)).toBeVisible()
+    await expectSamePlaces()
+  })
+}
+
+for (const width of [1440, 390]) {
+  test(`COMMON-18-7 화면 폭 ${width}px에서 제목과 출판사가 없는 책은 접었을 때와 펼쳤을 때 모두 그 자리에 정보 없음이 보인다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openTenBooks(page, { title: null, publisher: null })
+    const [missing, full] = [getBooks(page).nth(0), getBooks(page).nth(1)]
+    const [title, publisher] = [
+      getBook(page, '제목 정보 없음'),
+      missing.getByText('출판사 정보 없음', { exact: true }),
+    ]
+    /** 책의 왼쪽 위에서 잰 글자의 자리다. */
+    const readPlace = async (book: Locator, text: Locator) => {
+      const [item, { x, y, height }] = [await readBox(book), await readBox(text)]
+      return { x: x - item.x, y: y - item.y, height }
+    }
+    // 정보가 있는 책의 제목, 출판사와 자리가 같다.
+    const expectSamePlaces = async () => {
+      for (const [missingText, fullText] of [
+        [title, getBook(page, '하루키 2권')],
+        [publisher, full.getByText('민음사')],
+      ] as const) {
+        const place = await readPlace(missing, missingText)
+        const expected = await readPlace(full, fullText)
+        expect([place.x, place.height]).toEqual([expected.x, expected.height])
+        // Firefox는 자리를 뺀 값에 아주 작은 오차가 있다.
+        expect(place.y).toBeCloseTo(expected.y, 1)
+      }
+      await expect(title).toHaveCSS('color', toRgb('#6d7582'))
+    }
+
+    await expectSamePlaces()
+    for (const book of [missing, full]) {
+      await getExpandButton(book).click()
+      await waitForMotion(book)
+    }
     await expectSamePlaces()
   })
 }

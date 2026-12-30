@@ -47,6 +47,9 @@ export const titleVariants = cva(
       isExpanded: {
         false: 'line-clamp-2',
       },
+      isMissing: {
+        true: 'text-secondary',
+      },
     },
   },
 )

@@ -11,13 +11,14 @@ const getLastPage = ({ meta, documents }: KakaoBookSearch, page: number) => {
   return meta.is_end && documents.length > 0 ? Math.min(page, lastPage) : lastPage
 }
 
-/** ISBN13이 없으면 ISBN10, 둘 다 없으면 도서 링크를 쓴다. (D-17) */
-const createBookId = ({ isbn, url }: KakaoBook) => {
+/** ISBN13, ISBN10, 도서 링크 순서로 있는 것을 쓴다. 모두 없으면 제목, 저자, 출판사로 만든다. (D-17) */
+const createBookId = ({ isbn, url, title, authors, publisher }: KakaoBook) => {
   const isbns = isbn.split(' ')
   return (
     isbns.find(({ length }) => length === 13) ??
     isbns.find(({ length }) => length === 10) ??
-    url
+    url ??
+    JSON.stringify([title, authors, publisher])
   )
 }
 

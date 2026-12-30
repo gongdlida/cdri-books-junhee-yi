@@ -537,15 +537,18 @@ test('FAV-07-1 상세보기를 누르면 책이 펼쳐지고, 구매하기를 �
   await expectOrders(page, [1])
 })
 
-test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 수 있고, 내가 찜한 책에서도 검색 결과와 같은 문구와 기본 표지가 보인다', async ({
+test('COMMON-10-13 표지, 제목, 저자, 출판사, 책 소개, 가격, 구매 링크가 없는 책도 찜할 수 있고, 내가 찜한 책에서도 검색 결과와 같은 문구와 기본 표지가 보인다', async ({
   page,
 }) => {
   const missing = {
     thumbnail: null,
+    title: null,
     authors: [],
+    publisher: null,
     contents: null,
     price: null,
     salePrice: -1,
+    url: null,
   }
   // 첫 책만 정보가 없다. 둘째 책은 표지의 자리를 비교하는 데 쓴다.
   await mockBookList(page, (request) => {
@@ -562,12 +565,14 @@ test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 �
     )
     const price = book.getByText('가격 정보 없음', { exact: true })
     const expectCommon = async () => {
-      await expect(book.getByText('저자 정보 없음', { exact: true })).toBeVisible()
+      for (const text of ['제목 정보 없음', '저자 정보 없음', '출판사 정보 없음']) {
+        await expect(book.getByText(text, { exact: true })).toBeVisible()
+      }
       await expect(price).toHaveCount(1)
       await expect(price).toBeVisible()
       await expect(book.getByText(/원$/)).toHaveCount(0)
-      await expect(book.getByRole('link', { name: '판매처 확인' })).toBeVisible()
-      await expect(book.getByRole('link', { name: '구매하기' })).toHaveCount(0)
+      await expect(book.getByRole('button', { name: '판매처 없음' })).toBeDisabled()
+      await expect(book.getByRole('link')).toHaveCount(0)
       await expectDefaultCover(book, full)
     }
 
@@ -585,15 +590,20 @@ test('COMMON-10-13 표지, 저자, 책 소개, 가격이 없는 책도 찜할 �
   await toggleHeart(page, 1, true)
   await toggleHeart(page, 2, true)
 
+  const expectMissingFavorite = async () => {
+    await expect(getFavorites(page).getByRole('heading', { level: 2 })).toHaveText([
+      '하루키 2권',
+      '제목 정보 없음',
+    ])
+    await expectMissing(getFavorites(page).nth(1), getFavorite(page, 2))
+  }
   await openFavorites(page)
   await expectCount(page, 2)
-  await expectOrders(page, [2, 1])
-  await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
+  await expectMissingFavorite()
 
   // 저장된 값을 다시 읽어도 같다.
   await page.reload()
-  await expectOrders(page, [2, 1])
-  await expectMissing(getFavorite(page, 1), getFavorite(page, 2))
+  await expectMissingFavorite()
 })
 
 test('COMMON-11-1 찜을 해제한 책은 검색 결과에서 빈 하트로 보이고 찜 목록에 없다', async ({
