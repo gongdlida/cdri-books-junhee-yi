@@ -233,7 +233,7 @@ packages/
 └── config-*/     ESLint, Tailwind, TypeScript 설정
 ```
 
-이 구조는 `check-structure`가 강제합니다. 아래는 도서 검색의 폴더이고, 다른 화면도 같은 파일로 이루어집니다.
+이 구조는 `check-structure`가 강제합니다. 아래는 도서 검색의 폴더이고, 다른 화면도 같은 규약을 따르며, 필요한 파일만 둡니다.
 
 ```
 features/book/search/
