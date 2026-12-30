@@ -14,7 +14,7 @@ import { usePageCorrection } from '@/features/book/shared/hooks/usePageCorrectio
 export const FavoriteContent = () => {
   const { query, requestedPage, pageInAddress, moveTo, replaceWith } =
     useFavoritesAddress()
-  const { favoritePage, isEmpty, isFailed, retry } = useFavoritePageQuery({
+  const { favoritePage, isPending, isEmpty, isFailed, retry } = useFavoritePageQuery({
     query,
     page: requestedPage,
   })
@@ -41,7 +41,7 @@ export const FavoriteContent = () => {
       {/* 찜 목록을 읽은 뒤에 검색창과 함께 보여준다. 먼저 보여주면 검색창이 나타날 때 아래로 밀린다. (D-31) */}
       <BookCount
         label={LIST_LABEL}
-        isHidden={favoritePage === undefined}
+        isHidden={isPending || isFailed}
         totalCount={totalCount}
       />
       {isFailed && (
