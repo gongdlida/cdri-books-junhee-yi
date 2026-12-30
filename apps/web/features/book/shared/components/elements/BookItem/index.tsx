@@ -56,7 +56,9 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
   } = book
   // 가격이 없는 책인지는 여기서만 판단한다. 금액과 버튼의 이름이 함께 따른다. (COMMON-18)
   const prices = getPrices(book)
-  const canBuy = prices !== null && saleStatus === undefined
+  // Kakao 문서에 모든 값의 목록이 없어, 두 값과 정확히 같을 때만 살 수 없는 책으로 본다. (D-30)
+  const isUnavailable = saleStatus === '품절' || saleStatus === '절판'
+  const canBuy = prices !== null && !isUnavailable
 
   const handleToggle = () => {
     const item = itemRef.current
@@ -90,7 +92,7 @@ export const BookItem = ({ book, renderOnCover }: BookItemProps) => {
           isLarge={isExpanded}
         >
           {/* 접힌 표지는 칸보다 조금 좁다. 칸 전체를 덮으면 그림의 양옆에 회색 선이 생긴다. */}
-          {saleStatus && (
+          {isUnavailable && (
             <span className='absolute inset-y-0 left-1/2 flex aspect-120/174 -translate-x-1/2 items-center justify-center bg-overlay/65 text-body-sm-bold text-inverse'>
               {saleStatus}
             </span>

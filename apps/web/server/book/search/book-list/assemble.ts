@@ -34,10 +34,6 @@ const findOriginalCover = ({ thumbnail }: KakaoBook) => {
   return address?.startsWith('https://') ? address : null
 }
 
-/** Kakao 문서에 모든 값의 목록이 없어, 두 값과 정확히 같을 때만 쓴다. (D-30) */
-const findSaleStatus = ({ status }: KakaoBook) =>
-  status === '품절' || status === '절판' ? status : undefined
-
 const createBook = (book: KakaoBook, id: string): Book => ({
   id,
   thumbnail: book.thumbnail,
@@ -50,7 +46,7 @@ const createBook = (book: KakaoBook, id: string): Book => ({
   price: book.price,
   salePrice: book.sale_price,
   url: book.url,
-  saleStatus: findSaleStatus(book),
+  saleStatus: book.status ?? '정상판매',
 })
 
 /** 앞의 책과 구분할 수 없으면 그 책의 찜과 섞이지 않게 id를 다르게 한다. (COMMON-18) */

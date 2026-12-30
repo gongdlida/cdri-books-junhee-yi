@@ -15,7 +15,7 @@ const bookSchema = z.object({
   contents: textSchema.nullable().catch(null),
   price: z.number().positive().nullable().catch(null),
   sale_price: z.number().nullable().catch(null),
-  status: z.string().nullable().catch(null),
+  status: textSchema.nullable().catch(null),
   isbn: z.string().catch(''),
 })
 

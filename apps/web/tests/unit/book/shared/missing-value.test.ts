@@ -100,6 +100,7 @@ test.each([{ value: {} }, { value: null }, { value: '책이 아닌 값' }, { val
         price: null,
         salePrice: null,
         url: null,
+        saleStatus: '정상판매',
       },
     ])
   },

@@ -213,6 +213,7 @@ export const createBooks = ({ query, page, totalCount }: BooksOptions) => {
       price: 16000,
       salePrice: 13300,
       url: `https://book.example/${start + index + 1}`,
+      saleStatus: '정상판매',
     })),
   } satisfies BookListResponse
 }

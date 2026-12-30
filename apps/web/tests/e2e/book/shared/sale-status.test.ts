@@ -56,16 +56,17 @@ for (const saleStatus of ['품절', '절판'] as const) {
   })
 }
 
-test('COMMON-19-2 판매 상태가 없는 책은 표지에 판매 상태가 보이지 않고 버튼의 이름이 구매하기다', async ({
-  page,
-}) => {
-  await openTenBooks(page, { saleStatus: '품절' })
-  const [soldOut, onSale] = [getBooks(page).nth(0), getBooks(page).nth(1)]
-  await expect(getSaleStatus(soldOut)).toBeVisible()
-  await expect(getSaleStatus(onSale)).toHaveCount(0)
-  await expect(getBuyLink(onSale)).toBeVisible()
-  await expect(getSellerLink(onSale)).toHaveCount(0)
-})
+for (const saleStatus of ['정상판매', '예약판매', undefined]) {
+  test(`COMMON-19-2 판매 상태가 ${saleStatus ? `${saleStatus}인` : '없는'} 책은 표지에 판매 상태가 보이지 않고 버튼의 이름이 구매하기다`, async ({
+    page,
+  }) => {
+    await openTenBooks(page, { saleStatus })
+    const book = getBooks(page).first()
+    await expect(getBuyLink(book)).toBeVisible()
+    await expect(getSellerLink(book)).toHaveCount(0)
+    await expect(book.getByText(/품절|절판|판매$/)).toHaveCount(0)
+  })
+}
 
 for (const width of [1440, 390]) {
   test(`COMMON-19-3 화면 폭 ${width}px에서 같은 책이 품절되어도 다른 정보의 자리와 크기가 그대로다`, async ({

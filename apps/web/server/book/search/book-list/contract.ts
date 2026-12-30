@@ -32,8 +32,8 @@ export type Book = {
   salePrice: number | null
   /** 구매 링크. 없으면 null이다 */
   url: string | null
-  /** 품절되거나 절판된 책에만 있다 (COMMON-19) */
-  saleStatus?: '품절' | '절판'
+  /** 검색 결과에는 항상 있다. API가 준 값이 비어 있으면 `정상판매`다. 찜한 책에는 없다 (COMMON-19) */
+  saleStatus?: string
   /** 같은 페이지에 있는 앞의 책과 구분할 수 없으면 true다 (COMMON-18) */
   isDuplicate?: boolean
 }
