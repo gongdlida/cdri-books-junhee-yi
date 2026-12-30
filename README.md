@@ -176,7 +176,8 @@ AI 페르소나로 점검해 불편을 찾고, 직접 재현해 확인한 것만
 
 ### 확인하지 못한 것
 
-- Safari, Firefox와 실제 휴대폰. 화면 테스트는 Chromium에서만 실행합니다.
+- 실제 Safari와 휴대폰. 화면 테스트는 `main`에 병합할 때 Chromium, Firefox, WebKit에서 실행하지만, WebKit이 Safari와 똑같지는 않습니다.
+- Firefox와 Safari에서 한글을 조합하는 중에 누른 `Enter`. Chromium에서만 자동으로 확인합니다.
 - 화면 낭독기로 실제로 읽는 것
 - 개발을 모르는 사람이 실제로 요청해 보는 것
 - Kakao의 실제 한도 초과와 서버 오류. 정해 둔 응답으로 확인했습니다.
