@@ -30,6 +30,7 @@ type InputProps = Omit<BaseInputProps, 'className' | 'aria-label'> &
 export const Input = ({
   label,
   variant,
+  hasButton,
   icon,
   className,
   onKeyDown,
@@ -48,7 +49,7 @@ export const Input = ({
   return (
     <label className={cn('flex w-full flex-col gap-8', className)}>
       {label && <span className='text-body-sm-regular text-secondary'>{label}</span>}
-      <span className={inputVariants({ variant })}>
+      <span className={cn(inputVariants({ variant, hasButton }))}>
         {icon}
         <BaseInput
           {...props}
