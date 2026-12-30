@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 // 개발 서버(3000)와 겹치지 않게 한다.
 const baseURL = 'http://localhost:3100'
 
-// CI가 main에서 세 브라우저를 하나씩 정해 실행한다.
+// CI가 브라우저마다 나눠 실행한다.
 const browser = process.env.E2E_BROWSER ?? 'chromium'
 
 const PROJECTS = [
