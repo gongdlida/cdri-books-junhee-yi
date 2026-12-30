@@ -72,5 +72,5 @@
 
 정해졌지만 작업자가 이유를 정리하지 않은 것이다.
 
-- 도구: pnpm, TypeScript, Tailwind CSS, `idb`, ESLint, Prettier, Vitest, Playwright, Lighthouse(`lighthouse`, `puppeteer-core`), Storybook, husky, commitlint, GitHub Actions
+- 도구: pnpm, ESLint, Prettier, Lighthouse(`lighthouse`, `puppeteer-core`), Storybook, husky, commitlint, GitHub Actions
 - CI는 문서나 검사 설정만 바뀌면 화면 테스트를 건너뛴다. 그 밖에는 4묶음으로 나눠 모두 실행한다. 기준은 [`select-e2e.mjs`](../scripts/select-e2e.mjs)에 있다.
